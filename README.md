@@ -2,6 +2,8 @@
 
 SSA checks incoming Stellar Classic payments against a merchant's order. The local API creates orders and reads settlement records from PostgreSQL. An isolated CLI can also probe Stellar Testnet. SSAUSD is a Testnet demo asset with no backing or monetary value. A positive suggestion never triggers fulfillment.
 
+The original SSA source is proprietary. See the [copyright notice](COPYRIGHT.md) and [third-party notices and credits](THIRD_PARTY_NOTICES.md).
+
 ## Start the Compose demo
 
 ```sh
