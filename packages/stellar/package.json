@@ -1,0 +1,9 @@
+{
+  "name": "@ssa/stellar",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}

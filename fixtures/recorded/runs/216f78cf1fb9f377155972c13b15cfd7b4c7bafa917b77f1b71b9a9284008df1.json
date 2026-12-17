@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "rulesVersion": "v1",
+  "mode": "RECORDED_TESTNET",
+  "network": "testnet",
+  "sourceMode": "LIVE_TESTNET",
+  "sourceRunId": "3618f66f-ff6f-4821-95dc-f31d94a937b7",
+  "startedAt": "2026-12-17T17:09:06Z",
+  "asOf": "2026-12-17T17:09:39Z",
+  "order": {
+    "id": "c1c98b85-5614-4d9a-9da6-db9e0d5e03e4",
+    "externalId": "SALE-1042",
+    "destination": "GDRMRC2ZHPUEAU2442LFMFTO43J3FZOFBMZ3PEUCIG6QWCSDT2EZ7MBV",
+    "asset": {
+      "code": "SSAUSD",
+      "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF"
+    },
+    "memoType": "text",
+    "memo": "7616c037169b583bbe39692b",
+    "expected": "100.0000000",
+    "dueAt": "2026-12-17T18:09:06Z",
+    "createdAt": "2026-12-17T17:09:06Z"
+  },
+  "payer": "GDQTGRK3P6J25VXROCNY6BSTXWUOMXT4SE673RHSFPPDEKQINO422IOS",
+  "initial": {
+    "asOf": "2026-12-17T17:09:09Z",
+    "coverage": "READY",
+    "expected": "100.0000000",
+    "received": "0.0000000",
+    "outstanding": "100.0000000",
+    "excess": "0.0000000",
+    "amountState": "UNPAID",
+    "openReasons": [],
+    "overdue": false,
+    "lateReceipt": false,
+    "reviewRequired": false,
+    "readyForReviewFreeFulfillment": false,
+    "version": 1,
+    "operations": []
+  },
+  "transactions": [
+    {
+      "mode": "RECORDED_TESTNET",
+      "network": "testnet",
+      "expected": {
+        "hash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+        "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF",
+        "payer": "GDQTGRK3P6J25VXROCNY6BSTXWUOMXT4SE673RHSFPPDEKQINO422IOS",
+        "merchant": "GDRMRC2ZHPUEAU2442LFMFTO43J3FZOFBMZ3PEUCIG6QWCSDT2EZ7MBV",
+        "memo": "7616c037169b583bbe39692b",
+        "amount": "60.0000000"
+      },
+      "receipt": {
+        "status": "SUCCESS",
+        "txHash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+        "ledger": 6300741,
+        "applicationOrder": 1,
+        "createdAt": "1797527359",
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADhM0Vbf5Ou1vFwm48GU72o5l58kT39xPIr3jIqCGu5rQAAAGQAYCRAAAAAAQAAAAEAAAAAAAAAAAAAAABrJBeWAAAAAQAAABg3NjE2YzAzNzE2OWI1ODNiYmUzOTY5MmIAAAABAAAAAAAAAAEAAAAA4siLWTvoQFNc5pZWFm7m07LlxQszt5KCQb0LCkOeiZ8AAAACU1NBVVNEAAAAAAAAAAAAABnnZtUxbVzlEKn40cpDjZ8D+obCYi5tFIL6WEIxsGyWAAAAACPDRgAAAAAAAAAAAQhrua0AAABAAEQWIQMHjC/lhB2trMCoLZ3RzqyQ4T7QDpPCGq3j1E6hNbywiihiiP9HQCrm6SqfyUXuFeAzrsshnJvpLCrQAw=="
+      },
+      "operation": {
+        "hash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+        "ledger": 6300741,
+        "applicationOrder": 1,
+        "ledgerClosedAt": 1797527359,
+        "opIndex": 0,
+        "amount": "60.0000000",
+        "code": "SSAUSD",
+        "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF",
+        "payer": "GDQTGRK3P6J25VXROCNY6BSTXWUOMXT4SE673RHSFPPDEKQINO422IOS",
+        "merchant": "GDRMRC2ZHPUEAU2442LFMFTO43J3FZOFBMZ3PEUCIG6QWCSDT2EZ7MBV"
+      }
+    },
+    {
+      "mode": "RECORDED_TESTNET",
+      "network": "testnet",
+      "expected": {
+        "hash": "2abe67297fa55d641e25c56a4654eaaaed7c5664c2aeeab12d6125eb69a81c16",
+        "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF",
+        "payer": "GDQTGRK3P6J25VXROCNY6BSTXWUOMXT4SE673RHSFPPDEKQINO422IOS",
+        "merchant": "GDRMRC2ZHPUEAU2442LFMFTO43J3FZOFBMZ3PEUCIG6QWCSDT2EZ7MBV",
+        "memo": "7616c037169b583bbe39692b",
+        "amount": "40.0000000"
+      },
+      "receipt": {
+        "status": "SUCCESS",
+        "txHash": "2abe67297fa55d641e25c56a4654eaaaed7c5664c2aeeab12d6125eb69a81c16",
+        "ledger": 6300745,
+        "applicationOrder": 2,
+        "createdAt": "1797527379",
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADhM0Vbf5Ou1vFwm48GU72o5l58kT39xPIr3jIqCGu5rQAAAGQAYCRAAAAAAgAAAAEAAAAAAAAAAAAAAABrJBepAAAAAQAAABg3NjE2YzAzNzE2OWI1ODNiYmUzOTY5MmIAAAABAAAAAAAAAAEAAAAA4siLWTvoQFNc5pZWFm7m07LlxQszt5KCQb0LCkOeiZ8AAAACU1NBVVNEAAAAAAAAAAAAABnnZtUxbVzlEKn40cpDjZ8D+obCYi5tFIL6WEIxsGyWAAAAABfXhAAAAAAAAAAAAQhrua0AAABAWXJ4/xTki8TyXX/JZ6DoS7NcLVqepIxwGyFtkGWHPUkKTsRwBOU84dqwW6BS8L8wG7xe80PIA8v2xX+tb9ITBQ=="
+      },
+      "operation": {
+        "hash": "2abe67297fa55d641e25c56a4654eaaaed7c5664c2aeeab12d6125eb69a81c16",
+        "ledger": 6300745,
+        "applicationOrder": 2,
+        "ledgerClosedAt": 1797527379,
+        "opIndex": 0,
+        "amount": "40.0000000",
+        "code": "SSAUSD",
+        "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF",
+        "payer": "GDQTGRK3P6J25VXROCNY6BSTXWUOMXT4SE673RHSFPPDEKQINO422IOS",
+        "merchant": "GDRMRC2ZHPUEAU2442LFMFTO43J3FZOFBMZ3PEUCIG6QWCSDT2EZ7MBV"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "txHash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+      "outcome": "ACCEPTED",
+      "via": "HORIZON",
+      "state": {
+        "asOf": "2026-12-17T17:09:19Z",
+        "coverage": "READY",
+        "expected": "100.0000000",
+        "received": "60.0000000",
+        "outstanding": "40.0000000",
+        "excess": "0.0000000",
+        "amountState": "PARTIAL",
+        "openReasons": [
+          "SHORT_PAYMENT"
+        ],
+        "overdue": false,
+        "lateReceipt": false,
+        "reviewRequired": true,
+        "readyForReviewFreeFulfillment": false,
+        "version": 2,
+        "operations": [
+          {
+            "txHash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+            "opIndex": 0,
+            "ledger": 6300741,
+            "closedAt": "2026-12-17T17:09:19Z",
+            "amount": "60.0000000",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF"
+            },
+            "disposition": "ACCEPTED"
+          }
+        ]
+      }
+    },
+    {
+      "txHash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+      "outcome": "ALREADY_PROCESSED",
+      "via": "VERIFY_HASH",
+      "state": {
+        "asOf": "2026-12-17T17:09:24Z",
+        "coverage": "READY",
+        "expected": "100.0000000",
+        "received": "60.0000000",
+        "outstanding": "40.0000000",
+        "excess": "0.0000000",
+        "amountState": "PARTIAL",
+        "openReasons": [
+          "SHORT_PAYMENT"
+        ],
+        "overdue": false,
+        "lateReceipt": false,
+        "reviewRequired": true,
+        "readyForReviewFreeFulfillment": false,
+        "version": 2,
+        "operations": [
+          {
+            "txHash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+            "opIndex": 0,
+            "ledger": 6300741,
+            "closedAt": "2026-12-17T17:09:19Z",
+            "amount": "60.0000000",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF"
+            },
+            "disposition": "ACCEPTED"
+          }
+        ]
+      }
+    },
+    {
+      "txHash": "2abe67297fa55d641e25c56a4654eaaaed7c5664c2aeeab12d6125eb69a81c16",
+      "outcome": "ACCEPTED",
+      "via": "HORIZON",
+      "state": {
+        "asOf": "2026-12-17T17:09:39Z",
+        "coverage": "READY",
+        "expected": "100.0000000",
+        "received": "100.0000000",
+        "outstanding": "0.0000000",
+        "excess": "0.0000000",
+        "amountState": "EXACT",
+        "openReasons": [],
+        "overdue": false,
+        "lateReceipt": false,
+        "reviewRequired": false,
+        "readyForReviewFreeFulfillment": true,
+        "version": 3,
+        "operations": [
+          {
+            "txHash": "216f78cf1fb9f377155972c13b15cfd7b4c7bafa917b77f1b71b9a9284008df1",
+            "opIndex": 0,
+            "ledger": 6300741,
+            "closedAt": "2026-12-17T17:09:19Z",
+            "amount": "60.0000000",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF"
+            },
+            "disposition": "ACCEPTED"
+          },
+          {
+            "txHash": "2abe67297fa55d641e25c56a4654eaaaed7c5664c2aeeab12d6125eb69a81c16",
+            "opIndex": 0,
+            "ledger": 6300745,
+            "closedAt": "2026-12-17T17:09:39Z",
+            "amount": "40.0000000",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAM6OZWVGFWVZZIQVH4NDSSDRWPQH6UGYJRC43IUQL5FQQRRWBWJMJHF"
+            },
+            "disposition": "ACCEPTED"
+          }
+        ]
+      }
+    }
+  ]
+}

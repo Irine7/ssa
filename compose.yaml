@@ -1,0 +1,130 @@
+name: ssa
+
+x-postgres: &postgres
+  image: postgres:16
+  environment: &pg-env
+    POSTGRES_USER: ssa
+    POSTGRES_DB: ssa
+    PGDATA: /var/lib/postgresql/data/cluster
+    POSTGRES_PASSWORD_FILE: /var/lib/postgresql/data/local-password
+  entrypoint:
+    - /bin/sh
+    - -ec
+    - |
+      if [ ! -s "$$POSTGRES_PASSWORD_FILE" ]; then
+        umask 077
+        cat /proc/sys/kernel/random/uuid > "$$POSTGRES_PASSWORD_FILE"
+        chown postgres:postgres "$$POSTGRES_PASSWORD_FILE"
+      fi
+      if [ -d /run/ssa-db ]; then
+        cp "$$POSTGRES_PASSWORD_FILE" /run/ssa-db/password
+        chmod 0444 /run/ssa-db/password
+      fi
+      exec docker-entrypoint.sh postgres
+  ports:
+    - "127.0.0.1::5432"
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ssa -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 3s
+    retries: 30
+
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  init: true
+
+services:
+  db:
+    <<: *postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - db-password:/run/ssa-db
+  db-test:
+    <<: *postgres
+    profiles: [test]
+    environment:
+      <<: *pg-env
+      POSTGRES_DB: ssa_test
+    tmpfs:
+      - /var/lib/postgresql/data
+  initialize:
+    <<: *app
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - db-password:/run/ssa-db:ro
+    command:
+      - sh
+      - tools/compose/with-db.sh
+      - sh
+      - -ec
+      - pnpm --filter @ssa/db migrate && node packages/db/verify.ts && node tools/compose/seed.ts
+  web:
+    <<: *app
+    build:
+      context: .
+      target: web
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${SSA_PORT:-3000}:3000"
+    environment:
+      SSA_ORIGIN: "http://127.0.0.1:${SSA_PORT:-3000}"
+      SSA_INTERNAL_HOST: web:3000
+    volumes:
+      - db-password:/run/ssa-db:ro
+      - local-auth:/run/ssa-auth
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://web:3000/api/v1/runs?limit=1').then(r=>{if(!r.ok)process.exitCode=1}).catch(()=>process.exitCode=1)"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+  worker:
+    <<: *app
+    depends_on:
+      initialize:
+        condition: service_completed_successfully
+    volumes:
+      - db-password:/run/ssa-db:ro
+    command: ["sh", "tools/compose/with-db.sh", "node", "apps/worker/src/main.ts"]
+    healthcheck:
+      test: ["CMD", "sh", "tools/compose/with-db.sh", "node", "tools/compose/worker-health.ts"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+  testnet-demo:
+    <<: *app
+    profiles: [tools]
+    scale: 0
+    depends_on:
+      web:
+        condition: service_healthy
+      worker:
+        condition: service_healthy
+    environment:
+      SSA_ORIGIN: "http://127.0.0.1:${SSA_PORT:-3000}"
+      SSA_COMPOSE_API: http://web:3000
+      SSA_CAPTURE_DIR: /captures
+    volumes:
+      - local-auth:/run/ssa-auth:ro
+      - ./output/testnet:/captures
+    entrypoint: ["node", "tools/testnet-demo/src/probe.ts", "--live-demo"]
+  verify:
+    <<: *app
+    profiles: [tools]
+    scale: 0
+    environment:
+      SSA_API_ORIGIN: http://web:3000
+      SSA_COMPOSE_API: http://web:3000
+    volumes:
+      - ./fixtures/recorded/evidence:/evidence:ro
+    entrypoint: ["node", "tools/testnet-demo/src/verify.ts"]
+
+volumes:
+  pgdata:
+  db-password:
+  local-auth:

@@ -1,0 +1,274 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../generated"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Mode {
+  SYNTHETIC
+  RECORDED_TESTNET
+  LIVE_TESTNET
+}
+
+enum Coverage {
+  READY
+  DEGRADED
+  NEEDS_RESYNC
+}
+
+model Run {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  mode         Mode
+  merchantG    String   @map("merchant_g")
+  networkId    String   @default("testnet") @map("network_id")
+  assetCode    String   @map("asset_code")
+  issuerG      String   @map("issuer_g")
+  startedAt    DateTime @map("started_at") @db.Timestamptz(0)
+  asOf         DateTime @map("as_of") @db.Timestamptz(0)
+  coverage     Coverage @default(DEGRADED)
+  rulesVersion String   @default("v1") @map("rules_version")
+  intents      PaymentIntent[]
+  checks       TxCheck[]
+  exceptions   Exception[]
+  audit        AuditEvent[]
+  sources      SourceCheckpoint[]
+  work         WorkItem[]
+  requests     Idempotency[]
+  replays      ReplayState[]
+
+  @@unique([id, mode])
+  @@map("runs")
+}
+
+model PaymentIntent {
+  id            String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId         String   @map("run_id") @db.Uuid
+  externalId    String   @map("external_id")
+  memo          String
+  expectedUnits BigInt   @map("expected_units")
+  dueAt         DateTime @map("due_at") @db.Timestamptz(0)
+  createdAt     DateTime @map("created_at") @db.Timestamptz(0)
+  run           Run      @relation(fields: [runId], references: [id], onUpdate: Restrict)
+  snapshot      IntentSnapshot?
+  observations  Observation[]
+  allocations   Allocation[]
+  exceptions    Exception[]
+  requests      VerificationRequest[]
+  replays       ReplayState[]
+
+  @@id([runId, id])
+  @@unique([runId, externalId])
+  @@unique([runId, memo])
+  @@index([runId, dueAt])
+  @@map("payment_intents")
+}
+
+model ReplayState {
+  runId        String   @id @map("run_id") @db.Uuid
+  intentId     String   @map("intent_id") @db.Uuid
+  mode         Mode     @default(RECORDED_TESTNET)
+  captureId    String   @map("capture_id")
+  captureDigest String  @map("capture_digest")
+  nextStep     Int      @default(0) @map("next_step")
+  run          Run           @relation(fields: [runId, mode], references: [id, mode], onUpdate: Restrict)
+  intent       PaymentIntent @relation(fields: [runId, intentId], references: [runId, id], onUpdate: Restrict)
+
+  @@map("replay_states")
+}
+
+model TxCheck {
+  runId            String   @map("run_id") @db.Uuid
+  hash             String
+  status           String
+  provenance       Mode
+  ledger           BigInt?
+  applicationOrder Int?     @map("application_order")
+  closedAt         DateTime? @map("closed_at") @db.Timestamptz(0)
+  envelopeXdr      String?  @map("envelope_xdr")
+  feeBump          Boolean  @default(false) @map("fee_bump")
+  digest           String?
+  observedAt       DateTime @map("observed_at") @db.Timestamptz(0)
+  provider         String
+  run              Run      @relation(fields: [runId, provenance], references: [id, mode], onUpdate: Restrict)
+  observations     Observation[]
+
+  @@id([runId, hash])
+  @@map("tx_checks")
+}
+
+model Observation {
+  id           String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId        String  @map("run_id") @db.Uuid
+  txHash       String  @map("tx_hash")
+  opIndex      Int     @map("op_index")
+  fromG        String  @map("from_g")
+  toG          String  @map("to_g")
+  assetCode    String  @map("asset_code")
+  issuerG      String? @map("issuer_g")
+  units        BigInt
+  memoType     String  @map("memo_type")
+  memo         String?
+  disposition  String
+  reason       String?
+  intentId     String? @map("intent_id") @db.Uuid
+  check        TxCheck @relation(fields: [runId, txHash], references: [runId, hash], onUpdate: Restrict)
+  intent       PaymentIntent? @relation(fields: [runId, intentId], references: [runId, id], onDelete: Restrict, onUpdate: Restrict)
+  allocation   Allocation?
+  exceptions   Exception[]
+
+  @@id([runId, id])
+  @@unique([runId, txHash, opIndex])
+  @@map("observations")
+}
+
+model Allocation {
+  runId         String   @map("run_id") @db.Uuid
+  observationId String   @map("observation_id") @db.Uuid
+  intentId      String   @map("intent_id") @db.Uuid
+  allocatedAt   DateTime @map("allocated_at") @db.Timestamptz(0)
+  observation   Observation @relation(fields: [runId, observationId], references: [runId, id], onUpdate: Restrict)
+  intent        PaymentIntent @relation(fields: [runId, intentId], references: [runId, id], onUpdate: Restrict)
+
+  @@id([runId, observationId])
+  @@index([runId, intentId])
+  @@map("allocations")
+}
+
+model IntentSnapshot {
+  runId         String   @map("run_id") @db.Uuid
+  intentId      String   @map("intent_id") @db.Uuid
+  version       Int      @default(1)
+  receivedUnits Decimal  @default(0) @map("received_units") @db.Decimal(38, 0)
+  state         String   @default("UNPAID")
+  computedAt    DateTime @map("computed_at") @db.Timestamptz(0)
+  rulesVersion  String   @map("rules_version")
+  intent        PaymentIntent @relation(fields: [runId, intentId], references: [runId, id], onUpdate: Restrict)
+
+  @@id([runId, intentId])
+  @@map("intent_snapshots")
+}
+
+model Exception {
+  runId         String    @map("run_id") @db.Uuid
+  id            String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  dedupeKey     String    @map("dedupe_key")
+  intentId      String?   @map("intent_id") @db.Uuid
+  observationId String?   @map("observation_id") @db.Uuid
+  code          String
+  status        String    @default("OPEN")
+  version       Int       @default(1)
+  openedAt      DateTime  @map("opened_at") @db.Timestamptz(0)
+  resolvedAt    DateTime? @map("resolved_at") @db.Timestamptz(0)
+  reason        String?
+  run           Run       @relation(fields: [runId], references: [id], onUpdate: Restrict)
+  intent        PaymentIntent? @relation(fields: [runId, intentId], references: [runId, id], onDelete: Restrict, onUpdate: Restrict)
+  observation   Observation? @relation(fields: [runId, observationId], references: [runId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([runId, id])
+  @@unique([runId, dedupeKey])
+  @@map("exceptions")
+}
+
+model AuditEvent {
+  runId      String   @map("run_id") @db.Uuid
+  id         String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventNo    BigInt   @default(autoincrement()) @map("event_no")
+  actor      String
+  action     String
+  entityId   String   @map("entity_id") @db.Uuid
+  before     Json?
+  after      Json?
+  reason     String?
+  occurredAt DateTime @map("occurred_at") @db.Timestamptz(0)
+  run        Run      @relation(fields: [runId], references: [id], onUpdate: Restrict)
+
+  @@id([runId, id])
+  @@unique([runId, eventNo])
+  @@index([runId, entityId])
+  @@map("audit_events")
+}
+
+model Idempotency {
+  runId          String   @map("run_id") @db.Uuid
+  route          String
+  key            String
+  requestDigest  String   @map("request_digest")
+  responseStatus Int      @map("response_status")
+  responseBody   Json     @map("response_body")
+  createdAt      DateTime @map("created_at") @db.Timestamptz(0)
+  run            Run      @relation(fields: [runId], references: [id], onUpdate: Restrict)
+
+  @@id([runId, route, key])
+  @@map("idempotency")
+}
+
+model SourceCheckpoint {
+  runId         String    @map("run_id") @db.Uuid
+  source        String
+  cursor        String?
+  scannedLedger BigInt?   @map("scanned_ledger")
+  lastOkAt      DateTime? @map("last_ok_at") @db.Timestamptz(0)
+  lastAttemptAt DateTime? @map("last_attempt_at") @db.Timestamptz(0)
+  coverage      Coverage  @default(DEGRADED)
+  lastErrorCode String?   @map("last_error_code")
+  scannedAt     DateTime? @map("scanned_at") @db.Timestamptz(0)
+  nextPollAt    DateTime? @map("next_poll_at") @db.Timestamptz(0)
+  pollFailures  Int       @default(0) @map("poll_failures")
+  leaseUntil    DateTime? @map("lease_until") @db.Timestamptz(0)
+  leaseToken    String?   @map("lease_token") @db.Uuid
+  run           Run       @relation(fields: [runId], references: [id], onUpdate: Restrict)
+
+  @@id([runId, source])
+  @@map("source_checkpoints")
+}
+
+model WorkItem {
+  runId       String    @map("run_id") @db.Uuid
+  id          String    @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kind        String
+  key         String
+  status      String
+  attempts    Int       @default(0)
+  availableAt DateTime  @map("available_at") @db.Timestamptz(0)
+  leaseUntil  DateTime? @map("lease_until") @db.Timestamptz(0)
+  lastError   String?   @map("last_error")
+  leaseToken  String?   @map("lease_token") @db.Uuid
+  discoveredAt DateTime? @map("discovered_at") @db.Timestamptz(0)
+  run         Run       @relation(fields: [runId], references: [id], onUpdate: Restrict)
+  requests    VerificationRequest[]
+
+  @@id([runId, id])
+  @@unique([runId, kind, key])
+  @@index([status, availableAt])
+  @@map("work_items")
+}
+
+model WorkerHeartbeat {
+  id     String   @id @db.Uuid
+  seenAt DateTime @map("seen_at") @db.Timestamptz(0)
+  ready  Boolean
+
+  @@index([seenAt])
+  @@map("worker_heartbeats")
+}
+
+model VerificationRequest {
+  runId       String   @map("run_id") @db.Uuid
+  id          String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  intentId    String   @map("intent_id") @db.Uuid
+  txHash      String   @map("tx_hash")
+  jobId       String   @map("job_id") @db.Uuid
+  status      String
+  result      Json?
+  requestedAt DateTime @map("requested_at") @db.Timestamptz(0)
+  intent      PaymentIntent @relation(fields: [runId, intentId], references: [runId, id], onUpdate: Restrict)
+  job         WorkItem @relation(fields: [runId, jobId], references: [runId, id], onUpdate: Restrict)
+
+  @@id([runId, id])
+  @@map("verification_requests")
+}

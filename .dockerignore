@@ -1,0 +1,16 @@
+.git
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+**/.DS_Store
+**/.env*
+**/*.pem
+**/*.key
+**/*.seed
+**/*.seeds
+packages/db/generated
+docs
+acceptance
+fixtures/private
+output
+.probe

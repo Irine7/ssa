@@ -1,0 +1,17 @@
+{
+  "name": "@ssa/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./v1": "./src/v1.ts",
+    "./local": "./src/local.ts",
+    "./replay": "./src/replay.ts",
+    "./review": "./src/review.ts",
+    "./evidence": "./src/evidence.ts"
+  },
+  "dependencies": {
+    "@ssa/domain": "workspace:*",
+    "canonicalize": "5.1.0",
+    "zod": "4.6.7"
+  }
+}

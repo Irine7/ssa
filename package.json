@@ -1,0 +1,39 @@
+{
+  "name": "stablecoin-settlement-assurance",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.4",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "db:generate": "pnpm --filter @ssa/db generate",
+    "db:migrate": "sh packages/db/local.sh migrate",
+    "test:integration": "sh packages/db/local.sh test",
+    "test:http": "sh packages/db/local.sh http",
+    "test:e2e": "sh packages/db/local.sh e2e",
+    "ui:demo": "sh packages/db/local.sh sample --temporary --serve",
+    "test:replay:offline": "sh packages/db/local.sh replay-offline",
+    "replay:demo": "sh packages/db/local.sh replay",
+    "sample:merchant": "sh packages/db/local.sh sample",
+    "worker:start": "sh packages/db/local.sh worker",
+    "testnet:worker-restart": "sh packages/db/local.sh live-restart",
+    "testnet:demo": "sh packages/db/local.sh live-demo",
+    "precheck": "pnpm db:generate",
+    "check": "tsc --noEmit && pnpm --filter @ssa/web exec tsc --noEmit && vitest run",
+    "test": "vitest run",
+    "test:acceptance": "vitest run tests/domain/scenarios.test.ts --reporter=verbose",
+    "testnet:probe": "node tools/testnet-demo/src/probe.ts",
+    "verify": "node tools/testnet-demo/src/verify.ts",
+    "build": "pnpm db:generate && pnpm --filter @ssa/web build",
+    "test:compose": "node tools/compose/smoke.ts",
+    "audit:secrets": "node tools/compose/secret-audit.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "fast-check": "5.0.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

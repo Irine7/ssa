@@ -1,0 +1,22 @@
+{
+  "name": "@ssa/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "start": "next start -H 127.0.0.1"
+  },
+  "dependencies": {
+    "@ssa/contracts": "workspace:*",
+    "@ssa/db": "workspace:*",
+    "@ssa/domain": "workspace:*",
+    "@ssa/stellar": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}

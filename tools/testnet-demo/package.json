@@ -1,0 +1,11 @@
+{
+  "name": "@ssa/testnet-demo",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ssa/contracts": "workspace:*",
+    "@ssa/domain": "workspace:*",
+    "@ssa/stellar": "workspace:*",
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}
