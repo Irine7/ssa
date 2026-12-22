@@ -115,7 +115,11 @@ export async function claimJob(db: Tx, now: Date, onlyRun?: string) {
 export type Job = NonNullable<Awaited<ReturnType<typeof claimJob>>>;
 export type Verification = { delivery?: Delivery; code: string; retry?: boolean; retryAfterMs?: number; gap?: boolean };
 
-export function completeJob(db: PrismaClient, job: Job, result: Verification, now: Date) {
+export async function completeJob(db: PrismaClient, job: Job, result: Verification, now: Date) {
+  return Boolean(await completeJobWithOutcome(db, job, result, now));
+}
+
+export function completeJobWithOutcome(db: PrismaClient, job: Job, result: Verification, now: Date) {
   return db.$transaction(async tx => {
     const [lease] = await tx.$queryRaw<{ discovered: boolean }[]>`
       SELECT discovered_at IS NOT NULL AS discovered FROM work_items
@@ -173,8 +177,19 @@ export function completeJob(db: PrismaClient, job: Job, result: Verification, no
         data: { status: retry ? "RETRYING" : status, result: { outcome: disposition } }
       });
     }
-    return true;
+    return { status, outcome };
   }, transactionOptions);
+}
+
+export async function sourceDiagnostics(db: Tx, runId: string) {
+  const [checkpoint, pending] = await Promise.all([
+    db.sourceCheckpoint.findUnique({ where: checkpointKey(runId) }),
+    db.workItem.aggregate({
+      where: { runId, kind: verify, status: { in: ["PENDING", "RUNNING", "NEEDS_REVIEW"] } },
+      _count: true, _min: { discoveredAt: true, availableAt: true }
+    })
+  ]);
+  return { checkpoint, pending: pending._count, oldestPending: pending._min.discoveredAt ?? pending._min.availableAt };
 }
 
 function reject(status: number, code: string): never {

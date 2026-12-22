@@ -1,14 +1,17 @@
-import { isDeepStrictEqual } from "node:util";
-import { compareEvidenceOperations, evidence, evidenceDigest, type Evidence } from "@ssa/contracts/evidence";
+import { canonicalJson } from "@ssa/contracts/canonical-json";
+import { compareEvidenceOperations, evidence, type Evidence } from "@ssa/contracts/evidence-schema";
 import { assessAmounts, canSuggestFulfillment, formatAmount, match, parseAmount,
   type PaymentIntent, type PaymentObservation, type Success } from "@ssa/domain";
-import { decodeTestnetReceipt, validAccount } from "@ssa/stellar";
-import { Networks } from "@stellar/stellar-sdk";
+import { decodeTestnetReceipt, validAccount } from "@ssa/stellar/decoder";
+import { Networks } from "@stellar/stellar-sdk/base";
+import { auditDigest } from "./audit-digest.ts";
 
 type Operation = Evidence["operations"][number];
 type Receipt = Evidence["transactions"][number];
 const seconds = (value: string) => Date.parse(value) / 1000;
 const key = (operation: { txHash: string; opIndex: number }) => operation.txHash + ":" + operation.opIndex;
+
+export { parseEvidenceJson } from "@ssa/contracts/canonical-json";
 
 function check(condition: unknown, code: string): asserts condition {
   if (!condition) throw new Error(code);
@@ -17,9 +20,9 @@ function check(condition: unknown, code: string): asserts condition {
 function checkedOperation(row: Operation, actual: PaymentObservation | undefined, memo: Success["memo"]) {
   check(actual && (actual.linkedReason || actual.disposition === "ACCEPTED"), "OPERATION_MISMATCH");
   check(row.source === actual.source && row.destination === actual.destination &&
-    isDeepStrictEqual(row.asset, actual.asset) && row.units === actual.units.toString() &&
+    canonicalJson(row.asset) === canonicalJson(actual.asset) && row.units === actual.units.toString() &&
     row.disposition === actual.disposition && row.allocated === (actual.disposition === "ACCEPTED") &&
-    isDeepStrictEqual(row.memo, memo ?? { type: "none" }), "OPERATION_MISMATCH");
+    canonicalJson(row.memo) === canonicalJson(memo ?? { type: "none" }), "OPERATION_MISMATCH");
   return actual;
 }
 
@@ -106,13 +109,13 @@ function verifyResult(doc: Evidence, intent: PaymentIntent, observations: Paymen
     reviewRequired: active.size > 0, openReasons: [...active].sort(),
     readyForReviewFreeFulfillment: canSuggestFulfillment(amounts, doc.coverage, active.size > 0)
   };
-  check(isDeepStrictEqual(result, doc.result), "SETTLEMENT_MISMATCH");
+  check(canonicalJson(result) === canonicalJson(doc.result), "SETTLEMENT_MISMATCH");
 }
 
 export function verifyEvidence(input: unknown) {
   const doc = evidence.parse(input);
   const { digest, ...payload } = doc;
-  check(evidenceDigest(payload) === digest, "DIGEST_MISMATCH");
+  check(auditDigest(payload) === digest, "DIGEST_MISMATCH");
   const { order, mode, runId } = doc;
   const { destination, asset, memo, externalId, id } = order;
   const intent: PaymentIntent = {

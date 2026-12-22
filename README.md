@@ -10,7 +10,7 @@ The original SSA source is proprietary. See the [copyright notice](COPYRIGHT.md)
 docker compose up --build --wait
 ```
 
-Open [the workspace](http://127.0.0.1:3000) and apply each recorded step from the overview. The bundled replay shows 60, still 60 on redelivery, then 100 SSAUSD. This path works offline after the images are built. The first start initializes PostgreSQL, applies migrations and seeds one replay. Web and worker health checks run after initialization. `GET /api/v1/health` checks the database and the worker heartbeat. The idle worker is healthy while there are no live runs to poll.
+Open [the guided demo](http://127.0.0.1:3000/demo) and select **Start replay**. Apply the first payment, recheck the same transaction, then apply the remaining payment. Received amounts are 60, 60 and 100 SSAUSD with one, one and two credited operations. You can download evidence or start again in a separate run. This path works offline after the images are built. The first start initializes PostgreSQL, applies migrations and seeds one replay for the [workspace overview](http://127.0.0.1:3000). `GET /api/v1/health` checks the database and worker heartbeat after initialization.
 
 ```sh
 docker compose down
@@ -63,9 +63,11 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Open the loopback workspace URL printed by the demo. The overview shows coverage, issuer, outstanding balance and excess for the selected run. The Orders page supports filters and cursor pagination. Create order opens the payment instructions. Order details show the status, review reasons, accepted and excluded operations, and history. Live runs support verification by transaction hash. Recorded runs support stepping through the capture from the overview.
+Open the loopback workspace URL printed by the demo. The overview shows coverage, issuer, outstanding balance and excess for the selected run. Select **Outstanding** or **Excess** to see the corresponding orders. The Orders page supports filters and cursor pagination. Create order opens the payment instructions. Order details show the status, review reasons, accepted and excluded operations, and history. Expand **Why this status** to see how the amount, timing, review cases and source coverage contribute to the current decision. Live runs support verification by transaction hash. Recorded runs support stepping through the capture from the overview.
 
-The Review queue shows open and acknowledged cases by default. Filter by status, reason or exact external ID. Open a case to inspect its evidence and history. Acknowledge it with a reason before resolving it. Short payment and overdue cases close automatically once fully paid. Recorded cases are read-only.
+The Review queue shows open and acknowledged cases by default. Filter by status, reason or exact external ID. Open a case to inspect its evidence and history, or use its Activity link to see the associated operation or order. Acknowledge a case with a reason before resolving it. Short payment and overdue cases close automatically once fully paid. Recorded cases are read-only.
+
+Activity shows operations, latest manual checks, unconfirmed transactions and source coverage for the selected run. You can narrow the view by a transaction hash prefix or exact text memo. Unassigned receipts are grouped by asset code and issuer. If a live refresh fails, the last known amounts stay visible and the positive fulfillment suggestion is suspended until a fresh response supports it.
 
 The browser suite uses a production build and a disposable PostgreSQL database. Run `PLAYWRIGHT_CHANNEL=chrome pnpm test:e2e` to use an installed Google Chrome. The demo remains available until Ctrl+C.
 
@@ -98,27 +100,34 @@ The sample starts a local Next.js Node server, creates a SYNTHETIC run via HTTP 
 
 Use `pnpm sample:merchant --temporary --serve` to keep the API running on 127.0.0.1. Open the order URL printed by the CLI to read its JSON. Press Ctrl+C to stop. Omitting `--temporary` uses the persistent local database and saves a fresh demo run each time. The HTTP tests always use a separate PostgreSQL 16 container. They start the production build and check actual HTTP responses, including two independent runs for T17.
 
+Use `--run <id> --order <id> --watch --context merchant-context.json` with the local database to follow an existing order through HTTP and save its invoice terms once. The sample reports `PAYMENT_PENDING`, `REVIEW_REQUIRED`, `PAYMENT_OBSERVED` or `STATUS_UNAVAILABLE`. It keeps the latest known amount and version when the API fails or returns older data. The saved context can supply the order terms for a subsequent audit request with separately chosen ledger anchors.
+
+`pnpm sample:merchant --temporary --circle-testnet` creates a synthetic 10 USDC order using the official [Circle Stellar Testnet issuer](https://developers.circle.com/stablecoins/usdc-contract-addresses). To open a live Testnet run, use `--circle-testnet --destination <G-address>` with a prepared Testnet account. The sample checks for an authorized USDC trustline through Testnet Horizon. Testnet USDC has no real-world value. The sample makes no payments or fulfillment decisions. Orders and Activity can export the current filtered page as CSV, with spreadsheet formula protection for text fields.
+
 The [v1 schemas](packages/contracts/src/v1.ts) define the following routes under `/api/v1`.
 
 | Method and path | Behavior |
 |---|---|
-| POST /runs | CLI bootstrap with mode, Testnet destination and SSAUSD issuer. Returns 201. |
+| POST /runs | CLI bootstrap with mode, Testnet destination, and either an SSAUSD issuer or the allowlisted Circle Testnet USDC issuer. Returns 201. |
 | GET /runs | Public run settings and pagination. |
 | POST /runs/{runId}/intents | Requires Idempotency-Key and a JSON object with externalId, decimal amount and dueAt in UTC seconds. Returns 201 with the payment instruction. |
-| GET /runs/{runId}/intents | Filters by externalId or amountState. Lists use limit (default 25, maximum 100) and cursor from nextCursor. |
+| GET /runs/{runId}/intents | Filters by `externalId`, `amountState` or `balance`. `OUTSTANDING` includes unpaid and partially paid orders. `EXCESS` includes overpaid orders. Filters combine. Lists use limit (default 25, maximum 100) and cursor from nextCursor. |
 | GET /runs/{runId}/intents/{id} | Order amounts, review flags, operations and audit history. A foreign order returns 404. |
 | GET /runs/{runId}/intents/{id}/evidence | Downloads evidence v1 as a JSON attachment. |
 | GET /runs/{runId}/summary | Expected, received, outstanding and excess amounts for the run, with coverage and asOf. |
+| GET /runs/{runId}/observations | Run-scoped activity with cursor paging. Filter by `txHash` (8 to 64 hexadecimal characters), exact `memo` or `intentId`. Combine a full `txHash` with `opIndex` to see one operation. Includes unassigned receipt totals for the run, recent checks and source coverage. |
 | GET /runs/{runId}/exceptions | Review queue filtered by status, code or externalId. ACTIVE includes open and acknowledged cases. Lists accept limit and cursor. |
 | GET /runs/{runId}/exceptions/{id} | Case status, current version, evidence, linked order and audit history. |
 | POST /runs/{runId}/exceptions/{id}/actions | Accepts action (ACK or RESOLVE), reason and expectedVersion. Returns 200 or 409 VERSION_CONFLICT for a stale version. Uses the same write authorization as order creation. |
 | POST /runs/{runId}/intents/{id}/verify | Queues a Testnet hash for a live order. The JSON body contains only txHash. Returns 202 and the check URL. |
 | GET /runs/{runId}/checks/{checkId} | Reads the scoped check state and disposition. Submit the same hash again to retry a check that needs review. |
 | POST /replay/import | Creates an isolated RECORDED_TESTNET run from the bundled capture `sale-1042-v1`. Accepts only captureId and requires local CLI authorization. Returns 201. |
+| POST /demo/replay | Starts the fixed bundled replay from the local browser. Requires `{}`, a UUID Idempotency-Key, and local write authorization. A retry returns the same run with its current progress. |
+| GET /runs/{runId}/replay | Returns saved progress and completed settlement steps for one recorded run. |
 | POST /runs/{runId}/replay/next | Advances one recorded step. Requires an empty JSON object and Idempotency-Key. Returns 200 or 409 REPLAY_COMPLETE for a fresh key after the last step. |
 | GET /health | Returns 200 when PostgreSQL and a fresh worker heartbeat are ready. An absent, unhealthy or stale worker returns 503. |
 
-Use a fresh authorization token for each CLI write, including retries. The local launcher signs each request with a short-lived nonce. Browser writes require the configured origin, session cookie and X-SSA-CSRF header issued by GET /runs. Browser bootstrap is disabled. The API accepts up to 4096 bytes of JSON per write and rejects unknown fields. The local API allows up to 120 authorized write attempts per rolling minute. Run IDs scope the demo data. Keep this single-process profile on loopback.
+Use a fresh authorization token for each CLI write, including retries. The local launcher signs each request with a short-lived nonce. Browser writes require the configured origin, session cookie and X-SSA-CSRF header issued by GET /runs. The browser can start only the fixed bundled replay. Live bootstrap and capture imports require CLI authorization. The API accepts up to 4096 bytes of JSON per write and rejects unknown fields. The local API allows up to 120 authorized write attempts per rolling minute. Run IDs scope the demo data. Keep this single-process profile on loopback.
 
 The same key and equivalent order fields return the saved instruction, even after a payment. A changed body returns 409 IDEMPOTENCY_CONFLICT. Reusing an external ID with a new key returns 409 EXTERNAL_ID_EXISTS.
 
@@ -175,6 +184,8 @@ Use `pnpm testnet:demo --step` to pause before sending 40 SSAUSD. Add `--serve` 
 
 The CLI prints both transaction links and the capture path under `fixtures/recorded/runs/`. The capture carries the immutable order terms, two RPC receipts and all HTTP checkpoints. The offline test replays those receipts and compares the resulting decisions to the recorded checkpoints.
 
+Add `--wrong-issuer` to `pnpm testnet:demo` or `docker compose run --build --rm testnet-demo` to try a third payment on SALE-1043. The generator opens the required trustlines before sending the same asset code from an alternate issuer. The first order stays settled. The second order should show `WRONG_ISSUER` in the review queue and zero received. `pnpm testnet:probe --wrong-issuer` runs the transfer and verifies the rule without a web or database process. The [bundled rule proof](fixtures/recorded/wrong-issuer/sale-1043-v1.json) records this standalone verification, with a [successful Testnet receipt](https://horizon-testnet.stellar.org/transactions/dbd59de83bebcebb44ff10a03974e4f27662d7402d787d3d28379e26c0db2aab) and a zero-credit decision.
+
 ## Recorded replay through the API
 
 ```sh
@@ -192,12 +203,94 @@ Select **Download evidence** in the order details to save one JSON file. The fil
 
 ```sh
 pnpm verify --file fixtures/recorded/evidence/sale-1042-v1.json
+pnpm verify --file fixtures/recorded/evidence/sale-1042-v1.json --online
 pnpm verify --run <run-id> --api http://127.0.0.1:<port>
 ```
 
 Use the run ID and loopback origin printed by `pnpm replay:demo --serve` for the second command. The first command only reads the provided file. The Compose verify service accepts the same flags and uses its internal API for `--run`.
 
 The verifier prints `LOCAL_MATCH` after checking the digest, decoding the available envelopes, and recomputing amounts and review flags. It exits with status 1 and prints `LOCAL_MISMATCH` when these checks disagree. Local verification covers consistency of the supplied document. Network inclusion, coverage completeness and order authenticity require separate evidence.
+
+With `--online`, the verifier checks the provider network and compares the supplied receipts with Stellar Testnet. `NETWORK_CONFIRMED` confirms the supplied transactions. `NETWORK_MISMATCH` exits with status 1. `NETWORK_UNAVAILABLE` exits with status 3 unless another order has a mismatch. A Testnet reset, an expired history window or an unavailable provider still permits the local calculation to run.
+
+## Ledger Audit
+
+Ledger Audit checks a merchant request against an Evidence v1 snapshot for a fixed Stellar Testnet range. It reports the local calculation, included receipt verification and ledger coverage separately. Its read-only CLI uses Stellar RPC and runs without the SSA web app or database.
+
+Open **Verification Desk** from `/demo` to compare the recorded report with the later and earlier cutoffs. The **Live Testnet** tab accepts the request, evidence and result JSON files from the same local CLI run. Choose all three files together. The browser checks that the file digests agree and displays the verification time from the result.
+
+```sh
+pnpm audit:ledger --request fixtures/recorded/ledger-audit/late-request.json --evidence fixtures/recorded/ledger-audit/complete-evidence.json
+pnpm --silent audit:ledger --request fixtures/recorded/ledger-audit/late-request.json --evidence fixtures/recorded/ledger-audit/omitted-evidence.json --json
+```
+
+In the recorded training case, the incomplete snapshot says 100 SSAUSD and contains two valid receipts. The audit found the omitted 20 SSAUSD operation and a total of 120 SSAUSD for the same cutoff. [Recorded results and payment hashes](fixtures/recorded/ledger-audit/recorded-results.json) describe that run. The CLI normally performs a fresh check and includes the last provider range it observed. Pass `--rpc-capture <name>-raw-rpc.json` with the original request and evidence to repeat the checks offline. The result is labeled `RECORDED_TESTNET`. Its network findings are limited to the supplied capture. Exit codes are 0 for `MATCH`, 1 for `MISMATCH` and 3 for `INCONCLUSIVE`. Use the separate request from the merchant as the source for invoice terms and anchors.
+
+With the local Compose stack running, generate a fresh demo using disposable Testnet accounts and SSAUSD, an asset with no real-world value.
+
+```sh
+docker compose run --build --rm testnet-demo --audit
+```
+
+The demo writes the request, snapshots and captured responses below `output/testnet/ledger-audit/`. The CLI checks at most 60 closed ledgers, 3,000 transactions, 40 RPC calls and 32 MiB of network responses within 30 seconds. The scanner checks the provider's ledger headers, result-set commitments and transaction order for supported Testnet metadata. Missing history, unsupported metadata or unverifiable coverage can return `INCONCLUSIVE`. The scope is direct Classic payments for the specified address, memo and asset. The request digest identifies content. Trust in invoice terms comes from the merchant channel.
+
+## Portfolio Audit
+
+Open `/verify?mode=portfolio` to compare training invoices and download the result. The examples distinguish local claims, past Testnet checks and a simulated provider outage. The browser does not send documents to Stellar. Use the CLI to check current Testnet history without the web app or database.
+
+Choose **Import files** to check your own merchant manifest and portfolio audit request offline. Add up to 15 audit evidence v1 reports, or leave them out to inspect the payment routes. Files stay in the current tab. The browser flags rejected and missing reports, checks the usable reports, and can download the result as JSON. The manifest is treated as unauthenticated unless you confirm it came from a separate source. Use files up to 2 MiB each and 16 MiB in total.
+
+Start with two synthetic invoices claiming one 100 SSAUSD operation. The files claim 200, the unique amount is 100 and the claimed overlap is 100. Confirmed amounts are unavailable offline. The route inspector flags the shared address, asset and memo.
+
+```sh
+d=fixtures/synthetic/portfolio
+pnpm --silent audit:portfolio --manifest "$d/manifest.json" --inspect
+pnpm --silent audit:portfolio --manifest "$d/manifest.json" --request "$d/request.json" --evidence "$d/a.json" --evidence "$d/b.json" --mode offline --json
+```
+
+The inspector exits 1 for ambiguous routes and 0 for a valid list with distinct routes. The offline example exits 3 with `CLAIMED_OVERLAP`. Supply `--trusted-context` only when you have obtained the manifest independently. A trusted route collision produces a context mismatch even offline. The digest does not authenticate the author.
+
+The [recorded training case](fixtures/recorded/portfolio/overlap-result.json) uses the [first 60 SSAUSD payment](https://horizon-testnet.stellar.org/transactions/c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d) from the earlier Ledger Audit run. Two simulated external invoices reuse its receipt at index 0. The merchant terms and second obligation were constructed for this exercise after the payment. The original observation came from the worker export. The portfolio scanner independently checked ledgers 6318758 through 6318759. At capture, 120 was claimed, 60 was unique and 60 remained contested. The overlap measures repeated claims. It does not establish a financial loss.
+
+```sh
+d=fixtures/recorded/portfolio
+pnpm --silent audit:portfolio --manifest "$d/manifest.json" --request "$d/request.json" --evidence "$d/a.json" --evidence "$d/b.json" --mode receipts --json
+pnpm --silent audit:portfolio --manifest "$d/manifest.json" --request "$d/request.json" --evidence "$d/a.json" --evidence "$d/b.json" --mode scan --json
+pnpm --silent audit:portfolio --manifest "$d/split-manifest.json" --request "$d/split-request.json" --evidence fixtures/recorded/ledger-audit/early-evidence.json --evidence "$d/split-b.json" --trusted-context --mode scan --json
+```
+
+`receipts` verifies included transaction hashes only. `scan` also enumerates the shared window once. Missing history limits coverage. A confirmed duplicate remains a finding if enumeration fails. The split example uses 60 and 40 for one invoice and an unpaid second invoice with a distinct memo. A matching audit can still require merchant review. No command changes an order or authorizes fulfillment.
+
+With a valid manifest and request, `--mode scan` can run without `--evidence`. Missing or unreadable reports are flagged separately from ledger coverage. The scan can reconstruct observed payments, and report comparison stays inconclusive for obligations without usable reports. Document and request limits still apply.
+
+Use 2 to 10 obligations in one namespace, at most 15 wrapped `audit-evidence` v1 files, 2 MiB per document and 16 MiB in total. The manifest digest covers the JCS body sorted by lowercase intent UUID. The request binds that digest and both ledger anchors. The Testnet profiles use SSAUSD or the allowlisted Circle USDC, exact issuers, G addresses and a 24-character lowercase hex text memo. Manifest amounts use seven decimal places. JSON totals use integer strings in units of 0.0000001 per asset and issuer. Scans allow 50 ledgers and inherit the Ledger Audit transaction and network budgets. Exit codes are 0 for `MATCH`, 1 for `MISMATCH` and 3 for `INCONCLUSIVE`. Inspect the context, allocation and coverage fields separately.
+
+For signed context, run `pnpm audit:sign-context --purpose manifest --input manifest.json --private-key <ed25519-pkcs8.pem> --out manifest.signed.json`. Use `--purpose request` for the audit request and the caller's document key. Pass each generated envelope to `audit:portfolio` with `--manifest-signature` or `--request-signature` and the corresponding separately obtained SPKI public key via `--manifest-key` or `--request-key`. Set `--require-signed` to require both pinned roles before contacting RPC. Keep private document keys outside the repository. The signature authenticates the document against the pinned key. Invoice terms, timing and ledger activity still have their own checks.
+
+## Local Testnet pilot
+
+The pilot API lives at `/api/v1/pilot/runs`. Pilot sessions belong to one organization and are excluded from the demo API. The CLI provisions the organization and its Testnet sessions using your pilot database connection. Operator and administrator keys can create orders and act on review cases. Auditor keys can read orders, evidence and status. Administrators can revoke a key within their organization at `POST /api/v1/pilot/keys/{id}/revoke` with an empty JSON object.
+
+```sh
+pnpm pilot org "Integration test"
+pnpm pilot run <organization-id> <testnet-bootstrap.json>
+pnpm pilot key <organization-id> AUDITOR <new-private-file>
+pnpm pilot revoke <organization-id> <key-id>
+```
+
+The bootstrap JSON uses the existing HTTP v1 bootstrap format with `LIVE_TESTNET`. Use the token from the private file as a Bearer credential. The versioned Node.js client is available from `@ssa/contracts/pilot` as `createPilotClient(origin, token)`. Testnet relay events carry an event ID, organization, intent version and observed amount. They represent database snapshots.
+
+```sh
+pnpm pilot relay <organization-id> <receiver-url> <webhook-secret-file>
+pnpm pilot backfill <organization-id> <run-id> <audit-request.json> <secondary-testnet-rpc-url> <new-archive.json>
+pnpm pilot replay-history <archive.json>
+```
+
+Run one relay configuration per organization. Receiver URLs come from local operator configuration. The relay uses HTTPS or loopback HTTP and signs the original body and delivery time with a separate 32-byte secret encoded as lowercase hex. Use `verifyPilotDelivery` from the client package to verify the strict event schema, signature, organization and timestamp. Persist the highest applied version for each organization, run and intent in the same transaction as the receiving update. Acknowledge duplicates and older versions with a successful response. Redelivery uses the same event ID and a fresh delivery timestamp. The outbox retains failed events for inspection after eight failed attempts.
+
+Backfill compares the primary Stellar RPC with the separately configured HTTPS RPC over the same bounded range. It archives the responses in an operator-only file. Recheck that archive offline with `replay-history`. Add `--apply` to a live backfill to feed matching Classic observations into the ordinary settlement writer for this run. Repeating the observations does not create new allocations. A backfill does not advance the Horizon checkpoint or restore the fulfillment suggestion for an incomplete run. Keep the local pilot behind the loopback binding until a separate deployment and access review.
+
+Use `pnpm testnet:pilot-checks` for the worker interruption and portfolio overlap cases with disposable SSAUSD Testnet accounts. To check Circle USDC, start the Compose stack and run `docker compose run --build --rm testnet-demo --circle-usdc`. Wait for the printed public Testnet address, then fund that address via Circle's faucet.
 
 ## Limits
 
@@ -207,4 +300,4 @@ The verifier prints `LOCAL_MATCH` after checking the digest, decoding the availa
 - The replay catalog contains one bundled capture. A fresh Testnet run saves a separate capture for offline use.
 - Local writes use one API process. Replay idempotency and settlement data persist in PostgreSQL. Write limits and used signing nonces are held in memory. An API restart rotates the signing key and resets the limits.
 - A delayed or unavailable Testnet provider can defer live settlement and suppress the fulfillment suggestion. The worker reports its state through health and coverage.
-- Local verification checks the supplied snapshot and public envelopes. Online verification in the evidence CLI is deferred.
+- Evidence verification covers the supplied order and receipts. Network confirmation does not establish coverage completeness or authenticate the business order.

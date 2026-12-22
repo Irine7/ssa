@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "type": "audit-request",
+  "intentId": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+  "externalId": "SALE-1042",
+  "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+  "asset": {
+    "code": "SSAUSD",
+    "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+  },
+  "memoType": "text",
+  "memo": "8e067c558601a8d64e056e3b",
+  "expected": "100.0000000",
+  "createdAt": "2026-12-18T18:10:48Z",
+  "dueAt": "2026-12-18T19:10:48Z",
+  "rulesVersion": "v1",
+  "requestId": "4789a293-9c81-44ce-aff8-8c8b1af480f8",
+  "network": "testnet",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318762,
+    "hash": "ee0a05812929b65fddcaa8e071944af871c8f9288fa8c3dbc1685c6da53fb706",
+    "closedAt": "2026-12-18T18:11:05Z"
+  },
+  "cutoffTime": "2026-12-18T18:11:05Z",
+  "requestDigest": "d0a7e55340e58cc4bf57a2bca8bfd8fd67100a5f0f739682bb7ed359467ce6d9"
+}

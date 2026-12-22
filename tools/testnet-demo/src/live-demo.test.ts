@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { Networks } from "@stellar/stellar-sdk";
-import { decodeTestnetReceipt, verifyProbe, type ProbePayment, type Receipt } from "@ssa/stellar";
+import { decodeTestnetReceipt, verifyProbe, verifyRecordedPayment, type ProbePayment, type Receipt } from "@ssa/stellar";
 import { expect, test } from "vitest";
 import { formatAmount, parseAmount, reduce, type CheckedTransaction, type PaymentIntent } from "../../../packages/domain/src/index.ts";
 
@@ -25,6 +25,24 @@ type Capture = {
 
 test("a recorded two-payment run is available for offline replay", () => {
   expect(readdirSync(directory).some(file => /^[a-f0-9]{64}\.json$/.test(file))).toBe(true);
+});
+
+test("the signed Testnet receipt for SALE-1043 has the wrong issuer and credits zero", () => {
+  const file = new URL("../wrong-issuer/sale-1043-v1.json", directory);
+  const proof = JSON.parse(readFileSync(file, "utf8"));
+  const { event, operation } = verifyRecordedPayment(proof.capture.expected, proof.capture.receipt);
+  expect(operation).toEqual(proof.capture.operation);
+  expect(operation.issuer).not.toBe(proof.order.asset.issuer);
+  const intent: PaymentIntent = {
+    ...proof.order, mode: "RECORDED_TESTNET", id: "sale-1043", runId: "wrong-issuer-proof",
+    expectedUnits: parseAmount(proof.order.expected)
+  };
+  const result = reduce(intent, {
+    rulesVersion: "v1", coverage: "DEGRADED", asOf: event.ledgerClosedAt,
+    events: [{ ...event, mode: intent.mode, runId: intent.runId }]
+  });
+  expect(proof.result).toEqual({ outcome: result.outcome, amountState: result.amountState, received: formatAmount(result.receivedUnits) });
+  expect(result).toMatchObject({ outcome: "WRONG_ISSUER", allocations: [], receivedUnits: 0n });
 });
 
 for (const file of readdirSync(directory).filter(name => /^[a-f0-9]{64}\.json$/.test(name))) {

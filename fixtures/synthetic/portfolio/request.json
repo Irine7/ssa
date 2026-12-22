@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "network": "testnet",
+  "rulesVersion": "v1",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318759,
+    "hash": "29f13f4d19f45a5ea838556a7537eeb44bf4191b8f7cc048a96f363d06ecfe35",
+    "closedAt": "2026-12-18T18:10:50Z"
+  },
+  "cutoffTime": "2026-12-18T18:10:50Z",
+  "type": "portfolio-audit-request",
+  "requestId": "3c5b9af5-5705-4d71-9cca-a1ce404a9459",
+  "manifestDigest": "f8def631b4cb04c1a9c1b22fe589ec80ee487ad5ddb3bc17917915d12f779074",
+  "requestDigest": "d75ffede7ba9ba4ec947c98f7f026a6dd7414d8e888c19bd63f5af2e707f05e4"
+}

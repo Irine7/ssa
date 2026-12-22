@@ -12,6 +12,12 @@ const outcome = z.enum(["ACCEPTED", "ALREADY_PROCESSED"]);
 
 export const replayImport = z.strictObject({ captureId });
 export const replayNext = z.strictObject({});
+export const archiveAvailability = z.strictObject({
+  checkedAt: capturedAt,
+  receipts: z.array(z.strictObject({
+    hash, status: z.enum(["CONFIRMED", "NOT_FOUND", "MISMATCH", "UNAVAILABLE"])
+  })).max(3)
+});
 
 const source = {
   runId: id, intentId: id, mode: recordedMode, captureId, asOf: capturedAt,
@@ -23,6 +29,12 @@ export const replayAdvanced = z.strictObject({
   ...source, txHash: hash, outcome, amountState: detail.shape.amountState,
   received: detail.shape.received, outstanding: detail.shape.outstanding, excess: detail.shape.excess,
   allocations: z.int().nonnegative(), version: z.int().positive()
+});
+export const replayOverview = z.strictObject({
+  ...source, externalId: detail.shape.externalId, expected: detail.shape.expected,
+  steps: z.array(replayAdvanced.pick({
+    txHash: true, outcome: true, amountState: true, received: true, outstanding: true, allocations: true, asOf: true
+  }))
 });
 
 const capturedState = detail.pick({

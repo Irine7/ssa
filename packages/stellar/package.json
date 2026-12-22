@@ -2,7 +2,11 @@
   "name": "@ssa/stellar",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./decoder": "./src/decoder.ts",
+    "./ledger-audit": "./src/ledger-audit.ts"
+  },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0"
   }

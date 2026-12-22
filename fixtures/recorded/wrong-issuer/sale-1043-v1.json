@@ -1,0 +1,53 @@
+{
+  "validation": "DOMAIN_ONLY",
+  "capture": {
+    "mode": "RECORDED_TESTNET",
+    "network": "testnet",
+    "expected": {
+      "hash": "dbd59de83bebcebb44ff10a03974e4f27662d7402d787d3d28379e26c0db2aab",
+      "issuer": "GDFYAMLUBODZHLUY4YXMN2VWCZUOO46Z4SGB33RJIUIEASLH5DJQM7RS",
+      "payer": "GBSULNVFZRZTRQKI7TMMZLELHG4WANFHET3O7MUXHAZXQEZNJMJZDYJ4",
+      "merchant": "GBMXIVR2BWWLUWME64O3AHOTF567XDQY6K5TAKM3IDJZUFII62JR6EIE",
+      "memo": "eafc939286ff8ac2abdb3d17",
+      "amount": "60.0000000"
+    },
+    "receipt": {
+      "status": "SUCCESS",
+      "txHash": "dbd59de83bebcebb44ff10a03974e4f27662d7402d787d3d28379e26c0db2aab",
+      "ledger": 6303121,
+      "applicationOrder": 13,
+      "createdAt": "1797539259",
+      "feeBump": false,
+      "envelopeXdr": "AAAAAgAAAABlRbalzHM4wUj82Mysizm5YDSnJPbvspc4M3gTLUsTkQAAAGQAYC2LAAAAAQAAAAEAAAAAAAAAAAAAAABrJEYSAAAAAQAAABhlYWZjOTM5Mjg2ZmY4YWMyYWJkYjNkMTcAAAABAAAAAAAAAAEAAAAAWXRWOg2sulmE9x2wHdMvffuOGPK7MCmbQNOaFQj2kx8AAAACU1NBVVNEAAAAAAAAAAAAAMuAMXQLh5OumOYuxuq2Fmjnc9nkjB3uKUUQQEln6NMGAAAAACPDRgAAAAAAAAAAAS1LE5EAAABAmfW5Qdpjptw2aFa+3TZfH8UVEbkKOKZsvDOlqRFbGgb0BqcGyyUtfBrhO4VdTi2p28AKqv4kEkMCxHdzZujKAg=="
+    },
+    "operation": {
+      "hash": "dbd59de83bebcebb44ff10a03974e4f27662d7402d787d3d28379e26c0db2aab",
+      "ledger": 6303121,
+      "applicationOrder": 13,
+      "ledgerClosedAt": 1797539259,
+      "opIndex": 0,
+      "amount": "60.0000000",
+      "code": "SSAUSD",
+      "issuer": "GDFYAMLUBODZHLUY4YXMN2VWCZUOO46Z4SGB33RJIUIEASLH5DJQM7RS",
+      "payer": "GBSULNVFZRZTRQKI7TMMZLELHG4WANFHET3O7MUXHAZXQEZNJMJZDYJ4",
+      "merchant": "GBMXIVR2BWWLUWME64O3AHOTF567XDQY6K5TAKM3IDJZUFII62JR6EIE"
+    }
+  },
+  "order": {
+    "externalId": "SALE-1043",
+    "destination": "GBMXIVR2BWWLUWME64O3AHOTF567XDQY6K5TAKM3IDJZUFII62JR6EIE",
+    "asset": {
+      "code": "SSAUSD",
+      "issuer": "GAQZU5AEVUXP2KMHWSNETYX4YN2FQG37SOKZGJPV7OKNR4DKRTC2H7PC"
+    },
+    "memo": "eafc939286ff8ac2abdb3d17",
+    "expected": "100.0000000",
+    "createdAt": 1797539256,
+    "dueAt": 1797542856
+  },
+  "result": {
+    "outcome": "WRONG_ISSUER",
+    "amountState": "UNPAID",
+    "received": "0.0000000"
+  }
+}

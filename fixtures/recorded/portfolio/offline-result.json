@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "network": "testnet",
+  "rulesVersion": "v1",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318759,
+    "hash": "29f13f4d19f45a5ea838556a7537eeb44bf4191b8f7cc048a96f363d06ecfe35",
+    "closedAt": "2026-12-18T18:10:50Z"
+  },
+  "cutoffTime": "2026-12-18T18:10:50Z",
+  "requestId": "3c5b9af5-5705-4d71-9cca-a1ce404a9459",
+  "type": "portfolio-audit-result",
+  "requestDigest": "14f2285f437fb145bc2e9a69cacefbe46290d3adfd5b652c9d70b5b3de43519e",
+  "manifestDigest": "0903d552066b28f05319ae12e8c3d09f1c276c39ae398135950b936268729962",
+  "historyWindowDigest": "ec00aa45b7e72ed8714b0d2600f8b0964bc00e527bba37444bd7c385a8c94730",
+  "merchantNamespace": "training",
+  "mode": "OFFLINE",
+  "source": "FILES",
+  "verifiedAt": null,
+  "contextOrigin": "VERIFIER_SUPPLIED",
+  "contextOutcome": "MISMATCH",
+  "allocationOutcome": "INCONCLUSIVE",
+  "portfolioOutcome": "MISMATCH",
+  "recommendation": "HOLD_REVIEW",
+  "rangeCoverage": "NOT_RUN",
+  "progress": null,
+  "receiptVerification": "NOT_RUN",
+  "reasons": [],
+  "completenessDeclared": true,
+  "reports": [
+    {
+      "digest": "027ee1db440590225a67dde31e34c747ed2b9881c0eba2900273de6d9547301c",
+      "intentId": "12345678-4321-4321-8765-123456789012",
+      "mode": "RECORDED_TESTNET",
+      "localConsistency": "LOCAL_MATCH",
+      "status": "ELIGIBLE"
+    },
+    {
+      "digest": "802f61d02d2e419ad57020ebb2fd7fff09b79f3575d684d4c988afc03fe46f00",
+      "intentId": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+      "mode": "RECORDED_TESTNET",
+      "localConsistency": "LOCAL_MATCH",
+      "status": "ELIGIBLE"
+    }
+  ],
+  "intents": [
+    {
+      "intentId": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+      "externalId": "TRAINING-A",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "expectedUnits": "600000000",
+      "reportedUnits": "600000000",
+      "reconstructed": null,
+      "claims": [
+        {
+          "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+          "opIndex": 0,
+          "units": "600000000",
+          "digest": "802f61d02d2e419ad57020ebb2fd7fff09b79f3575d684d4c988afc03fe46f00",
+          "confirmed": null
+        }
+      ]
+    },
+    {
+      "intentId": "12345678-4321-4321-8765-123456789012",
+      "externalId": "TRAINING-B",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "expectedUnits": "600000000",
+      "reportedUnits": "600000000",
+      "reconstructed": null,
+      "claims": [
+        {
+          "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+          "opIndex": 0,
+          "units": "600000000",
+          "digest": "027ee1db440590225a67dde31e34c747ed2b9881c0eba2900273de6d9547301c",
+          "confirmed": null
+        }
+      ]
+    }
+  ],
+  "summaryByAsset": [
+    {
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "declaredExpected": "1200000000",
+      "reportedClaimTotal": "1200000000",
+      "uniqueClaimedUnits": "600000000",
+      "claimedOverlapDelta": "600000000",
+      "claimsPartial": false,
+      "confirmedClaimTotal": null,
+      "uniqueConfirmedClaimed": null,
+      "confirmedOverlapDelta": null,
+      "knownContested": null,
+      "confirmedPartial": true,
+      "uniqueObservedInScope": null,
+      "observedAssigned": null,
+      "observedUnassigned": null,
+      "observedContested": null
+    }
+  ],
+  "conflicts": [
+    {
+      "code": "AMBIGUOUS_REFERENCE",
+      "certainty": "LOGICAL",
+      "intentIds": [
+        "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+        "12345678-4321-4321-8765-123456789012"
+      ],
+      "operation": null,
+      "units": null,
+      "asset": null
+    },
+    {
+      "code": "CLAIMED_OVERLAP",
+      "certainty": "CLAIMED",
+      "intentIds": [
+        "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+        "12345678-4321-4321-8765-123456789012"
+      ],
+      "operation": {
+        "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+        "opIndex": 0
+      },
+      "units": "600000000",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      }
+    }
+  ],
+  "digest": "8740d1dcd2a99684482b07e898bbbb10e00eb3a39502cece2cf78f38aa92b902"
+}

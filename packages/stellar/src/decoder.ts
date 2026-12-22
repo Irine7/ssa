@@ -1,4 +1,4 @@
-import { Networks, StrKey, Transaction, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
+import { Networks, StrKey, Transaction, TransactionBuilder, xdr } from "@stellar/stellar-sdk/base";
 
 export function validAccount(address: string) {
   return StrKey.isValidEd25519PublicKey(address);
@@ -20,9 +20,9 @@ function isUInt32(value: unknown): value is number {
 
 function parseEnvelope(value: unknown) {
   if (typeof value !== "string" || !value || value.length > maxXdrLength) return;
-  const bytes = Buffer.from(value, "base64");
-  if (bytes.toString("base64") !== value) return;
-  const envelope = xdr.TransactionEnvelope.fromXdr(bytes);
+  const raw = atob(value);
+  if (btoa(raw) !== value) return;
+  const envelope = xdr.TransactionEnvelope.fromXdr(Uint8Array.from(raw, byte => byte.charCodeAt(0)));
   const transaction = TransactionBuilder.fromXdr(envelope, Networks.TESTNET);
   return { envelope, transaction };
 }
@@ -32,7 +32,9 @@ function readMemo(tx: Transaction) {
   if (memo.type === "none") return null;
   if (memo.type === "text" && memo.value !== null) {
     // Decode the original bytes without trimming, case conversion or BOM removal.
-    return { type: "text" as const, value: Buffer.from(memo.value).toString("utf8") };
+    const value = typeof memo.value === "string" ? memo.value :
+      new TextDecoder("utf-8", { ignoreBOM: true }).decode(memo.value);
+    return { type: "text" as const, value };
   }
   return { type: "other" as const };
 }
@@ -85,7 +87,7 @@ export function decodeTestnetReceipt(passphrase: unknown, requestedHash: string,
     const parsed = parseEnvelope(envelopeXdr);
     if (!parsed) return unverified("INVALID_XDR");
     const { transaction, envelope } = parsed;
-    const envelopeHash = Buffer.from(transaction.hash()).toString("hex");
+    const envelopeHash = Array.from(transaction.hash(), byte => byte.toString(16).padStart(2, "0")).join("");
     if (envelopeHash !== identity.hash) return { ...identity, status: "HASH_MISMATCH" as const };
 
     const feeBumped = envelope.type === "envelopeTypeTxFeeBump";

@@ -32,6 +32,7 @@ function fingerprint(event: Success) {
 
 type NewIntent = {
   runId: string; key: string; externalId: string; expectedUnits: bigint; createdAt: Date; dueAt: Date;
+  actor?: string;
 };
 
 export async function createIntent(db: PrismaClient, input: NewIntent) {
@@ -76,7 +77,7 @@ export async function createIntent(db: PrismaClient, input: NewIntent) {
       data: { runId, route, key, requestDigest, responseStatus: 201, responseBody: body, createdAt }
     });
     await tx.auditEvent.create({
-      data: { runId, actor: "merchant", action: "INTENT_CREATED", entityId: id, occurredAt: createdAt }
+      data: { runId, actor: input.actor ?? "merchant", action: "INTENT_CREATED", entityId: id, occurredAt: createdAt }
     });
     return body;
   }, transactionOptions);

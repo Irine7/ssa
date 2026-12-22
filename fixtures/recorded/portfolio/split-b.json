@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "type": "audit-evidence",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318761,
+    "hash": "1c9b19a8990e9162975b45755aa1c6a84e063b676bed4efb9c93d48c962f47a2",
+    "closedAt": "2026-12-18T18:11:00Z"
+  },
+  "cutoffTime": "2026-12-18T18:11:00Z",
+  "provenance": "OBSERVATION_PROJECTION",
+  "evidence": {
+    "schemaVersion": 1,
+    "rulesVersion": "v1",
+    "runId": "bf72bc0f-0552-450c-8e08-2cf539bebdd1",
+    "mode": "RECORDED_TESTNET",
+    "networkId": "testnet",
+    "asOf": "2026-12-18T18:11:00Z",
+    "coverage": "READY",
+    "order": {
+      "id": "12345678-4321-4321-8765-123456789012",
+      "externalId": "TRAINING-B",
+      "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "memoType": "text",
+      "memo": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "createdAt": "2026-12-18T18:10:48Z",
+      "dueAt": "2026-12-18T19:10:48Z",
+      "updatedAt": "2026-12-18T18:10:48Z",
+      "expected": "100.0000000",
+      "version": 1
+    },
+    "operations": [],
+    "transactions": [],
+    "exceptions": [],
+    "result": {
+      "received": "0.0000000",
+      "outstanding": "100.0000000",
+      "excess": "0.0000000",
+      "amountState": "UNPAID",
+      "reviewRequired": false,
+      "openReasons": [],
+      "lateReceipt": false,
+      "overdue": false,
+      "readyForReviewFreeFulfillment": false
+    },
+    "digest": "8f2b39303c8b7324ed22157f65089c2c48eae5e7930a88223bbedf050bb3187b"
+  },
+  "digest": "591c2066462871bdbca158f8e17f5b1bb4ecce263f1f6c6b9f648e60b936ea0d"
+}

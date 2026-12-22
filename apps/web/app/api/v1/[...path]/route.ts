@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { replayAdvanced, replayImport, replayImported, replayNext } from "@ssa/contracts/replay";
+import { replayAdvanced, replayImport, replayImported, replayNext, replayOverview } from "@ssa/contracts/replay";
 import { reviewAction, reviewChanged, reviewQuery } from "@ssa/contracts/review";
 import * as v1 from "@ssa/contracts/v1";
 import { connect, createIntent } from "@ssa/db";
-import { advanceReplay, importReplay } from "@ssa/db/replay";
+import { advanceReplay, importReplay, readReplay } from "@ssa/db/replay";
+import { pilotPrincipal, revokePilotKey } from "@ssa/db/pilot";
 import { changeReview } from "@ssa/db/review";
 import { requestVerification, workerReady } from "@ssa/db/worker";
 import { parseAmount } from "@ssa/domain";
 import { validAccount } from "@ssa/stellar";
 import { loadCapture } from "../../../../src/capture.ts";
+import { archiveStatus } from "../../../../src/archive-availability.ts";
 import { exportEvidence } from "../../../../src/evidence.ts";
 import { readExceptions } from "../../../../src/exceptions.ts";
-import { describeRun, listRuns, readOrders, readSummary } from "../../../../src/queries.ts";
+import { describeRun, listRuns, readActivity, readOrders, readSummary } from "../../../../src/queries.ts";
 import { authorize, browserSession, localAccess, readBody, reject } from "../../../../src/security.ts";
 
 export const runtime = "nodejs";
@@ -37,22 +39,65 @@ async function handle(request: Request) {
   const requestId = randomUUID();
   try {
     const secret = localAccess(request);
+    const url = new URL(request.url);
+    if (request.method === "GET" && url.pathname === v1.prefix + "/demo/archive-status") {
+      if (url.searchParams.size) reject(422, "INVALID_INPUT");
+      return json(await archiveStatus());
+    }
     if (!process.env.DATABASE_URL) reject(503, "DATABASE_UNAVAILABLE");
     const db = client ??= connect(process.env.DATABASE_URL);
-    const url = new URL(request.url);
-    const path = url.pathname;
+    const pilot = url.pathname.startsWith(v1.prefix + "/pilot/");
+    const path = pilot ? v1.prefix + url.pathname.slice((v1.prefix + "/pilot").length) : url.pathname;
     const base = v1.prefix + "/runs";
     const now = new Date(Math.floor(Date.now() / 1000) * 1000);
     const query = Object.fromEntries(url.searchParams);
     if (url.searchParams.size !== Object.keys(query).length) reject(422, "INVALID_INPUT");
     const post = request.method === "POST";
+    const principal = pilot ? await pilotPrincipal(db, request.headers.get("authorization")) : null;
+    if (pilot) {
+      if (!principal || request.headers.has("origin")) reject(403, "FORBIDDEN");
+      if (post && principal.role === "AUDITOR") reject(403, "FORBIDDEN");
+      const revocation = /^\/api\/v1\/keys\/([^/]+)\/revoke$/.exec(path);
+      if (revocation && post) {
+        if (principal.role !== "ADMIN") reject(403, "FORBIDDEN");
+        if (url.searchParams.size) reject(422, "INVALID_INPUT");
+        parse(replayNext, parseJson(await readBody(request)));
+        const id = parse(v1.id, revocation[1]);
+        if (!(await revokePilotKey(db, principal.organizationId, id, now)).count) reject(404, "NOT_FOUND");
+        return json({ id, status: "REVOKED" });
+      }
+      const pilotRoute = /^\/api\/v1\/runs\/[^/]+\/(summary|observations|intents(?:\/[^/]+(?:\/evidence)?)?|exceptions(?:\/[^/]+(?:\/actions)?)?)$/;
+      if ((!pilotRoute.test(path) && path !== base) ||
+          (post && !/\/intents$|\/exceptions\/[^/]+\/actions$/.test(path))) reject(404, "NOT_FOUND");
+    }
+    const runPrefix = /^\/api\/v1\/runs\/([^/]+)(?:\/|$)/.exec(path);
+    if (runPrefix) {
+      const id = parse(v1.id, runPrefix[1]);
+      if (!await db.run.findFirst({ where: { id, pilotOrganizationId: principal?.organizationId ?? null },
+        select: { id: true } })) reject(404, "NOT_FOUND");
+    }
     if (!post && path === v1.prefix + "/health") {
       await db.$queryRaw`SELECT 1`;
       if (!await workerReady(db, now)) reject(503, "WORKER_NOT_READY");
       return json(v1.health.parse({ status: "READY", database: "READY", worker: "READY" }));
     }
     const importing = path === v1.prefix + "/replay/import";
+    const demoReplay = path === v1.prefix + "/demo/replay";
+    const replayStatus = /^\/api\/v1\/runs\/([^/]+)\/replay$/.exec(path);
     const advancing = /^\/api\/v1\/runs\/([^/]+)\/replay\/next$/.exec(path);
+    if (!post && replayStatus) {
+      if (url.searchParams.size) reject(422, "INVALID_INPUT");
+      const runId = parse(v1.id, replayStatus[1]);
+      return json(replayOverview.parse(await db.$transaction(tx => readReplay(tx, runId, loadCapture), readOptions)));
+    }
+    if (post && demoReplay) {
+      if (url.searchParams.size) reject(422, "INVALID_INPUT");
+      const raw = await readBody(request);
+      authorize(request, secret, path, raw, false);
+      parse(replayNext, parseJson(raw));
+      const key = parse(v1.id, request.headers.get("idempotency-key"));
+      return json(replayImported.parse(await importReplay(db, loadCapture("sale-1042-v1"), key)), 201);
+    }
     if (post && (importing || advancing)) {
       if (url.searchParams.size) reject(422, "INVALID_INPUT");
       const raw = await readBody(request);
@@ -107,7 +152,7 @@ async function handle(request: Request) {
       const runId = parse(v1.id, action[1]);
       const id = parse(v1.id, action[2]);
       const raw = await readBody(request);
-      authorize(request, secret, path, raw, false);
+      if (!principal) authorize(request, secret, path, raw, false);
       const item = await changeReview(db, runId, id, parse(reviewAction, parseJson(raw)), now);
       return json(reviewChanged.parse({
         id: item.id, version: item.version, status: item.status,
@@ -122,6 +167,12 @@ async function handle(request: Request) {
       const filters = parse(reviewQuery, query);
       return json(await db.$transaction(tx => readExceptions(tx, runId, filters, id), readOptions));
     }
+    const observations = /^\/api\/v1\/runs\/([^/]+)\/observations$/.exec(path);
+    if (!post && observations) {
+      const runId = parse(v1.id, observations[1]);
+      const filter = parse(v1.activityQuery, query);
+      return json(await db.$transaction(tx => readActivity(tx, runId, filter), readOptions));
+    }
     const route = /^\/api\/v1\/runs\/([^/]+)\/(summary|intents)(?:\/([^/]+))?$/.exec(path);
     if (path !== base && !route) reject(404, "NOT_FOUND");
     const runId = route ? parse(v1.id, route[1]) : null;
@@ -129,7 +180,7 @@ async function handle(request: Request) {
       if (route && (route[2] !== "intents" || route[3])) reject(404, "NOT_FOUND");
       if (url.searchParams.size) reject(422, "INVALID_INPUT");
       const raw = await readBody(request);
-      authorize(request, secret, path, raw, path === base);
+      if (!principal) authorize(request, secret, path, raw, path === base);
       const body = parseJson(raw);
       if (!runId) {
         const input = parse(v1.bootstrap, body);
@@ -144,13 +195,13 @@ async function handle(request: Request) {
       const key = parse(v1.key, request.headers.get("idempotency-key"));
       const saved = await createIntent(db, {
         runId, key, externalId: input.externalId, expectedUnits: parseAmount(input.amount),
-        dueAt: new Date(input.dueAt), createdAt: now
+        dueAt: new Date(input.dueAt), createdAt: now, ...(principal && { actor: "pilot-key:" + principal.id })
       });
       return json(v1.instruction.parse(saved), 201);
     }
     if (!runId) {
-      const page = await listRuns(db, parse(v1.runQuery, query), now);
-      return json(page, 200, browserSession(secret));
+      const page = await listRuns(db, parse(v1.runQuery, query), now, principal?.organizationId ?? null);
+      return json(page, 200, principal ? {} : browserSession(secret));
     }
     if (route?.[2] === "summary") {
       if (route[3]) reject(404, "NOT_FOUND");

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { formatAmount, type CheckedTransaction, type PaymentIntent } from "@ssa/domain";
 import type { PrismaClient } from "../generated/client.ts";
-import { getIntent, recordInTransaction, transactionOptions } from "./index.ts";
+import { getIntent, recordInTransaction, transactionOptions, type Tx } from "./index.ts";
 
 export type ReplayPlan = {
   captureId: string;
@@ -76,6 +76,22 @@ export function importReplay(db: PrismaClient, plan: ReplayPlan, seedId?: string
     });
     return progress(run.id, order.id, plan, 0, initialAsOf);
   }, transactionOptions);
+}
+
+export async function readReplay(tx: Tx, runId: string, loadCapture: (id: string) => ReplayPlan) {
+  const state = await tx.replayState.findUnique({ where: { runId }, include: { run: true } });
+  if (!state) reject(404, "NOT_FOUND");
+  const plan = loadCapture(state.captureId);
+  if (state.captureDigest !== plan.digest) reject(409, "REPLAY_SOURCE_CHANGED");
+  return {
+    ...progress(runId, state.intentId, plan, state.nextStep, state.run.asOf),
+    externalId: plan.intent.externalId, expected: formatAmount(plan.intent.expectedUnits),
+    steps: plan.steps.slice(0, state.nextStep).map(step => ({
+      txHash: step.event.hash, outcome: step.outcome, amountState: step.amountState,
+      received: formatAmount(step.receivedUnits), outstanding: formatAmount(step.outstandingUnits),
+      allocations: step.allocations, asOf: iso(step.asOf)
+    }))
+  };
 }
 
 export function advanceReplay(db: PrismaClient, runId: string, key: string, loadCapture: (id: string) => ReplayPlan) {

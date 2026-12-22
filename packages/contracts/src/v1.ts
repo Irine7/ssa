@@ -11,9 +11,15 @@ const state = z.enum(["UNPAID", "PARTIAL", "EXACT", "OVERPAID"]);
 const coverage = z.enum(["READY", "DEGRADED", "NEEDS_RESYNC"]);
 const mode = z.enum(["SYNTHETIC", "RECORDED_TESTNET", "LIVE_TESTNET"]);
 const address = z.string().regex(/^G[A-Z2-7]{55}$/);
+export const circleTestnetUsdc = {
+  code: "USDC", issuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5"
+} as const;
 const paymentTarget = {
   network: z.literal("testnet"), destination: address,
-  asset: z.strictObject({ code: z.literal("SSAUSD"), issuer: address })
+  asset: z.discriminatedUnion("code", [
+    z.strictObject({ code: z.literal("SSAUSD"), issuer: address }),
+    z.strictObject({ code: z.literal(circleTestnetUsdc.code), issuer: z.literal(circleTestnetUsdc.issuer) })
+  ])
 };
 const memo = z.string().regex(/^[0-9a-f]{24}$/);
 
@@ -31,7 +37,10 @@ const page = {
   cursor: id.optional()
 };
 export const runQuery = z.strictObject(page);
-export const orderQuery = z.strictObject({ ...page, externalId: externalId.optional(), amountState: state.optional() });
+const orderBalance = z.enum(["OUTSTANDING", "EXCESS"]);
+export const orderQuery = z.strictObject({
+  ...page, externalId: externalId.optional(), amountState: state.optional(), balance: orderBalance.optional()
+});
 export type OrderQuery = z.infer<typeof orderQuery>;
 
 const scope = { ...paymentTarget, mode, coverage, asOf: instant, rulesVersion: z.literal("v1") };
@@ -65,5 +74,25 @@ export const verificationQueued = z.strictObject({ checkId: id, status: z.litera
 export const verificationCheck = z.strictObject({
   checkId: id, intentId: id, txHash, status: checkStatus,
   result: z.strictObject({ outcome: z.string() }).nullable(), requestedAt: instant
+});
+export const activityQuery = z.strictObject({
+  ...page, txHash: z.string().regex(/^[0-9a-f]{8,64}$/i).transform(value => value.toLowerCase()).optional(),
+  memo: z.string().min(1).max(28).optional(), intentId: id.optional(),
+  opIndex: z.string().regex(/^(0|[1-9][0-9]?)$/).transform(Number).optional()
+}).refine(value => value.opIndex === undefined || value.txHash?.length === 64);
+export type ActivityQuery = z.infer<typeof activityQuery>;
+const observedAsset = detail.shape.operations.element.shape.asset;
+export const activity = z.strictObject({
+  ...paging, mode, coverage,
+  items: z.array(detail.shape.operations.element.extend({
+    id, memo: z.string().nullable(), observedAt: instant, reason: z.string().nullable(),
+    order: z.strictObject({ id, externalId }).nullable()
+  })),
+  unassigned: z.array(z.strictObject({ asset: observedAsset, amount, operations: z.int().positive() })),
+  checks: z.array(verificationCheck),
+  unconfirmed: z.array(z.strictObject({ txHash: z.string(), outcome: z.string(), observedAt: instant })),
+  source: z.strictObject({ lastSuccess: instant.nullable(), lastAttempt: instant.nullable(),
+    lastError: z.string().nullable(), workerReady: z.boolean(), pending: z.int().nonnegative(),
+    oldestPending: instant.nullable() }).nullable()
 });
 export const health = z.strictObject({ status: z.literal("READY"), database: z.literal("READY"), worker: z.literal("READY") });

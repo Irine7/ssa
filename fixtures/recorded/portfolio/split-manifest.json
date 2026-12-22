@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "network": "testnet",
+  "rulesVersion": "v1",
+  "type": "merchant-manifest",
+  "manifestId": "ac66b94a-756d-4c06-b495-7fd3084577ec",
+  "merchantNamespace": "training",
+  "createdAt": "2026-12-18T18:10:48Z",
+  "completenessDeclared": true,
+  "intents": [
+    {
+      "intentId": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+      "externalId": "SALE-1042",
+      "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "memoType": "text",
+      "memo": "8e067c558601a8d64e056e3b",
+      "expected": "100.0000000",
+      "createdAt": "2026-12-18T18:10:48Z",
+      "dueAt": "2026-12-18T19:10:48Z",
+      "rulesVersion": "v1"
+    },
+    {
+      "intentId": "12345678-4321-4321-8765-123456789012",
+      "externalId": "TRAINING-B",
+      "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "memoType": "text",
+      "memo": "bbbbbbbbbbbbbbbbbbbbbbbb",
+      "expected": "100.0000000",
+      "createdAt": "2026-12-18T18:10:48Z",
+      "dueAt": "2026-12-18T19:10:48Z",
+      "rulesVersion": "v1"
+    }
+  ],
+  "digest": "d972451729f695580ad4455eded3cfa50f2a461f3fc03baa97affe201da3a4b4"
+}

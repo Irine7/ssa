@@ -7,7 +7,13 @@
     "./local": "./src/local.ts",
     "./replay": "./src/replay.ts",
     "./review": "./src/review.ts",
-    "./evidence": "./src/evidence.ts"
+    "./evidence": "./src/evidence.ts",
+    "./evidence-schema": "./src/evidence-schema.ts",
+    "./audit": "./src/audit.ts",
+    "./audit-schema": "./src/audit-schema.ts",
+    "./portfolio": "./src/portfolio.ts",
+    "./canonical-json": "./src/canonical-json.ts",
+    "./pilot": "./src/pilot.ts"
   },
   "dependencies": {
     "@ssa/domain": "workspace:*",

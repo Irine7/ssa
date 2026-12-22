@@ -1,10 +1,10 @@
 import { createInterface } from "node:readline/promises";
-import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import * as v1 from "@ssa/contracts/v1";
+import { reviewCases } from "@ssa/contracts/review";
 import type { DemoAmount, ProbePayment, Receipt, verifyProbe } from "@ssa/stellar";
-import { connectComposeApi, startLocalApi, startLocalWorker } from "./local-api.ts";
-import { read, sampleMerchant } from "./merchant.ts";
+import { connectComposeApi, startLocalApi, startLocalWorker, type ApiClient } from "./local-api.ts";
+import { read, reverifyProcessedPayment, sampleMerchant, waitFor } from "./merchant.ts";
 import { writePublicFixture } from "./public-fixture.ts";
 
 type RecordedPayment = {
@@ -18,9 +18,10 @@ type RecordedPayment = {
 type Settings = {
   step: boolean;
   serve: boolean;
-  setupDemo: () => Promise<{
+  wrongIssuer?: boolean;
+  setupDemo: (wrongIssuer?: boolean) => Promise<{
     issuer: string; payer: string; merchant: string;
-    send: (amount: DemoAmount, memo: string) => Promise<ProbePayment>;
+    send: (amount: DemoAmount, memo: string, useAlternate?: boolean) => Promise<ProbePayment>;
   }>;
   verify: (payment: ProbePayment) => Promise<RecordedPayment>;
 };
@@ -29,16 +30,6 @@ type Merchant = Awaited<ReturnType<typeof sampleMerchant>>;
 const captures = process.env.SSA_CAPTURE_DIR
   ? pathToFileURL(process.env.SSA_CAPTURE_DIR + "/runs/")
   : new URL("../../../fixtures/recorded/runs/", import.meta.url);
-
-async function waitFor<T>(check: () => Promise<T | undefined>, timeoutCode: string) {
-  const end = Date.now() + 90_000;
-  do {
-    const value = await check();
-    if (value !== undefined) return value;
-    await sleep(1000);
-  } while (Date.now() < end);
-  throw new Error(timeoutCode);
-}
 
 async function observe(merchant: Merchant, received: string) {
   return waitFor(async () => {
@@ -85,6 +76,36 @@ function show(stage: string, state: Observation) {
   });
 }
 
+async function demonstrateWrongIssuer(api: ApiClient, sale: Merchant, send: Awaited<ReturnType<Settings["setupDemo"]>>["send"],
+  verify: Settings["verify"]) {
+  const base = v1.prefix + "/runs/" + sale.run.id;
+  const input = { ...sale.input, externalId: "SALE-1043" };
+  const order = v1.instruction.parse(await read(await api.post(base + "/intents", input, "demo-wrong-issuer-v1"), 201));
+  const payment = await send("60.0000000", order.memo, true);
+  const capture = await verify(payment);
+  const [detail, review] = await waitFor(async () => {
+    const detail = v1.detail.parse(await read(await api.get(base + "/intents/" + order.id), 200));
+    const op = detail.operations.find(item => item.txHash === payment.hash);
+    if (!op) return;
+    if (payment.issuer === order.asset.issuer || op.asset.code !== order.asset.code || op.asset.issuer !== payment.issuer ||
+        op.disposition !== "WRONG_ISSUER" || detail.received !== "0.0000000" || detail.amountState !== "UNPAID" ||
+        !detail.openReasons.includes("WRONG_ISSUER")) throw new Error("WRONG_ISSUER_SETTLEMENT_MISMATCH");
+    const queue = reviewCases.parse(await read(await api.get(base + "/exceptions?code=WRONG_ISSUER&externalId=" + order.externalId), 200));
+    const review = queue.items.find(item => item.payment?.txHash === payment.hash);
+    if (review) return [detail, review] as const;
+  }, "WRONG_ISSUER_REVIEW_TIMEOUT");
+  const first = await sale.readOrder();
+  if (first.amountState !== "EXACT" || first.received !== "100.0000000") throw new Error("OTHER_ORDER_CHANGED");
+  const evidence = await read(await api.get(base + "/intents/" + order.id + "/evidence"), 200);
+  await writePublicFixture(new URL("../wrong-issuer/" + payment.hash + ".json", captures), { capture, detail, review, evidence });
+  console.log("T05 LIVE_TESTNET PASS", {
+    hash: payment.hash, ledger: capture.operation.ledger, opIndex: capture.operation.opIndex,
+    expectedIssuer: order.asset.issuer, observedIssuer: payment.issuer, received: detail.received,
+    order: api.origin + "/orders/" + order.id + "?run=" + sale.run.id,
+    review: api.origin + "/exceptions/" + review.id + "?run=" + sale.run.id
+  });
+}
+
 export async function runLiveDemo(settings: Settings) {
   const compose = process.env.SSA_COMPOSE_API !== undefined;
   if (compose && settings.serve) throw new Error("COMPOSE_SERVICES_ALREADY_RUNNING");
@@ -97,7 +118,7 @@ export async function runLiveDemo(settings: Settings) {
   const api = localApi ?? await connectComposeApi();
   const worker = localApi ? startLocalWorker() : undefined;
   try {
-    const { issuer, payer, merchant, send } = await settings.setupDemo();
+    const { issuer, payer, merchant, send } = await settings.setupDemo(settings.wrongIssuer);
     const sale = await sampleMerchant(api, {
       mode: "LIVE_TESTNET", network: "testnet", destination: merchant, asset: { code: "SSAUSD", issuer }
     });
@@ -116,15 +137,7 @@ export async function runLiveDemo(settings: Settings) {
     checkStep(afterFirst, [first.hash]);
     show("FIRST_PAYMENT", afterFirst);
 
-    const queued = v1.verificationQueued.parse(await read(
-      await api.post(sale.orderPath + "/verify", { txHash: first.hash }), 202));
-    const repeatedCheck = await waitFor(async () => {
-      const check = v1.verificationCheck.parse(await read(await api.get(queued.url), 200));
-      if (check.status === "NEEDS_REVIEW") throw new Error("REVERIFY_NEEDS_REVIEW");
-      if (check.status === "DONE") return check;
-    }, "REVERIFY_TIMEOUT");
-    if (repeatedCheck.txHash !== first.hash || repeatedCheck.intentId !== instruction.id ||
-        repeatedCheck.result?.outcome !== "ALREADY_PROCESSED") throw new Error("REVERIFY_NOT_IDEMPOTENT");
+    await reverifyProcessedPayment(api, sale, first.hash);
     const afterRepeat = await observe(sale, "60.0000000");
     checkStep(afterRepeat, [first.hash]);
     show("ALREADY_PROCESSED", afterRepeat);
@@ -163,6 +176,7 @@ export async function runLiveDemo(settings: Settings) {
     for (const payment of [first, second]) {
       console.log("https://horizon-testnet.stellar.org/transactions/" + payment.hash);
     }
+    if (settings.wrongIssuer) await demonstrateWrongIssuer(api, sale, send, settings.verify);
     if (settings.serve && localApi && worker) await Promise.race([localApi.exited, worker.exited]);
   } finally {
     await Promise.all([worker?.stop(), localApi?.stop()]);

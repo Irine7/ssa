@@ -84,19 +84,24 @@ export function ReviewDetails({ run, id }: { run: Run; id: string }) {
               ? <Link href={href("/orders/" + item.order.id, run.id)}>{item.order.externalId}</Link> : "Unassigned"}</dd></div>
             {item.order && <>
               <div><dt>Settlement status</dt><dd><State value={item.order.amountState} /></dd></div>
-              <div><dt>Expected</dt><dd>{item.order.expected} SSAUSD</dd></div>
-              <div><dt>Received</dt><dd>{item.order.received} SSAUSD</dd></div>
+              <div><dt>Expected</dt><dd>{item.order.expected} {run.asset.code}</dd></div>
+              <div><dt>Received</dt><dd>{item.order.received} {run.asset.code}</dd></div>
               <div><dt>Due</dt><dd>{timestamp(item.order.dueAt)}</dd></div>
             </>}
             {item.payment && <>
               <div><dt>Observed amount</dt><dd>{item.payment.amount} {item.payment.asset.code}</dd></div>
-              {item.payment.asset.issuer && <div><dt>Observed issuer</dt><dd><code>{item.payment.asset.issuer}</code></dd></div>}
+              {item.code === "WRONG_ISSUER" && <div><dt>Expected asset</dt><dd>{run.asset.code} <code>{run.asset.issuer}</code></dd></div>}
+              {item.payment.asset.issuer && <div><dt>Observed asset</dt><dd>{item.payment.asset.code} <code>{item.payment.asset.issuer}</code></dd></div>}
               <div><dt>Transaction · operation {item.payment.opIndex}</dt><dd className="copy-line">
                 <code>{item.payment.txHash}</code><Copy name="transaction hash" value={item.payment.txHash} />
               </dd></div>
             </>}
             {item.resolvedAt && <div><dt>Closed</dt><dd>{timestamp(item.resolvedAt)}</dd></div>}
           </dl>
+          {item.payment ? <Link href={href("/activity", run.id, {
+            txHash: item.payment.txHash, opIndex: String(item.payment.opIndex)
+          })}>View payment in Activity</Link> : item.order &&
+            <Link href={href("/activity", run.id, { intentId: item.order.id })}>View order in Activity</Link>}
         </section>
         <section className="panel detail-panel">
           <h2>Review action</h2>

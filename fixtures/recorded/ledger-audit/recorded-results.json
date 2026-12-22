@@ -1,0 +1,411 @@
+{
+  "schemaVersion": 1,
+  "mode": "RECORDED_TESTNET",
+  "capturedFrom": "LIVE_TESTNET",
+  "runId": "bf72bc0f-0552-450c-8e08-2cf539bebdd1",
+  "earlyRequestDigest": "bf864e46de2913262b689adf4241e2b578f30a1e7886d0b6f19ccfe89966c3da",
+  "lateRequestDigest": "d0a7e55340e58cc4bf57a2bca8bfd8fd67100a5f0f739682bb7ed359467ce6d9",
+  "payments": [
+    {
+      "hash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+      "amount": "60.0000000",
+      "ledger": 6318759,
+      "opIndex": 0
+    },
+    {
+      "hash": "708ae342b29859568d91f040a1ab9b74bb78a3c2cc79abdb7d93c4116579febc",
+      "amount": "40.0000000",
+      "ledger": 6318761,
+      "opIndex": 0
+    },
+    {
+      "hash": "6007600f31b250b03b00cb73a9665c084ae1eea16741abb616b440af1dc919ff",
+      "amount": "20.0000000",
+      "ledger": 6318762,
+      "opIndex": 0
+    }
+  ],
+  "results": {
+    "l01-exact": {
+      "schemaVersion": 1,
+      "scopeVersion": "testnet-classic-payments/v1",
+      "type": "audit-result",
+      "rulesVersion": "v1",
+      "network": "testnet",
+      "fromLedger": {
+        "sequence": 6318758,
+        "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+        "closedAt": "2026-12-18T18:10:45Z"
+      },
+      "toLedger": {
+        "sequence": 6318761,
+        "hash": "1c9b19a8990e9162975b45755aa1c6a84e063b676bed4efb9c93d48c962f47a2",
+        "closedAt": "2026-12-18T18:11:00Z"
+      },
+      "cutoffTime": "2026-12-18T18:11:00Z",
+      "requestDigest": "bf864e46de2913262b689adf4241e2b578f30a1e7886d0b6f19ccfe89966c3da",
+      "evidenceDigest": "27fd45e43fcc093c84d18dee315b8ac92547900f3078926e1969a5747d5106fa",
+      "mode": "RECORDED_TESTNET",
+      "verifiedAt": "2026-12-18T18:11:09Z",
+      "localConsistency": "LOCAL_MATCH",
+      "receiptVerification": "NETWORK_CONFIRMED",
+      "intentComparison": "MATCH",
+      "snapshotComparison": "SAME_CUTOFF",
+      "rangeCoverage": "OBSERVED_RANGE_COMPLETE",
+      "auditOutcome": "MATCH",
+      "reasons": [],
+      "progress": {
+        "ledgers": 4,
+        "expectedTransactions": 101,
+        "observedTransactions": 101,
+        "pages": 3,
+        "requests": 6,
+        "bytes": 5038798
+      },
+      "observedAmounts": {
+        "expectedUnits": "1000000000",
+        "receivedUnits": "1000000000",
+        "outstandingUnits": "0",
+        "excessUnits": "0",
+        "onTimeUnits": "1000000000",
+        "amountState": "EXACT",
+        "lateReceipt": false
+      },
+      "differences": {
+        "missingOperations": [],
+        "unexpectedOperations": [],
+        "differingFields": [],
+        "newOperations": [],
+        "unhandledRelevantOperations": [],
+        "excludedOperations": []
+      },
+      "timings": {
+        "startedAt": "2026-12-18T18:11:07Z",
+        "finishedAt": "2026-12-18T18:11:09Z",
+        "scanMs": 1476,
+        "receiptMs": 245
+      },
+      "digest": "78cf9af2128de2951e21f0a3fa9b02bd75e92d5b4986c0180ff67a63e1349fc6"
+    },
+    "l02-omitted": {
+      "schemaVersion": 1,
+      "scopeVersion": "testnet-classic-payments/v1",
+      "type": "audit-result",
+      "rulesVersion": "v1",
+      "network": "testnet",
+      "fromLedger": {
+        "sequence": 6318758,
+        "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+        "closedAt": "2026-12-18T18:10:45Z"
+      },
+      "toLedger": {
+        "sequence": 6318762,
+        "hash": "ee0a05812929b65fddcaa8e071944af871c8f9288fa8c3dbc1685c6da53fb706",
+        "closedAt": "2026-12-18T18:11:05Z"
+      },
+      "cutoffTime": "2026-12-18T18:11:05Z",
+      "requestDigest": "d0a7e55340e58cc4bf57a2bca8bfd8fd67100a5f0f739682bb7ed359467ce6d9",
+      "evidenceDigest": "de5bed3306b4e102331cd5ac0939838fbc4691f2875952290ec3422957cdf2a1",
+      "mode": "RECORDED_TESTNET",
+      "verifiedAt": "2026-12-18T18:11:11Z",
+      "localConsistency": "LOCAL_MATCH",
+      "receiptVerification": "NETWORK_CONFIRMED",
+      "intentComparison": "MATCH",
+      "snapshotComparison": "SAME_CUTOFF",
+      "rangeCoverage": "OBSERVED_RANGE_COMPLETE",
+      "auditOutcome": "MISMATCH",
+      "reasons": [
+        "DIFFERING_FIELDS",
+        "MISSING_OPERATION"
+      ],
+      "progress": {
+        "ledgers": 5,
+        "expectedTransactions": 124,
+        "observedTransactions": 124,
+        "pages": 3,
+        "requests": 6,
+        "bytes": 5742208
+      },
+      "observedAmounts": {
+        "expectedUnits": "1000000000",
+        "receivedUnits": "1200000000",
+        "outstandingUnits": "0",
+        "excessUnits": "200000000",
+        "onTimeUnits": "1200000000",
+        "amountState": "OVERPAID",
+        "lateReceipt": false
+      },
+      "differences": {
+        "missingOperations": [
+          {
+            "txHash": "6007600f31b250b03b00cb73a9665c084ae1eea16741abb616b440af1dc919ff",
+            "opIndex": 0,
+            "ledger": 6318762,
+            "applicationOrder": 6,
+            "closedAt": "2026-12-18T18:11:05Z",
+            "source": "GDPC7DD3MNHJY6KJPFU253EGAAHV5SXUNPYN7D2C4UIZQOIJEZ5RQHPW",
+            "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+            },
+            "units": "200000000",
+            "memo": {
+              "type": "text",
+              "value": "8e067c558601a8d64e056e3b"
+            },
+            "disposition": "ACCEPTED"
+          }
+        ],
+        "unexpectedOperations": [],
+        "differingFields": [
+          "result.received",
+          "result.excess",
+          "result.amountState"
+        ],
+        "newOperations": [],
+        "unhandledRelevantOperations": [],
+        "excludedOperations": []
+      },
+      "timings": {
+        "startedAt": "2026-12-18T18:11:09Z",
+        "finishedAt": "2026-12-18T18:11:11Z",
+        "scanMs": 1411,
+        "receiptMs": 237
+      },
+      "digest": "74d5f5454d071de1339bbf70e3090d9f6b9735c52391b9909175d10f8508832b"
+    },
+    "l03-stale": {
+      "schemaVersion": 1,
+      "scopeVersion": "testnet-classic-payments/v1",
+      "type": "audit-result",
+      "rulesVersion": "v1",
+      "network": "testnet",
+      "fromLedger": {
+        "sequence": 6318758,
+        "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+        "closedAt": "2026-12-18T18:10:45Z"
+      },
+      "toLedger": {
+        "sequence": 6318762,
+        "hash": "ee0a05812929b65fddcaa8e071944af871c8f9288fa8c3dbc1685c6da53fb706",
+        "closedAt": "2026-12-18T18:11:05Z"
+      },
+      "cutoffTime": "2026-12-18T18:11:05Z",
+      "requestDigest": "d0a7e55340e58cc4bf57a2bca8bfd8fd67100a5f0f739682bb7ed359467ce6d9",
+      "evidenceDigest": "27fd45e43fcc093c84d18dee315b8ac92547900f3078926e1969a5747d5106fa",
+      "mode": "RECORDED_TESTNET",
+      "verifiedAt": "2026-12-18T18:11:13Z",
+      "localConsistency": "LOCAL_MATCH",
+      "receiptVerification": "NETWORK_CONFIRMED",
+      "intentComparison": "MATCH",
+      "snapshotComparison": "STALE_SNAPSHOT",
+      "rangeCoverage": "OBSERVED_RANGE_COMPLETE",
+      "auditOutcome": "INCONCLUSIVE",
+      "reasons": [
+        "STALE_SNAPSHOT"
+      ],
+      "progress": {
+        "ledgers": 5,
+        "expectedTransactions": 124,
+        "observedTransactions": 124,
+        "pages": 3,
+        "requests": 6,
+        "bytes": 5742208
+      },
+      "observedAmounts": {
+        "expectedUnits": "1000000000",
+        "receivedUnits": "1200000000",
+        "outstandingUnits": "0",
+        "excessUnits": "200000000",
+        "onTimeUnits": "1200000000",
+        "amountState": "OVERPAID",
+        "lateReceipt": false
+      },
+      "differences": {
+        "missingOperations": [],
+        "unexpectedOperations": [],
+        "differingFields": [],
+        "newOperations": [
+          {
+            "txHash": "6007600f31b250b03b00cb73a9665c084ae1eea16741abb616b440af1dc919ff",
+            "opIndex": 0,
+            "ledger": 6318762,
+            "applicationOrder": 6,
+            "closedAt": "2026-12-18T18:11:05Z",
+            "source": "GDPC7DD3MNHJY6KJPFU253EGAAHV5SXUNPYN7D2C4UIZQOIJEZ5RQHPW",
+            "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+            },
+            "units": "200000000",
+            "memo": {
+              "type": "text",
+              "value": "8e067c558601a8d64e056e3b"
+            },
+            "disposition": "ACCEPTED"
+          }
+        ],
+        "unhandledRelevantOperations": [],
+        "excludedOperations": []
+      },
+      "timings": {
+        "startedAt": "2026-12-18T18:11:11Z",
+        "finishedAt": "2026-12-18T18:11:13Z",
+        "scanMs": 1495,
+        "receiptMs": 235
+      },
+      "digest": "3a8748ef5a5d5049496089dd0c50ee98e78ed13807ac99e477690c0af300df5a"
+    },
+    "complete": {
+      "schemaVersion": 1,
+      "scopeVersion": "testnet-classic-payments/v1",
+      "type": "audit-result",
+      "rulesVersion": "v1",
+      "network": "testnet",
+      "fromLedger": {
+        "sequence": 6318758,
+        "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+        "closedAt": "2026-12-18T18:10:45Z"
+      },
+      "toLedger": {
+        "sequence": 6318762,
+        "hash": "ee0a05812929b65fddcaa8e071944af871c8f9288fa8c3dbc1685c6da53fb706",
+        "closedAt": "2026-12-18T18:11:05Z"
+      },
+      "cutoffTime": "2026-12-18T18:11:05Z",
+      "requestDigest": "d0a7e55340e58cc4bf57a2bca8bfd8fd67100a5f0f739682bb7ed359467ce6d9",
+      "evidenceDigest": "1c42eabc0bfc46a39b3ad948d28ec4d7cff242e11241851d6789f15cc8a377ba",
+      "mode": "RECORDED_TESTNET",
+      "verifiedAt": "2026-12-18T18:11:15Z",
+      "localConsistency": "LOCAL_MATCH",
+      "receiptVerification": "NETWORK_CONFIRMED",
+      "intentComparison": "MATCH",
+      "snapshotComparison": "SAME_CUTOFF",
+      "rangeCoverage": "OBSERVED_RANGE_COMPLETE",
+      "auditOutcome": "MATCH",
+      "reasons": [],
+      "progress": {
+        "ledgers": 5,
+        "expectedTransactions": 124,
+        "observedTransactions": 124,
+        "pages": 3,
+        "requests": 7,
+        "bytes": 5745458
+      },
+      "observedAmounts": {
+        "expectedUnits": "1000000000",
+        "receivedUnits": "1200000000",
+        "outstandingUnits": "0",
+        "excessUnits": "200000000",
+        "onTimeUnits": "1200000000",
+        "amountState": "OVERPAID",
+        "lateReceipt": false
+      },
+      "differences": {
+        "missingOperations": [],
+        "unexpectedOperations": [],
+        "differingFields": [],
+        "newOperations": [],
+        "unhandledRelevantOperations": [],
+        "excludedOperations": []
+      },
+      "timings": {
+        "startedAt": "2026-12-18T18:11:13Z",
+        "finishedAt": "2026-12-18T18:11:15Z",
+        "scanMs": 1650,
+        "receiptMs": 346
+      },
+      "digest": "3a0ecddba19934f67b0a2b7db93abe2996ec0b6984379b4acca2b4324933bff6"
+    },
+    "l12-repeat": {
+      "schemaVersion": 1,
+      "scopeVersion": "testnet-classic-payments/v1",
+      "type": "audit-result",
+      "rulesVersion": "v1",
+      "network": "testnet",
+      "fromLedger": {
+        "sequence": 6318758,
+        "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+        "closedAt": "2026-12-18T18:10:45Z"
+      },
+      "toLedger": {
+        "sequence": 6318762,
+        "hash": "ee0a05812929b65fddcaa8e071944af871c8f9288fa8c3dbc1685c6da53fb706",
+        "closedAt": "2026-12-18T18:11:05Z"
+      },
+      "cutoffTime": "2026-12-18T18:11:05Z",
+      "requestDigest": "d0a7e55340e58cc4bf57a2bca8bfd8fd67100a5f0f739682bb7ed359467ce6d9",
+      "evidenceDigest": "de5bed3306b4e102331cd5ac0939838fbc4691f2875952290ec3422957cdf2a1",
+      "mode": "RECORDED_TESTNET",
+      "verifiedAt": "2026-12-18T18:11:18Z",
+      "localConsistency": "LOCAL_MATCH",
+      "receiptVerification": "NETWORK_CONFIRMED",
+      "intentComparison": "MATCH",
+      "snapshotComparison": "SAME_CUTOFF",
+      "rangeCoverage": "OBSERVED_RANGE_COMPLETE",
+      "auditOutcome": "MISMATCH",
+      "reasons": [
+        "DIFFERING_FIELDS",
+        "MISSING_OPERATION"
+      ],
+      "progress": {
+        "ledgers": 5,
+        "expectedTransactions": 124,
+        "observedTransactions": 124,
+        "pages": 3,
+        "requests": 6,
+        "bytes": 6201121
+      },
+      "observedAmounts": {
+        "expectedUnits": "1000000000",
+        "receivedUnits": "1200000000",
+        "outstandingUnits": "0",
+        "excessUnits": "200000000",
+        "onTimeUnits": "1200000000",
+        "amountState": "OVERPAID",
+        "lateReceipt": false
+      },
+      "differences": {
+        "missingOperations": [
+          {
+            "txHash": "6007600f31b250b03b00cb73a9665c084ae1eea16741abb616b440af1dc919ff",
+            "opIndex": 0,
+            "ledger": 6318762,
+            "applicationOrder": 6,
+            "closedAt": "2026-12-18T18:11:05Z",
+            "source": "GDPC7DD3MNHJY6KJPFU253EGAAHV5SXUNPYN7D2C4UIZQOIJEZ5RQHPW",
+            "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+            "asset": {
+              "code": "SSAUSD",
+              "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+            },
+            "units": "200000000",
+            "memo": {
+              "type": "text",
+              "value": "8e067c558601a8d64e056e3b"
+            },
+            "disposition": "ACCEPTED"
+          }
+        ],
+        "unexpectedOperations": [],
+        "differingFields": [
+          "result.received",
+          "result.excess",
+          "result.amountState"
+        ],
+        "newOperations": [],
+        "unhandledRelevantOperations": [],
+        "excludedOperations": []
+      },
+      "timings": {
+        "startedAt": "2026-12-18T18:11:15Z",
+        "finishedAt": "2026-12-18T18:11:18Z",
+        "scanMs": 1936,
+        "receiptMs": 329
+      },
+      "digest": "e00903d4af63510ad88f1a014b5c1735a67c97f3f06b09662cc027d6caa7ed8f"
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { createConnection } from "node:net";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { replayAdvanced, replayImported } from "@ssa/contracts/replay";
+import { randomUUID } from "node:crypto";
+import { replayAdvanced, replayImported, replayOverview } from "@ssa/contracts/replay";
 import { reviewCases, reviewDetail } from "@ssa/contracts/review";
 import * as v1 from "@ssa/contracts/v1";
 import { startLocalApi, type LocalApi } from "../../../tools/testnet-demo/src/local-api.ts";
@@ -124,4 +125,39 @@ test("replay rejects external capture input and leaves live runs out of the repl
   await problem(await api.post(replayRun + "/intents", live.input, "extra-intent"), 403, "READ_ONLY");
   await problem(await api.post(replayRun + "/intents/" + session.intentId + "/verify", { txHash: firstHash }),
     403, "LIVE_RUN_REQUIRED");
+});
+
+test("judge replay permits only the bundled browser scenario and exposes scoped activity", async () => {
+  const demo = v1.prefix + "/demo/replay";
+  const key = randomUUID();
+  const session = await api.get(v1.prefix + "/runs?limit=1");
+  const csrf = session.headers.get("x-ssa-csrf")!;
+  const cookie = session.headers.getSetCookie()[0]!.split(";")[0]!;
+  function browserPost(path: string, input: unknown, token = csrf) {
+    return fetch(api.origin + path, { method: "POST", body: JSON.stringify(input), headers: {
+      "content-type": "application/json", "origin": api.origin, "cookie": cookie,
+      "x-ssa-csrf": token, "idempotency-key": key
+    } });
+  }
+  await problem(await browserPost(demo, {}, "bad-token"), 403, "FORBIDDEN");
+  await problem(await browserPost(importPath, { captureId }), 403, "FORBIDDEN");
+  await problem(await browserPost(demo, { captureId }), 422, "INVALID_INPUT");
+  const started = replayImported.parse(await read(await browserPost(demo, {}), 201));
+  expect(replayImported.parse(await read(await browserPost(demo, {}), 201))).toEqual(started);
+  const base = runPath(started.runId);
+  for (const step of [1, 2, 3]) await read(await api.post(stepPath(started.runId), {}, "judge-" + step), 200);
+  const replay = replayOverview.parse(await read(await api.get(base + "/replay"), 200));
+  expect(replay.steps.map(step => [step.outcome, step.received, step.allocations])).toEqual([
+    ["ACCEPTED", "60.0000000", 1], ["ALREADY_PROCESSED", "60.0000000", 1], ["ACCEPTED", "100.0000000", 2]
+  ]);
+  const observed = base + "/observations";
+  const first = v1.activity.parse(await read(await api.get(observed + "?txHash=" + firstHash.slice(0, 8)), 200));
+  expect(first).toMatchObject({ mode: "RECORDED_TESTNET", unassigned: [], checks: [], source: null,
+    items: [{ txHash: firstHash, order: { id: started.intentId }, disposition: "ACCEPTED" }] });
+  const byMemo = v1.activity.parse(await read(await api.get(observed + "?limit=1&memo=" + first.items[0]!.memo), 200));
+  expect(byMemo.nextCursor).not.toBeNull();
+  const other = await newReplay();
+  await problem(await api.get(runPath(other.runId) + "/observations?cursor=" + byMemo.nextCursor), 404, "NOT_FOUND");
+  const next = v1.activity.parse(await read(await api.get(observed + "?limit=1&cursor=" + byMemo.nextCursor), 200));
+  expect(next.items[0]!.id).not.toBe(byMemo.items[0]!.id);
 });

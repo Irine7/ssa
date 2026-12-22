@@ -15,7 +15,7 @@ case "$action" in
     service=db
     database=ssa
     ;;
-  test|http|e2e|temporary-sample|live-restart|live-demo|replay|replay-offline)
+  test|http|e2e|temporary-sample|live-restart|live-demo|pilot-checks|replay|replay-offline)
     service=db-test
     database=ssa_test
     export COMPOSE_PROJECT_NAME="ssa-test-$(node -p 'crypto.randomUUID()')"
@@ -58,6 +58,8 @@ elif [ "$action" != migrate ]; then
     node tools/testnet-demo/src/replay.ts "$@"
   elif [ "$action" = live-demo ]; then
     node tools/testnet-demo/src/probe.ts --live-demo "$@"
+  elif [ "$action" = pilot-checks ]; then
+    SSA_CAPTURE_DIR="$PWD/output/testnet" node tools/testnet-demo/src/probe.ts --pilot-checks "$@"
   else
     node tools/testnet-demo/src/sample.ts "$@"
   fi

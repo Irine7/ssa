@@ -14,12 +14,13 @@ COPY tools/testnet-demo/package.json tools/testnet-demo/
 RUN pnpm install --frozen-lockfile
 
 FROM dependencies AS runtime
-COPY tsconfig.json ./
+COPY tsconfig.json vitest.config.ts ./
 COPY apps ./apps
 COPY packages ./packages
 COPY tools ./tools
 COPY tests ./tests
 COPY fixtures/recorded ./fixtures/recorded
+COPY fixtures/synthetic/portfolio ./fixtures/synthetic/portfolio
 RUN pnpm db:generate
 
 FROM runtime AS web

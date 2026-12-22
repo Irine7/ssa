@@ -8,6 +8,11 @@ import {
 } from "../src/worker.ts";
 import { workerCycle } from "../../../apps/worker/src/worker.ts";
 import { ProviderError, retryAfter, type Providers } from "../../../apps/worker/src/providers.ts";
+import { sealAuditEvidence, sealAuditRequest } from "../../contracts/src/audit.ts";
+import { exportEvidence } from "../../../apps/web/src/evidence.ts";
+import { auditVersion } from "../../../tools/testnet-demo/src/audit-comparison.ts";
+import { auditSettlement } from "../../../tools/testnet-demo/src/audit-engine.ts";
+import { fixture as auditFixture } from "../../../tools/testnet-demo/src/audit-test-fixture.ts";
 
 const url = new URL(process.env.DATABASE_URL!);
 if (url.hostname !== "127.0.0.1" || url.pathname !== "/ssa_test") throw new Error("Expected disposable ssa_test");
@@ -234,4 +239,75 @@ test("the worker quarantines a discovered history gap and routes unsupported evi
   expect((await db.run.findUniqueOrThrow({ where: { id } })).coverage).toBe("NEEDS_RESYNC");
   expect(await refreshCoverage(db, id, at(2))).toBe(false);
   expect(await db.allocation.count({ where: { runId: id } })).toBe(0);
+});
+
+test("C07 independent scan sees a missing worker cycle, then a replacement worker recovers exactly once", async () => {
+  const rpc = auditFixture();
+  const first = rpc.payments[0]!;
+  const second = rpc.payments[1]!;
+  const firstRequest = rpc.request(first.ledger);
+  const laterRequest = rpc.request(103);
+  const createdAt = new Date(firstRequest.createdAt);
+  const dueAt = new Date(firstRequest.dueAt);
+  const session = await db.run.create({ data: {
+    mode: "LIVE_TESTNET", merchantG: firstRequest.destination, issuerG: firstRequest.asset.issuer,
+    assetCode: firstRequest.asset.code, startedAt: createdAt, asOf: createdAt
+  } });
+  const intent = await db.paymentIntent.create({ data: {
+    runId: session.id, externalId: firstRequest.externalId, memo: firstRequest.memo, expectedUnits: 1_000_000_000n,
+    createdAt, dueAt, snapshot: { create: { rulesVersion: "v1", computedAt: createdAt } }
+  } });
+  const request = ({ requestDigest: _digest, ...body }: typeof firstRequest) => sealAuditRequest({ ...body, intentId: intent.id });
+  const wrap = (req: typeof firstRequest, evidence: Awaited<ReturnType<typeof exportEvidence>>) => sealAuditEvidence({
+    ...auditVersion, type: "audit-evidence", fromLedger: req.fromLedger, toLedger: req.toLedger,
+    cutoffTime: req.cutoffTime, provenance: "OBSERVATION_PROJECTION", evidence
+  });
+  let visible = [first];
+  let head = firstRequest.toLedger;
+  const providers: Providers = {
+    state: async () => ({ passphrase: "Test SDF Network ; September 2015", horizonOldest: 100,
+      horizonLatest: head.sequence, rpcLatest: head.sequence, closedAt: new Date(head.closedAt), lag: 0,
+      oldestHorizonAt: new Date(firstRequest.fromLedger.closedAt), oldestRpcAt: new Date(firstRequest.fromLedger.closedAt) }),
+    async page(merchant, cursor) {
+      return { cursor: merchant === session.merchantG ? String(visible.length) : cursor, drained: true,
+        candidates: merchant === session.merchantG ? visible.map(tx => ({ hash: tx.txHash, closedAt: new Date(tx.createdAt * 1000) })) : [] };
+    },
+    async receipt(hash) {
+      const tx = visible.find(item => item.txHash === hash);
+      return tx ? { ...tx, createdAt: String(tx.createdAt) } : missing(hash);
+    }
+  };
+  const count = () => db.allocation.count({ where: { runId: session.id } });
+  await workerCycle(db, providers, randomUUID(), () => new Date(firstRequest.cutoffTime));
+  const firstExport = await exportEvidence(db, session.id, intent.id);
+  expect(firstExport.result.received).toBe("60.0000000");
+  expect(await count()).toBe(1);
+
+  // No worker cycles occur between the two independent provider observations.
+  visible = [first, second];
+  head = laterRequest.toLedger;
+  const cutoff = request(laterRequest);
+  const historical = wrap(firstRequest, firstExport);
+  const stale = await auditSettlement(cutoff, historical, rpc.transport());
+  expect(stale).toMatchObject({ auditOutcome: "INCONCLUSIVE", snapshotComparison: "STALE_SNAPSHOT",
+    rangeCoverage: "OBSERVED_RANGE_COMPLETE", observedAmounts: { receivedUnits: "1000000000" },
+    differences: { missingOperations: [], newOperations: [{ txHash: second.txHash, opIndex: 0, units: "400000000" }] } });
+  expect(await exportEvidence(db, session.id, intent.id)).toEqual(firstExport);
+  expect(await count()).toBe(1);
+
+  const restarted = randomUUID();
+  await workerCycle(db, providers, restarted, () => new Date(laterRequest.cutoffTime));
+  const recovered = await exportEvidence(db, session.id, intent.id);
+  expect(recovered.result.received).toBe("100.0000000");
+  expect(await count()).toBe(2);
+  expect(await auditSettlement(cutoff, wrap(cutoff, recovered), rpc.transport())).toMatchObject({
+    auditOutcome: "MATCH", rangeCoverage: "OBSERVED_RANGE_COMPLETE", differences: { missingOperations: [], newOperations: [] }
+  });
+  for (const delay of [5_000, 10_000]) {
+    await workerCycle(db, providers, restarted, () => new Date(Date.parse(laterRequest.cutoffTime) + delay));
+    expect(await count()).toBe(2);
+    const repeated = await exportEvidence(db, session.id, intent.id);
+    expect(repeated.order.version).toBe(recovered.order.version);
+    expect(repeated.result.received).toBe("100.0000000");
+  }
 });

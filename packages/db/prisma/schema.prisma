@@ -32,6 +32,8 @@ model Run {
   asOf         DateTime @map("as_of") @db.Timestamptz(0)
   coverage     Coverage @default(DEGRADED)
   rulesVersion String   @default("v1") @map("rules_version")
+  pilotOrganizationId String? @map("pilot_organization_id") @db.Uuid
+  pilotOrganization PilotOrganization? @relation(fields: [pilotOrganizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   intents      PaymentIntent[]
   checks       TxCheck[]
   exceptions   Exception[]
@@ -40,9 +42,57 @@ model Run {
   work         WorkItem[]
   requests     Idempotency[]
   replays      ReplayState[]
+  pilotEvents  PilotOutbox[]
 
   @@unique([id, mode])
+  @@unique([pilotOrganizationId, id])
   @@map("runs")
+}
+
+model PilotOrganization {
+  id        String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String        @unique
+  runs      Run[]
+  keys      PilotKey[]
+
+  @@map("pilot_organizations")
+}
+
+model PilotKey {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  role           String
+  digest         String   @unique
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(0)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(0)
+  organization   PilotOrganization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([organizationId])
+  @@map("pilot_keys")
+}
+
+model PilotOutbox {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  sequence       BigInt   @unique @default(autoincrement())
+  organizationId String   @map("organization_id") @db.Uuid
+  runId          String   @map("run_id") @db.Uuid
+  intentId       String   @map("intent_id") @db.Uuid
+  version        Int
+  state          String
+  receivedUnits  Decimal  @map("received_units") @db.Decimal(38, 0)
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.Timestamptz(0)
+  nextAttemptAt  DateTime @default(now()) @map("next_attempt_at") @db.Timestamptz(0)
+  attempts       Int      @default(0)
+  leaseToken     String?  @map("lease_token") @db.Uuid
+  leaseUntil     DateTime? @map("lease_until") @db.Timestamptz(0)
+  deliveredAt    DateTime? @map("delivered_at") @db.Timestamptz(0)
+  failedAt       DateTime? @map("failed_at") @db.Timestamptz(0)
+  run            Run @relation(fields: [organizationId, runId], references: [pilotOrganizationId, id], onDelete: Restrict, onUpdate: Restrict)
+  intent         PaymentIntent @relation(fields: [runId, intentId], references: [runId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([runId, intentId, version])
+  @@index([organizationId, nextAttemptAt, sequence])
+  @@map("pilot_outbox")
 }
 
 model PaymentIntent {
@@ -60,6 +110,7 @@ model PaymentIntent {
   exceptions    Exception[]
   requests      VerificationRequest[]
   replays       ReplayState[]
+  pilotEvents   PilotOutbox[]
 
   @@id([runId, id])
   @@unique([runId, externalId])

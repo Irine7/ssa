@@ -1,6 +1,6 @@
 import * as v1 from "@ssa/contracts/v1";
 import { allocationTotals, summary, type Tx } from "@ssa/db";
-import { currentCoverage } from "@ssa/db/worker";
+import { currentCoverage, workerReady } from "@ssa/db/worker";
 import { assessAmounts, canSuggestFulfillment, formatAmount } from "@ssa/domain";
 import { reject } from "./security.ts";
 
@@ -15,9 +15,15 @@ export function describeRun(row: Run) {
   });
 }
 
-export async function listRuns(tx: Tx, query: Pick<v1.OrderQuery, "limit" | "cursor">, now: Date) {
+export async function listRuns(tx: Tx, query: Pick<v1.OrderQuery, "limit" | "cursor">, now: Date,
+  pilotOrganizationId: string | null = null) {
   const { limit, cursor } = query;
+  const where = { pilotOrganizationId };
+  if (cursor && !await tx.run.findFirst({ where: { ...where, id: cursor }, select: { id: true } })) {
+    reject(404, "NOT_FOUND");
+  }
   const rows = await tx.run.findMany({
+    where,
     orderBy: [{ startedAt: "desc" }, { id: "desc" }], take: limit + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {})
   });
@@ -48,12 +54,78 @@ export async function readSummary(tx: Tx, runId: string) {
   });
 }
 
+export async function readActivity(tx: Tx, runId: string, query: v1.ActivityQuery) {
+  const run = await scope(tx, runId);
+  const { limit, cursor, memo, txHash, opIndex, intentId } = query;
+  const hash = txHash ? { startsWith: txHash } : undefined;
+  const where = { runId, ...(hash && { txHash: hash }), ...(memo && { memo }), ...(intentId && { intentId }),
+    ...(opIndex !== undefined && { opIndex }) };
+  if (cursor && !await tx.observation.findFirst({ where: { ...where, id: cursor }, select: { id: true } })) {
+    reject(404, "NOT_FOUND");
+  }
+  const rows = await tx.observation.findMany({
+    where, orderBy: [{ check: { observedAt: "desc" } }, { id: "desc" }], take: limit + 1,
+    ...(cursor ? { cursor: { runId_id: { runId, id: cursor } }, skip: 1 } : {}),
+    include: { check: { select: { ledger: true, closedAt: true, observedAt: true } },
+      intent: { select: { id: true, externalId: true } } }
+  });
+  const unassigned = await tx.$queryRaw<{ code: string; issuer: string | null; units: string; count: number }[]>`
+    SELECT asset_code AS code, issuer_g AS issuer, SUM(units)::text AS units, COUNT(*)::int AS count
+      FROM observations
+      WHERE run_id = ${runId}::uuid AND intent_id IS NULL AND to_g = ${run.destination}
+      GROUP BY asset_code, issuer_g ORDER BY asset_code, issuer_g`;
+  const checks = await tx.verificationRequest.findMany({
+    where: { runId, ...(hash && { txHash: hash }), ...(memo && { intent: { memo } }), ...(intentId && { intentId }) },
+    orderBy: [{ requestedAt: "desc" }, { id: "desc" }], take: 10
+  });
+  const unconfirmed = memo || intentId || opIndex !== undefined ? [] : await tx.txCheck.findMany({
+    where: { runId, status: { not: "SUCCESS" }, ...(hash && { hash }) },
+    orderBy: [{ observedAt: "desc" }, { hash: "desc" }], take: 10,
+    select: { hash: true, status: true, observedAt: true }
+  });
+  let source = null;
+  if (run.mode === "LIVE_TESTNET") {
+    const checkpoint = await tx.sourceCheckpoint.findUnique({ where: { runId_source: { runId, source: "horizon" } } });
+    const pending = await tx.workItem.aggregate({
+      where: { runId, kind: "VERIFY", discoveredAt: { not: null }, status: { not: "DONE" } },
+      _count: true, _min: { discoveredAt: true }
+    });
+    source = {
+      lastSuccess: checkpoint?.lastOkAt ? iso(checkpoint.lastOkAt) : null,
+      lastAttempt: checkpoint?.lastAttemptAt ? iso(checkpoint.lastAttemptAt) : null,
+      lastError: checkpoint?.lastErrorCode ?? null, workerReady: await workerReady(tx, new Date()),
+      pending: pending._count, oldestPending: pending._min.discoveredAt ? iso(pending._min.discoveredAt) : null
+    };
+  }
+  const page = rows.slice(0, limit);
+  return v1.activity.parse({
+    mode: run.mode, coverage: run.coverage, asOf: run.asOf, source,
+    nextCursor: rows.length > limit ? page.at(-1)!.id : null,
+    items: page.map(row => ({
+      id: row.id, txHash: row.txHash, opIndex: row.opIndex, ledger: Number(row.check.ledger),
+      closedAt: iso(row.check.closedAt!), observedAt: iso(row.check.observedAt),
+      amount: formatAmount(row.units), asset: { code: row.assetCode, issuer: row.issuerG },
+      disposition: row.disposition, reason: row.reason, memo: row.memo, order: row.intent
+    })),
+    unassigned: unassigned.map(row => ({
+      asset: { code: row.code, issuer: row.issuer }, amount: formatAmount(BigInt(row.units)), operations: row.count
+    })),
+    checks: checks.map(row => ({
+      checkId: row.id, intentId: row.intentId, txHash: row.txHash, status: row.status,
+      result: row.result, requestedAt: iso(row.requestedAt)
+    })),
+    unconfirmed: unconfirmed.map(row => ({ txHash: row.hash, outcome: row.status, observedAt: iso(row.observedAt) }))
+  });
+}
+
 export async function readOrders(tx: Tx, runId: string, query: v1.OrderQuery, id?: string) {
   const run = await scope(tx, runId);
-  const { cursor, externalId, amountState, limit } = query;
+  const { cursor, externalId, amountState, balance, limit } = query;
+  const balanceStates = balance === "OUTSTANDING" ? ["UNPAID", "PARTIAL"] : balance === "EXCESS" ? ["OVERPAID"] : undefined;
+  const states = balanceStates?.filter(state => !amountState || state === amountState) ?? (amountState ? [amountState] : undefined);
   const where = {
     runId, ...(id && { id }), ...(externalId && { externalId }),
-    ...(amountState && { snapshot: { state: amountState } })
+    ...(states && { snapshot: { state: { in: states } } })
   };
   if (cursor && !await tx.paymentIntent.findFirst({ where: { ...where, id: cursor }, select: { id: true } })) {
     reject(404, "NOT_FOUND");

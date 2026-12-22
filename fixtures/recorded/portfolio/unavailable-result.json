@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "network": "testnet",
+  "rulesVersion": "v1",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318761,
+    "hash": "1c9b19a8990e9162975b45755aa1c6a84e063b676bed4efb9c93d48c962f47a2",
+    "closedAt": "2026-12-18T18:11:00Z"
+  },
+  "cutoffTime": "2026-12-18T18:11:00Z",
+  "requestId": "3c5b9af5-5705-4d71-9cca-a1ce404a9459",
+  "type": "portfolio-audit-result",
+  "digest": "014e2ec16441bd3bfcea6735b5d3503e1b213b126747be82fe3214fb8a43c2a3",
+  "requestDigest": "62dd53170c145cc2ce79e72c6f47221a6e2c7a26c0c509b067c505ad42295c5f",
+  "manifestDigest": "d972451729f695580ad4455eded3cfa50f2a461f3fc03baa97affe201da3a4b4",
+  "historyWindowDigest": "d8067a9fa7ffcef140e8e98e39b270c2e57ad3ffa06f6256b353171e9794b0f1",
+  "merchantNamespace": "training",
+  "mode": "BOUNDED_SCAN",
+  "source": "SYNTHETIC",
+  "verifiedAt": "2026-12-18T19:55:08Z",
+  "contextOrigin": "VERIFIER_SUPPLIED",
+  "contextOutcome": "MATCH",
+  "allocationOutcome": "INCONCLUSIVE",
+  "portfolioOutcome": "INCONCLUSIVE",
+  "recommendation": "HOLD_REVIEW",
+  "rangeCoverage": "INCOMPLETE",
+  "progress": null,
+  "receiptVerification": "NETWORK_UNAVAILABLE",
+  "reasons": [
+    "PROVIDER_UNAVAILABLE"
+  ],
+  "completenessDeclared": true,
+  "reports": [
+    {
+      "digest": "27fd45e43fcc093c84d18dee315b8ac92547900f3078926e1969a5747d5106fa",
+      "intentId": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+      "mode": "RECORDED_TESTNET",
+      "localConsistency": "LOCAL_MATCH",
+      "status": "ELIGIBLE"
+    },
+    {
+      "digest": "591c2066462871bdbca158f8e17f5b1bb4ecce263f1f6c6b9f648e60b936ea0d",
+      "intentId": "12345678-4321-4321-8765-123456789012",
+      "mode": "RECORDED_TESTNET",
+      "localConsistency": "LOCAL_MATCH",
+      "status": "ELIGIBLE"
+    }
+  ],
+  "intents": [
+    {
+      "intentId": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+      "externalId": "SALE-1042",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "expectedUnits": "1000000000",
+      "reportedUnits": "1000000000",
+      "reconstructed": null,
+      "claims": [
+        {
+          "txHash": "708ae342b29859568d91f040a1ab9b74bb78a3c2cc79abdb7d93c4116579febc",
+          "opIndex": 0,
+          "units": "400000000",
+          "digest": "27fd45e43fcc093c84d18dee315b8ac92547900f3078926e1969a5747d5106fa",
+          "confirmed": false
+        },
+        {
+          "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+          "opIndex": 0,
+          "units": "600000000",
+          "digest": "27fd45e43fcc093c84d18dee315b8ac92547900f3078926e1969a5747d5106fa",
+          "confirmed": false
+        }
+      ]
+    },
+    {
+      "intentId": "12345678-4321-4321-8765-123456789012",
+      "externalId": "TRAINING-B",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "expectedUnits": "1000000000",
+      "reportedUnits": "0",
+      "reconstructed": null,
+      "claims": []
+    }
+  ],
+  "summaryByAsset": [
+    {
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "declaredExpected": "2000000000",
+      "reportedClaimTotal": "1000000000",
+      "uniqueClaimedUnits": "1000000000",
+      "claimedOverlapDelta": "0",
+      "claimsPartial": false,
+      "confirmedClaimTotal": null,
+      "uniqueConfirmedClaimed": null,
+      "confirmedOverlapDelta": null,
+      "knownContested": null,
+      "confirmedPartial": true,
+      "uniqueObservedInScope": null,
+      "observedAssigned": null,
+      "observedUnassigned": null,
+      "observedContested": null
+    }
+  ],
+  "conflicts": [
+    {
+      "code": "UNVERIFIED_CLAIM",
+      "certainty": "CLAIMED",
+      "intentIds": [
+        "042e183f-2ef8-4c25-b94b-2133e13f51ed"
+      ],
+      "operation": {
+        "txHash": "708ae342b29859568d91f040a1ab9b74bb78a3c2cc79abdb7d93c4116579febc",
+        "opIndex": 0
+      },
+      "units": "400000000",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      }
+    },
+    {
+      "code": "UNVERIFIED_CLAIM",
+      "certainty": "CLAIMED",
+      "intentIds": [
+        "042e183f-2ef8-4c25-b94b-2133e13f51ed"
+      ],
+      "operation": {
+        "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+        "opIndex": 0
+      },
+      "units": "600000000",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "type": "audit-evidence",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318761,
+    "hash": "1c9b19a8990e9162975b45755aa1c6a84e063b676bed4efb9c93d48c962f47a2",
+    "closedAt": "2026-12-18T18:11:00Z"
+  },
+  "cutoffTime": "2026-12-18T18:11:00Z",
+  "provenance": "OBSERVATION_PROJECTION",
+  "evidence": {
+    "schemaVersion": 1,
+    "rulesVersion": "v1",
+    "runId": "bf72bc0f-0552-450c-8e08-2cf539bebdd1",
+    "mode": "RECORDED_TESTNET",
+    "networkId": "testnet",
+    "asOf": "2026-12-18T18:11:00Z",
+    "coverage": "READY",
+    "order": {
+      "id": "042e183f-2ef8-4c25-b94b-2133e13f51ed",
+      "externalId": "SALE-1042",
+      "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "memoType": "text",
+      "memo": "8e067c558601a8d64e056e3b",
+      "createdAt": "2026-12-18T18:10:48Z",
+      "dueAt": "2026-12-18T19:10:48Z",
+      "updatedAt": "2026-12-18T18:11:01Z",
+      "expected": "100.0000000",
+      "version": 3
+    },
+    "operations": [
+      {
+        "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+        "opIndex": 0,
+        "ledger": 6318759,
+        "applicationOrder": 8,
+        "closedAt": "2026-12-18T18:10:50Z",
+        "source": "GDPC7DD3MNHJY6KJPFU253EGAAHV5SXUNPYN7D2C4UIZQOIJEZ5RQHPW",
+        "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+        "asset": {
+          "code": "SSAUSD",
+          "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+        },
+        "units": "600000000",
+        "memo": {
+          "type": "text",
+          "value": "8e067c558601a8d64e056e3b"
+        },
+        "disposition": "ACCEPTED",
+        "allocated": true
+      },
+      {
+        "txHash": "708ae342b29859568d91f040a1ab9b74bb78a3c2cc79abdb7d93c4116579febc",
+        "opIndex": 0,
+        "ledger": 6318761,
+        "applicationOrder": 1,
+        "closedAt": "2026-12-18T18:11:00Z",
+        "source": "GDPC7DD3MNHJY6KJPFU253EGAAHV5SXUNPYN7D2C4UIZQOIJEZ5RQHPW",
+        "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+        "asset": {
+          "code": "SSAUSD",
+          "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+        },
+        "units": "400000000",
+        "memo": {
+          "type": "text",
+          "value": "8e067c558601a8d64e056e3b"
+        },
+        "disposition": "ACCEPTED",
+        "allocated": true
+      }
+    ],
+    "transactions": [
+      {
+        "txHash": "708ae342b29859568d91f040a1ab9b74bb78a3c2cc79abdb7d93c4116579febc",
+        "ledger": 6318761,
+        "applicationOrder": 1,
+        "closedAt": "2026-12-18T18:11:00Z",
+        "observedAt": "2026-12-18T18:11:01Z",
+        "status": "SUCCESS",
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADeL4x7Y06ceUl5aa7shgAPXsr0a/Dfj0LlEZg5CSZ7GAAAAGQAYGqjAAAAAgAAAAEAAAAAAAAAAAAAAABrJXeLAAAAAQAAABg4ZTA2N2M1NTg2MDFhOGQ2NGUwNTZlM2IAAAABAAAAAAAAAAEAAAAA4SgZ2NpwxBW5VsKsK5VniS4HaSYs5ZVG24P5nPn/gnkAAAACU1NBVVNEAAAAAAAAAAAAABPdsJuB1ZTy8Q34XWRHCp9hgkUYXbBKnqDXohdmI3HCAAAAABfXhAAAAAAAAAAAAQkmexgAAABANjR0TIn/U0fTAa8OvLsfcu8qtDIaYGil/RBwJfULHgf1srqngbu1IP0dokeUupMAAGLIBqkhjvKGVMTMrSdKDQ==",
+        "verification": "RECORDED_RPC"
+      },
+      {
+        "txHash": "c203123b1d85dfb62a37844b276d9f7a60b8bef7e44434b17052ce257d28318d",
+        "ledger": 6318759,
+        "applicationOrder": 8,
+        "closedAt": "2026-12-18T18:10:50Z",
+        "observedAt": "2026-12-18T18:10:55Z",
+        "status": "SUCCESS",
+        "feeBump": false,
+        "envelopeXdr": "AAAAAgAAAADeL4x7Y06ceUl5aa7shgAPXsr0a/Dfj0LlEZg5CSZ7GAAAAGQAYGqjAAAAAQAAAAEAAAAAAAAAAAAAAABrJXeCAAAAAQAAABg4ZTA2N2M1NTg2MDFhOGQ2NGUwNTZlM2IAAAABAAAAAAAAAAEAAAAA4SgZ2NpwxBW5VsKsK5VniS4HaSYs5ZVG24P5nPn/gnkAAAACU1NBVVNEAAAAAAAAAAAAABPdsJuB1ZTy8Q34XWRHCp9hgkUYXbBKnqDXohdmI3HCAAAAACPDRgAAAAAAAAAAAQkmexgAAABAwp1DrBJGfPFiKgQWO/lp5QxFrKtEjHcCvVGN9jOjBzWhTwwkM+lKBb3EZM7IZecXfzKx3o7WCLapY7OyG+InDw==",
+        "verification": "RECORDED_RPC"
+      }
+    ],
+    "exceptions": [],
+    "result": {
+      "received": "100.0000000",
+      "outstanding": "0.0000000",
+      "excess": "0.0000000",
+      "amountState": "EXACT",
+      "reviewRequired": false,
+      "openReasons": [],
+      "lateReceipt": false,
+      "overdue": false,
+      "readyForReviewFreeFulfillment": true
+    },
+    "digest": "7dbb6a633b884bf71fc0f09161972552f3f16bb91e79327c86726f9a2777cad7"
+  },
+  "digest": "27fd45e43fcc093c84d18dee315b8ac92547900f3078926e1969a5747d5106fa"
+}

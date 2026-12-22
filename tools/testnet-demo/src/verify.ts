@@ -1,28 +1,13 @@
 import { open } from "node:fs/promises";
 import { parseArgs } from "node:util";
+import type { Evidence } from "@ssa/contracts/evidence";
 import { id, orders, prefix } from "@ssa/contracts/v1";
-import { verifyEvidence } from "./verify-evidence.ts";
+import { decodeTestnetReceipt } from "@ssa/stellar";
+import { ProviderError, testnetProviders } from "../../../apps/worker/src/providers.ts";
+import { parseEvidenceJson, verifyEvidence } from "./verify-evidence.ts";
 
 const maxBytes = 32 * 1024 * 1024;
-const usage = "Usage: pnpm verify --file <path> | pnpm verify --run <id> --api <loopback URL>";
-
-function parseDocument(raw: string): unknown {
-  const parsed: unknown = JSON.parse(raw);
-  // JSON.parse collapses repeated keys. JCS requires unique keys in the input.
-  let serializedKeys = 0;
-  for (const token of raw.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?/gs)) if (token[1]) serializedKeys++;
-  let parsedKeys = 0;
-  const pending: unknown[] = [parsed];
-  while (pending.length) {
-    const node = pending.pop();
-    if (node !== null && typeof node === "object") {
-      if (!Array.isArray(node)) parsedKeys += Object.keys(node).length;
-      for (const value of Object.values(node)) if (value !== null && typeof value === "object") pending.push(value);
-    }
-  }
-  if (parsedKeys !== serializedKeys) throw new Error("DUPLICATE_JSON_KEYS");
-  return parsed;
-}
+const usage = "Usage: pnpm verify --file <path> [--online] | pnpm verify --run <id> --api <loopback URL> [--online]";
 
 async function file(path: string) {
   const handle = await open(path, "r");
@@ -35,10 +20,46 @@ async function file(path: string) {
   } finally { await handle.close(); }
 }
 
-function printResult(raw: string, scope?: { run: string; order: string }) {
-  const doc = verifyEvidence(parseDocument(raw));
+function networkResult(status: "NETWORK_MISMATCH" | "NETWORK_UNAVAILABLE", reference: string, code: string) {
+  console.log(status, reference, code);
+  if (status === "NETWORK_MISMATCH") process.exitCode = 1;
+  else process.exitCode ||= 3;
+}
+
+async function checkNetwork(doc: Evidence) {
+  if (doc.mode === "SYNTHETIC" || !doc.transactions.length) {
+    return networkResult("NETWORK_UNAVAILABLE", doc.order.externalId, "NO_TESTNET_RECEIPTS");
+  }
+  const provider = testnetProviders();
+  let reference = doc.order.externalId;
+  try {
+    const network = await provider.state();
+    for (const receipt of doc.transactions) {
+      reference = receipt.txHash;
+      const actual = await provider.receipt(reference);
+      if (actual.status === "NOT_FOUND") return networkResult("NETWORK_UNAVAILABLE", reference, "NOT_FOUND");
+      const tx = decodeTestnetReceipt(network.passphrase, reference, actual);
+      if (tx.status !== "SUCCESS" || tx.ledger !== receipt.ledger || tx.applicationOrder !== receipt.applicationOrder ||
+          tx.ledgerClosedAt * 1000 !== Date.parse(receipt.closedAt) || actual.feeBump !== receipt.feeBump ||
+          (receipt.envelopeXdr !== null && actual.envelopeXdr !== receipt.envelopeXdr)) {
+        return networkResult("NETWORK_MISMATCH", reference, "RECEIPT_DIFFERENCE");
+      }
+      if (receipt.envelopeXdr === null) return networkResult("NETWORK_UNAVAILABLE", reference, "NO_LOCAL_ENVELOPE");
+    }
+    console.log("NETWORK_CONFIRMED", doc.order.externalId, "receipts=" + doc.transactions.length);
+  } catch (error) {
+    if (error instanceof ProviderError && error.code === "NETWORK_MISMATCH") {
+      return networkResult("NETWORK_MISMATCH", reference, error.code);
+    }
+    networkResult("NETWORK_UNAVAILABLE", reference, error instanceof ProviderError ? error.code : "PROVIDER_UNAVAILABLE");
+  }
+}
+
+async function printResult(raw: string, online: boolean, scope?: { run: string; order: string }) {
+  const doc = verifyEvidence(parseEvidenceJson(raw));
   if (scope && (doc.runId !== scope.run || doc.order.id !== scope.order)) throw new Error("SCOPE_MISMATCH");
   console.log("LOCAL_MATCH", doc.order.externalId, doc.mode, doc.digest);
+  if (online) await checkNetwork(doc);
 }
 
 async function get(url: URL) {
@@ -53,7 +74,7 @@ function mismatch(error: unknown, order?: string) {
   process.exitCode = 1;
 }
 
-async function verifyRun(run: string, origin: string) {
+async function verifyRun(run: string, origin: string, online: boolean) {
   const api = new URL(origin);
   const compose = origin === "http://web:3000" && process.env.SSA_COMPOSE_API === origin;
   if (api.protocol !== "http:" || (!compose && (api.hostname !== "127.0.0.1" || !api.port)) ||
@@ -69,7 +90,7 @@ async function verifyRun(run: string, origin: string) {
       if (visited.has(item.id)) throw new Error("PAGINATION_MISMATCH");
       visited.add(item.id);
       try {
-        printResult(await get(new URL(base + "/" + item.id + "/evidence", api)), { run, order: item.id });
+        await printResult(await get(new URL(base + "/" + item.id + "/evidence", api)), online, { run, order: item.id });
       } catch (error) { mismatch(error, item.id); }
     }
     if (!page.nextCursor) break;
@@ -81,12 +102,12 @@ async function verifyRun(run: string, origin: string) {
 
 try {
   const { values } = parseArgs({ options: {
-    file: { type: "string" }, run: { type: "string" }, api: { type: "string" }, help: { type: "boolean" }
+    file: { type: "string" }, run: { type: "string" }, api: { type: "string" }, online: { type: "boolean" }, help: { type: "boolean" }
   } });
   if (values.help) console.log(usage);
-  else if (values.file && !values.run && !values.api) printResult(await file(values.file));
+  else if (values.file && !values.run && !values.api) await printResult(await file(values.file), !!values.online);
   else if (values.run && !values.file && (values.api || process.env.SSA_API_ORIGIN)) {
-    await verifyRun(values.run, (values.api || process.env.SSA_API_ORIGIN)!);
+    await verifyRun(values.run, (values.api || process.env.SSA_API_ORIGIN)!, !!values.online);
   } else {
     console.error(usage);
     process.exitCode = 2;

@@ -5,7 +5,7 @@ import { connect, record } from "@ssa/db";
 import { claimJob, completeJob } from "@ssa/db/worker";
 import { parseAmount } from "@ssa/domain";
 import { startLocalApi, type LocalApi } from "../../../tools/testnet-demo/src/local-api.ts";
-import { sampleMerchant, syntheticMerchant } from "../../../tools/testnet-demo/src/merchant.ts";
+import { sampleMerchant, syntheticMerchant, trackMerchantOrder } from "../../../tools/testnet-demo/src/merchant.ts";
 
 const url = new URL(process.env.DATABASE_URL!);
 if (url.hostname !== "127.0.0.1" || url.pathname !== "/ssa_test") throw new Error("Expected disposable ssa_test");
@@ -69,6 +69,37 @@ test("SALE-1042 returns a complete instruction and replays the original response
   });
   const totals = v1.summary.parse(await (await get(base + "/summary")).json());
   expect(totals).toMatchObject({ received: "60.0000000", outstanding: "40.0000000", excess: "0.0000000" });
+});
+
+test("U07/U08 Circle Testnet profile, exact issuer and merchant status through 6 + 4 + 2", async () => {
+  const settings = { ...syntheticMerchant(), asset: v1.circleTestnetUsdc };
+  await problem(await api.post(runs, { ...settings, asset: { code: "USDC", issuer: syntheticMerchant().asset.issuer } }),
+    422, "INVALID_INPUT");
+  const sale = await sampleMerchant(api, settings);
+  const { run, order, instruction } = sale;
+  expect(order).toMatchObject({ asset: v1.circleTestnetUsdc, expected: "10.0000000" });
+  await db.run.update({ where: { id: run.id }, data: { coverage: "READY" } });
+  const tracker = trackMerchantOrder(order);
+  expect(tracker.observe(await sale.readOrder()).status).toBe("PAYMENT_PENDING");
+  const second = Date.parse(order.createdAt) / 1000;
+  const observed = async (amount: string, index: number, issuer: string = run.asset.issuer) => {
+    const hash = index.toString(16).repeat(64);
+    await record(db, {
+      runId: run.id, intentId: order.id, observedAt: new Date(second * 1000), provider: "SYNTHETIC",
+      event: { runId: run.id, mode: "SYNTHETIC", status: "SUCCESS", network: "testnet", source: "P",
+        hash, envelopeHash: hash, envelopeType: "classic", ledger: 42, applicationOrder: index,
+        ledgerClosedAt: second, memo: { type: "text", value: instruction.memo }, operations: [{ kind: "payment",
+          destination: run.destination, asset: { code: "USDC", issuer }, units: parseAmount(amount) }] }
+    });
+    return sale.readOrder();
+  };
+  expect(tracker.observe(await observed("6", 1))).toMatchObject({ status: "REVIEW_REQUIRED", received: "6.0000000" });
+  expect(tracker.observe(await observed("4", 2))).toMatchObject({ status: "PAYMENT_OBSERVED", received: "10.0000000" });
+  expect(tracker.observe(await observed("2", 3))).toMatchObject({ status: "REVIEW_REQUIRED", received: "12.0000000" });
+  expect(tracker.observe()).toMatchObject({ status: "STATUS_UNAVAILABLE", stale: true, received: "12.0000000" });
+  expect(await observed("6", 4, syntheticMerchant().asset.issuer)).toMatchObject({ received: "12.0000000",
+    operations: expect.arrayContaining([expect.objectContaining({ disposition: "WRONG_ISSUER" })]) });
+  expect(await sale.readSummary()).toMatchObject({ asset: v1.circleTestnetUsdc, received: "12.0000000", excess: "2.0000000" });
 });
 
 test("idempotency serializes racing requests and distinguishes body and external ID conflicts", async () => {

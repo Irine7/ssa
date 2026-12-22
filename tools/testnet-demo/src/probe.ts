@@ -1,13 +1,15 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { captureV1 } from "@ssa/contracts/replay";
+import { circleTestnetUsdc } from "@ssa/contracts/v1";
+import { formatAmount, parseAmount, reduce, type PaymentIntent } from "@ssa/domain";
 import {
   Account, Asset, BASE_FEE, Keypair, Memo, Networks, Operation, TransactionBuilder,
   type Transaction
 } from "@stellar/stellar-sdk";
-import { requireTestnet, validAccount, verifyProbe, type DemoAmount, type ProbePayment, type Receipt } from "@ssa/stellar";
+import { requireTestnet, validAccount, verifyProbe, verifyRecordedPayment, type ProbeAmount, type ProbePayment, type Receipt } from "@ssa/stellar";
 import { writePublicFixture } from "./public-fixture.ts";
 
 const horizon = "https://horizon-testnet.stellar.org";
@@ -38,11 +40,16 @@ async function publicReference(hash: string): Promise<ProbePayment> {
     const expected: ProbePayment | undefined = data?.expected ?? data;
     if (!expected || expected.hash !== hash || ![expected.merchant, expected.issuer, expected.payer].every(validAccount) ||
         !/^[0-9a-f]{24}$/.test(expected.memo) ||
-        (expected.amount !== undefined && expected.amount !== "60.0000000" && expected.amount !== "40.0000000")) {
+        (expected.code !== undefined && (expected.code !== "USDC" || expected.issuer !== circleTestnetUsdc.issuer)) ||
+        (expected.amount !== undefined && !(expected.code === "USDC" ? ["6.0000000", "4.0000000", "2.0000000"]
+          : ["60.0000000", "40.0000000", "20.0000000", "100.0000000"]).includes(expected.amount))) {
       throw new ProbeError("Invalid local reference");
     }
     return expected;
   }
+  const wrongIssuer = JSON.parse(await readFile(new URL("wrong-issuer/sale-1043-v1.json", recorded), "utf8")
+    .catch(error => { if (!missingFile(error)) throw error; return "null"; }));
+  if (wrongIssuer?.capture?.expected?.hash === hash) return wrongIssuer.capture.expected;
   // Older Compose runs saved two receipts together, under the first payment hash.
   const captures = new URL("runs/", composeOutput);
   const names = await readdir(captures).catch(error => {
@@ -137,50 +144,92 @@ async function confirmed(hash: string) {
   });
 }
 
-async function setupDemo() {
+async function setupDemo(wrongIssuer = false) {
   const a = Keypair.random();
   const p = Keypair.random();
   const m = Keypair.random();
   const issuer = a.publicKey(), payer = p.publicKey(), merchant = m.publicKey();
   if (new Set([issuer, payer, merchant]).size !== 3) throw new ProbeError("Account collision");
-  const asset = new Asset("SSAUSD", issuer);
-  const issuerAccount = await fund(issuer);
   await fund(payer);
   await fund(merchant);
 
-  // The issuer pays the setup fee. Only its sequence changes in this atomic setup.
   const options = { fee: BASE_FEE, networkPassphrase: Networks.TESTNET };
-  stage = "setup";
-  const setup = new TransactionBuilder(issuerAccount, options)
-    .addOperation(Operation.changeTrust({ source: payer, asset }))
-    .addOperation(Operation.changeTrust({ source: merchant, asset }))
-    .addOperation(Operation.payment({ destination: payer, asset, amount: "1000" }))
-    .setTimeout(90).build();
-  setup.sign(a, p, m);
-  await submitOnce(setup);
-  await confirmed(hashOf(setup));
+  async function setupAsset(signer: Keypair) {
+    const asset = new Asset("SSAUSD", signer.publicKey());
+    const account = await fund(signer.publicKey());
+    stage = "setup";
+    // Both trustlines and issuance are atomic. Only the issuer's sequence changes.
+    const setup = new TransactionBuilder(account, options)
+      .addOperation(Operation.changeTrust({ source: payer, asset }))
+      .addOperation(Operation.changeTrust({ source: merchant, asset }))
+      .addOperation(Operation.payment({ destination: payer, asset, amount: "1000" }))
+      .setTimeout(90).build();
+    setup.sign(signer, p, m);
+    await submitOnce(setup);
+    await confirmed(hashOf(setup));
+    return asset;
+  }
+  const asset = await setupAsset(a);
+  const alternate = wrongIssuer ? await setupAsset(Keypair.random()) : undefined;
   console.log("Setup confirmed on Testnet.");
 
-  async function send(amount: DemoAmount, memo: string) {
-    const payerAccount = await loadAccount(payer);
-    stage = "payment";
-    const payment = new TransactionBuilder(payerAccount, options)
-      .addMemo(Memo.text(memo))
-      .addOperation(Operation.payment({ destination: merchant, asset, amount }))
-      .setTimeout(90).build();
-    payment.sign(p);
-    const hash = hashOf(payment);
-    const expected: ProbePayment = { hash, issuer, payer, merchant, memo, amount };
-    const pending = process.env.SSA_CAPTURE_DIR ? composePending : localPending;
-    await writePublicFixture(new URL(hash + ".json", pending), expected);
-    console.log("Read-only verification: pnpm testnet:probe --verify " + hash);
-    await submitOnce(payment);
-    return expected;
+  async function send(amount: ProbeAmount, memo: string, useAlternate = false) {
+    const token = useAlternate ? alternate : asset;
+    if (!token) throw new ProbeError("Alternate issuer was not provisioned");
+    return sendProbePayment(p, merchant, token, amount, memo);
   }
 
   return { issuer, payer, merchant, send };
 }
 
+async function sendProbePayment(p: Keypair, merchant: string, asset: Asset, amount: ProbeAmount, memo: string) {
+  const payer = p.publicKey();
+  const issuer = asset.getIssuer();
+  if (!issuer) throw new ProbeError("Credit asset required");
+  const payerAccount = await loadAccount(payer);
+  stage = "payment";
+  const payment = new TransactionBuilder(payerAccount, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addMemo(Memo.text(memo))
+    .addOperation(Operation.payment({ destination: merchant, asset, amount }))
+    .setTimeout(90).build();
+  payment.sign(p);
+  const hash = hashOf(payment);
+  const expected: ProbePayment = { hash, issuer, payer, merchant, memo, amount,
+    ...(asset.getCode() === "USDC" && { code: "USDC" as const }) };
+  await writePublicFixture(new URL(hash + ".json", process.env.SSA_CAPTURE_DIR ? composePending : localPending), expected);
+  console.log("Read-only verification: pnpm testnet:probe --verify " + hash);
+  await submitOnce(payment);
+  return expected;
+}
+
+async function setupCircle() {
+  const p = Keypair.random();
+  const m = Keypair.random();
+  const payer = p.publicKey();
+  const merchant = m.publicKey();
+  const { code, issuer } = circleTestnetUsdc;
+  const asset = new Asset(code, issuer);
+  const [payerAccount] = await Promise.all([fund(payer), fund(merchant)]);
+  const setup = new TransactionBuilder(payerAccount, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
+    .addOperation(Operation.changeTrust({ asset }))
+    .addOperation(Operation.changeTrust({ source: merchant, asset }))
+    .setTimeout(90).build();
+  setup.sign(p, m);
+  await submitOnce(setup);
+  await confirmed(hashOf(setup));
+  console.log("CIRCLE_FAUCET_WAITING", payer);
+  const deadline = Date.now() + 10 * 60_000;
+  while (Date.now() < deadline) {
+    const account = await request<{ balances: { asset_code?: string; asset_issuer?: string; balance: string }[] }>(
+      horizon + "/accounts/" + payer);
+    const balance = account.balances.find(b => b.asset_code === code && b.asset_issuer === issuer);
+    if (balance && /^\d{1,12}\.\d{7}$/.test(balance.balance) && BigInt(balance.balance.replace(".", "")) >= 120_000_000n) {
+      return { issuer, merchant, send: (amount: ProbeAmount, memo: string) => sendProbePayment(p, merchant, asset, amount, memo) };
+    }
+    await sleep(5000);
+  }
+  throw new ProbeError("CIRCLE_FAUCET_TIMEOUT");
+}
 async function sendPayment(prepare?: (addresses: Pick<ProbePayment, "issuer" | "merchant">) => Promise<string>) {
   const { issuer, merchant, send } = await setupDemo();
   const memo = prepare ? await prepare({ issuer, merchant }) : randomBytes(12).toString("hex");
@@ -202,7 +251,7 @@ async function verify(expected: ProbePayment, passphrase: string, saveReceipt = 
   });
   if (row.type !== "payment" || row.transaction_successful !== true || row.from !== expected.payer ||
       row.to !== expected.merchant || row.amount !== (expected.amount ?? "60.0000000") ||
-      row.asset_code !== "SSAUSD" || row.asset_issuer !== expected.issuer) {
+      row.asset_code !== (expected.code ?? "SSAUSD") || row.asset_issuer !== expected.issuer) {
     throw new ProbeError("Horizon payment mismatch");
   }
   stage = "RPC getTransaction";
@@ -224,15 +273,49 @@ async function verify(expected: ProbePayment, passphrase: string, saveReceipt = 
   return fixture;
 }
 
+async function proveWrongIssuer(passphrase: string) {
+  const { issuer, merchant, send } = await setupDemo(true);
+  const createdAt = Math.floor(Date.now() / 1000);
+  const intent: PaymentIntent = {
+    id: randomUUID(), runId: randomUUID(), mode: "LIVE_TESTNET", externalId: "SALE-1043",
+    destination: merchant, asset: { code: "SSAUSD", issuer }, memo: randomBytes(12).toString("hex"),
+    expectedUnits: parseAmount("100"), createdAt, dueAt: createdAt + 3600
+  };
+  const payment = await send("60.0000000", intent.memo, true);
+  const capture = await verify(payment, passphrase, false);
+  const { event } = verifyRecordedPayment(payment, capture.receipt);
+  const result = reduce(intent, {
+    rulesVersion: "v1", coverage: "DEGRADED", asOf: event.ledgerClosedAt,
+    events: [{ ...event, mode: intent.mode, runId: intent.runId }]
+  });
+  if (result.outcome !== "WRONG_ISSUER" || result.receivedUnits !== 0n || result.allocations.length) {
+    throw new ProbeError("Unexpected wrong-issuer result");
+  }
+  const proof = {
+    validation: "DOMAIN_ONLY", capture,
+    order: { externalId: intent.externalId, destination: intent.destination, asset: intent.asset,
+      memo: intent.memo, expected: formatAmount(intent.expectedUnits), createdAt, dueAt: intent.dueAt },
+    result: { outcome: result.outcome, amountState: result.amountState, received: formatAmount(result.receivedUnits) }
+  };
+  await writePublicFixture(new URL("wrong-issuer/" + payment.hash + ".json", composeOutput), proof);
+  console.log("T05 LIVE_TESTNET DOMAIN PASS", { hash: payment.hash, ...proof.result });
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const hash = args[1];
   const restart = args.length === 1 && args[0] === "--worker-restart";
+  const wrongIssuer = args.length === 1 && args[0] === "--wrong-issuer";
+  const ledgerAudit = args.length === 2 && args[0] === "--live-demo" && args[1] === "--audit";
+  const pilotChecks = args[0] === "--pilot-checks" &&
+    (args.length === 1 || args.length === 2 && args[1] === "--portfolio-only");
+  const circle = args.length === 2 && args[0] === "--live-demo" && args[1] === "--circle-usdc";
   const demoFlags = args.slice(1);
-  const demo = args[0] === "--live-demo" && demoFlags.every(flag => flag === "--step" || flag === "--serve") &&
+  const demo = args[0] === "--live-demo" && demoFlags.every(flag => ["--step", "--serve", "--wrong-issuer"].includes(flag)) &&
     new Set(demoFlags).size === demoFlags.length;
-  if (!demo && !restart && args.length && (args.length !== 2 || args[0] !== "--verify" || !hash || !/^[0-9a-f]{64}$/.test(hash))) {
-    throw new ProbeError("Expected no arguments, --verify <hash>, or --live-demo [--step] [--serve]");
+  if (!demo && !restart && !wrongIssuer && !ledgerAudit && !pilotChecks && !circle && args.length &&
+      (args.length !== 2 || args[0] !== "--verify" || !hash || !/^[0-9a-f]{64}$/.test(hash))) {
+    throw new ProbeError("Expected --verify <hash>, --worker-restart, --wrong-issuer, --pilot-checks, or --live-demo with optional --step, --serve, --wrong-issuer, --audit or --circle-usdc");
   }
   stage = "local public reference";
   const expected = args[0] === "--verify" && hash ? await publicReference(hash) : undefined;
@@ -242,10 +325,23 @@ async function main() {
   const root = await request<{ network_passphrase: string }>(horizon);
   const passphrase = requireTestnet(network.passphrase, root.network_passphrase);
 
+  if (circle || pilotChecks) {
+    stage = circle ? "Circle Testnet USDC" : "Testnet coverage and allocation checks";
+    const { runCircleDemo, runPilotChecks } = await import("./pilot-live.ts");
+    const verifyPayment = (payment: ProbePayment) => verify(payment, passphrase, false);
+    return circle ? runCircleDemo(setupCircle, verifyPayment, composeOutput)
+      : runPilotChecks(setupDemo, verifyPayment, composeOutput, args[1] === "--portfolio-only");
+  }
+  if (ledgerAudit) {
+    stage = "Ledger Audit demo";
+    const { runLedgerAuditDemo } = await import("./audit-demo.ts");
+    return runLedgerAuditDemo(setupDemo, expected => verify(expected, passphrase), composeOutput);
+  }
   if (demo) {
     const { runLiveDemo } = await import("./live-demo.ts");
     return runLiveDemo({
-      step: demoFlags.includes("--step"), serve: demoFlags.includes("--serve"), setupDemo,
+      step: demoFlags.includes("--step"), serve: demoFlags.includes("--serve"),
+      wrongIssuer: demoFlags.includes("--wrong-issuer"), setupDemo,
       verify: expected => verify(expected, passphrase)
     });
   }
@@ -253,6 +349,7 @@ async function main() {
     const { proveWorkerRestart } = await import("./worker-restart.ts");
     return proveWorkerRestart(sendPayment, expected => verify(expected, passphrase));
   }
+  if (wrongIssuer) return proveWrongIssuer(passphrase);
   if (expected) return verify(expected, passphrase, false);
   return verify(await sendPayment(), passphrase);
 }

@@ -54,7 +54,7 @@ export function NewOrder({ run }: { run: Run }) {
           <small id="external-hint">Letters, numbers, periods, underscores and hyphens.</small>
           <label htmlFor="order-amount">Expected amount</label>
           <div className="amount-entry"><input id="order-amount" name="amount" inputMode="decimal" placeholder="100.0000000"
-            maxLength={20} required aria-describedby="amount-hint" /><span>SSAUSD</span></div>
+            maxLength={20} required aria-describedby="amount-hint" /><span>{run.asset.code}</span></div>
           <small id="amount-hint">Use a positive decimal amount with up to 7 decimal places.</small>
           <label htmlFor="due-at">Deadline (UTC)</label>
           <input id="due-at" type="datetime-local" name="dueAt" defaultValue={defaultDue} required />
@@ -67,7 +67,7 @@ export function NewOrder({ run }: { run: Run }) {
           <h2>Payment asset</h2>
           <dl className="facts">
             <div><dt>Network</dt><dd>Stellar Testnet</dd></div>
-            <div><dt>Asset</dt><dd>SSAUSD · Testnet demo asset</dd></div>
+            <div><dt>Asset</dt><dd>{run.asset.code} · {run.asset.code === "USDC" ? "Circle Testnet, no real-world value" : "Testnet demo asset"}</dd></div>
             <div><dt>Issuer</dt><dd><code>{run.asset.issuer}</code></dd></div>
             <div><dt>Destination</dt><dd><code>{run.destination}</code></dd></div>
           </dl>

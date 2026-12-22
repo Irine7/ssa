@@ -1,5 +1,9 @@
 /// <reference lib="dom" />
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { canonicalDigest } from "../../packages/contracts/src/evidence.ts";
+import { portfolioResult } from "../../packages/contracts/src/portfolio.ts";
 import { replayImported } from "../../packages/contracts/src/replay.ts";
 import { connect, createIntent, record } from "../../packages/db/src/index.ts";
 import { parseAmount } from "../../packages/domain/src/index.ts";
@@ -132,6 +136,120 @@ test("T03 steps through the recorded 60, repeat and 40 sequence from the overvie
   await file.saveAs(info.outputPath("sale-1042-v1.json"));
 });
 
+test("C09 portfolio examples and JSON exports leave a settled order unchanged", async ({ page }) => {
+  const session = await run();
+  const intent = await order(session, "TRAINING-A");
+  await payment(session, intent, "60", "c");
+  await payment(session, intent, "40", "d");
+  const where = { runId: session.id };
+  const snapshot = () => db.$transaction([
+    db.intentSnapshot.findMany({ where }),
+    db.allocation.findMany({ where, orderBy: { observationId: "asc" } }),
+    db.exception.count({ where }), db.auditEvent.count({ where })
+  ]);
+  const before = await snapshot();
+  expect(before[1]).toHaveLength(2);
+  const writes: string[] = [];
+  page.on("request", req => {
+    if (new URL(req.url()).pathname.startsWith("/api/") && req.method() !== "GET") writes.push(req.method());
+  });
+  const runs = page.waitForResponse(r => r.url().startsWith(api.origin + "/api/v1/runs?"));
+  await page.goto(api.origin + "/verify");
+  expect((await runs).status()).toBe(200);
+  await page.getByRole("link", { name: "Portfolio Audit" }).click();
+  const panel = page.getByRole("region", { name: "Portfolio result" });
+  for (const [name, source, outcome, coverage, overlap] of [
+    ["Recorded scan", "RECORDED_TESTNET", "MISMATCH", "OBSERVED_RANGE_COMPLETE", "600000000"],
+    ["Recorded receipts", "RECORDED_TESTNET", "MISMATCH", "NOT_RUN", "600000000"],
+    ["Files only", "FILES", "MISMATCH", "NOT_RUN", null],
+    ["Synthetic 100", "FILES", "MISMATCH", "NOT_RUN", null],
+    ["Split payment", "RECORDED_TESTNET", "MATCH", "OBSERVED_RANGE_COMPLETE", "0"],
+    ["Simulated outage", "SYNTHETIC", "INCONCLUSIVE", "INCOMPLETE", null]
+  ] as const) {
+    const tab = page.getByRole("link", { name, exact: true });
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    await expect(panel.locator("div").filter({ has: page.locator("dt", { hasText: /^Portfolio$/ }) })
+      .locator("dd")).toHaveText(outcome);
+    if (overlap === null) await expect(panel).toContainText("Not verified");
+    const download = page.waitForEvent("download");
+    await panel.getByRole("link", { name: "Download JSON" }).click();
+    const { digest, ...body } = portfolioResult.parse(JSON.parse(await readFile(await (await download).path(), "utf8")));
+    expect(digest).toBe(canonicalDigest(body));
+    expect(body).toMatchObject({ source, portfolioOutcome: outcome, rangeCoverage: coverage, recommendation: "HOLD_REVIEW" });
+    expect(body.summaryByAsset[0]!.confirmedOverlapDelta).toBe(overlap);
+    if (name === "Recorded scan") {
+      const finding = panel.getByRole("list", { name: "Portfolio findings" }).getByRole("listitem")
+        .filter({ hasText: "DUPLICATE_OPERATION_CLAIM" });
+      const overlapFinding = body.conflicts.find(item => item.code === "DUPLICATE_OPERATION_CLAIM")!;
+      await finding.getByText("Operation trace", { exact: true }).click();
+      await expect(finding.getByText(overlapFinding.operation!.txHash, { exact: true })).toBeVisible();
+      for (const id of overlapFinding.intentIds) {
+        await expect(finding.getByText(body.intents.find(item => item.intentId === id)!.externalId, { exact: false }).last()).toBeVisible();
+      }
+    }
+  }
+  expect(writes).toEqual([]);
+  expect(await snapshot()).toEqual(before);
+  await open(page, "/orders/" + intent.id, session.id);
+  await amounts(page, "100.0000000", "0.0000000", "0.0000000");
+});
+
+test("archived receipt status is read only after the operator requests it", async ({ page }) => {
+  const session = await run();
+  let requests = 0;
+  await page.route("**/api/v1/demo/archive-status", async route => {
+    requests++;
+    await route.fulfill({ json: { checkedAt: "2026-12-22T15:00:00Z", receipts: [
+      { hash: "a".repeat(64), status: "CONFIRMED" },
+      { hash: "b".repeat(64), status: "NOT_FOUND" }
+    ] } });
+  });
+  await open(page, "/demo", session.id);
+  const check = page.getByRole("button", { name: "Check Testnet receipts" });
+  await expect(check).toBeVisible();
+  expect(requests).toBe(0);
+  await check.click();
+  await expect(page.getByText("Confirmed on Testnet", { exact: false })).toBeVisible();
+  await expect(page.getByText("Receipt unavailable in current RPC history", { exact: false })).toBeVisible();
+  expect(requests).toBe(1);
+});
+
+test("Portfolio imports usable, corrupt and missing reports with Chrome offline", async ({ page }) => {
+  const file = (name: string) => fileURLToPath(new URL("../../fixtures/recorded/portfolio/" + name + ".json", import.meta.url));
+  await page.goto(api.origin + "/verify?mode=portfolio&case=import", { waitUntil: "networkidle" });
+  const requests: string[] = [];
+  page.on("request", request => requests.push(request.method()));
+  await page.context().setOffline(true);
+  const checks = page.getByRole("button", { name: "Check files", exact: true });
+  const panel = page.getByRole("region", { name: "Portfolio result" });
+  await page.getByLabel("Merchant manifest", { exact: true }).setInputFiles(file("manifest"));
+  await page.getByLabel("Portfolio audit request", { exact: true }).setInputFiles(file("request"));
+  const reports = page.getByLabel("Evidence reports (optional)");
+  const proof = await Promise.all(["a", "b"].map(async name => ({ name: name + ".json", mimeType: "application/json",
+    buffer: await readFile(file(name)) })));
+  await reports.setInputFiles([...proof, { name: "broken.json", mimeType: "application/json", buffer: Buffer.from("{") }]);
+  await checks.click();
+  await expect(panel).toContainText("2 of 3 reports passed local checks.");
+  await expect(page.getByText("broken.json · Rejected", { exact: true })).toBeVisible();
+  await expect(panel.getByText("CLAIMED_OVERLAP", { exact: true })).toBeVisible();
+  await expect(panel.getByText("DUPLICATE_OPERATION_CLAIM", { exact: true })).toHaveCount(0);
+  const download = page.waitForEvent("download");
+  await panel.getByRole("button", { name: "Download JSON" }).click();
+  const { digest, ...body } = portfolioResult.parse(JSON.parse(await readFile(await (await download).path(), "utf8")));
+  expect(digest).toBe(canonicalDigest(body));
+  expect(body).toMatchObject({ mode: "OFFLINE", rangeCoverage: "NOT_RUN", source: "FILES" });
+  await reports.setInputFiles([]);
+  await checks.click();
+  await expect(panel.getByText("No evidence reports supplied.", { exact: true })).toBeVisible();
+  await expect(panel.getByText("MISSING_REPORT", { exact: true })).toHaveCount(2);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.getByRole("button", { name: "Clear files" }).click();
+  await expect(panel).toHaveCount(0);
+  expect(requests).toEqual([]);
+});
+
 test("T04 shows the overpayment and review reason in both list and details", async ({ page }) => {
   const session = await run();
   const intent = await order(session);
@@ -179,6 +297,112 @@ test("T13 keeps exact funds visible but withholds the suggestion when coverage i
   await expect(page.getByText("Exact", { exact: true })).toBeVisible();
   await expect(page.getByText("Coverage incomplete", { exact: true })).toBeVisible();
   await expect(page.getByTestId("fulfillment-status")).toHaveText("Fulfillment is not suggested");
+  await page.getByText("Why this status", { exact: true }).click();
+  await expect(page.getByText("Source coverage is incomplete. The fulfillment suggestion is withheld.")).toBeVisible();
+  await expect(page.getByText("The credited 100.0000000 SSAUSD matches the expected amount.")).toBeVisible();
+});
+
+test("Operator follows outstanding and excess balances to scoped orders", async ({ page }) => {
+  const session = await run();
+  const other = await run();
+  await order(other, "BALANCE-FOREIGN");
+  await order(session, "BALANCE-UNPAID");
+  const partial = await order(session, "BALANCE-PARTIAL");
+  const exact = await order(session, "BALANCE-EXACT");
+  const excess = await order(session, "BALANCE-EXCESS");
+  await payment(session, partial, "60", "a");
+  await payment(session, exact, "100", "b");
+  await payment(session, excess, "140", "c");
+  await open(page, "/", session.id);
+  await amounts(page, "300.0000000", "140.0000000", "40.0000000");
+
+  const outstanding = page.getByRole("link", { name: "Outstanding", exact: true });
+  await outstanding.focus();
+  await page.keyboard.press("Enter");
+  const rows = page.getByRole("table", { name: "Order settlements" }).locator("tbody tr");
+  await expect(page.getByLabel("Balance")).toHaveValue("OUTSTANDING");
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "BALANCE-UNPAID" })).toHaveCount(1);
+  await expect(rows.filter({ hasText: "BALANCE-PARTIAL" })).toHaveCount(1);
+  const listUrl = api.origin + "/api/v1/runs/" + session.id + "/intents?balance=OUTSTANDING&limit=1";
+  const first = await (await page.request.get(listUrl)).json();
+  expect(first.nextCursor).toBe(first.items[0].id);
+  const next = await (await page.request.get(listUrl + "&cursor=" + first.nextCursor)).json();
+  expect(next.nextCursor).toBeNull();
+  expect(new Set([...first.items, ...next.items].map(row => row.externalId))).toEqual(new Set(["BALANCE-PARTIAL", "BALANCE-UNPAID"]));
+  await page.getByLabel("Payment status").selectOption("EXACT");
+  await page.getByRole("button", { name: "Apply filters" }).click();
+  await expect(page.getByRole("heading", { name: "No matching orders" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  const amount = page.getByTestId("amount-excess");
+  await expect(amount).toHaveText("40.0000000");
+  await amount.scrollIntoViewIfNeeded();
+  const tile = (await amount.boundingBox())!;
+  await page.mouse.click(tile.x + tile.width / 2, tile.y + tile.height / 2);
+  await expect(page.getByLabel("Balance")).toHaveValue("EXCESS");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("BALANCE-EXCESS");
+  await expect(rows.first()).toContainText("40.0000000");
+  const pending = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download this page as CSV" }).click();
+  const csv = await readFile(await (await pending).path(), "utf8");
+  expect(csv).toContain('"BALANCE-EXCESS","100.0000000","140.0000000","0.0000000","40.0000000"');
+  expect(csv).not.toContain("BALANCE-PARTIAL");
+  await page.getByRole("link", { name: "Clear filters" }).click();
+  await expect(rows).toHaveCount(4);
+});
+
+test("Operator follows review cases to the exact operation or order and sees why a payment was excluded", async ({ page }) => {
+  const session = await run();
+  const intent = await order(session);
+  const other = await order(session, "OTHER-ORDER");
+  const alternateIssuer = "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7";
+  const hash = "d".repeat(64);
+  const incoming = { kind: "payment", destination: session.merchantG, units: parseAmount("60") } as const;
+  expect(await record(db, { runId: session.id, intentId: intent.id, observedAt: paidAt, provider: "TEST_FIXTURE",
+    event: {
+      runId: session.id, mode: session.mode, network: "testnet", hash, envelopeHash: hash, status: "SUCCESS",
+      source: syntheticMerchant().destination, envelopeType: "classic", ledger: 42, applicationOrder: 1,
+      ledgerClosedAt: +paidAt / 1000, memo: { type: "text", value: intent.memo },
+      operations: [
+        { ...incoming, asset: { code: "SSAUSD", issuer: alternateIssuer } },
+        { ...incoming, asset: { code: "SSAUSD", issuer: session.issuerG } }
+      ]
+    }
+  })).toBe("ACCEPTED");
+  await payment(session, other, "100", "e");
+  await open(page, "/orders/" + intent.id, session.id);
+  await page.getByText("Why this status", { exact: true }).click();
+  await expect(page.getByText("60.0000000 SSAUSD was credited. 40.0000000 SSAUSD is outstanding.")).toBeVisible();
+  await expect(page.getByText("One excluded operation contributes zero.")).toBeVisible();
+  const excluded = page.getByRole("table", { name: "Excluded operations" });
+  await expect(excluded).toContainText("Wrong issuer");
+  await expect(excluded).toContainText(session.issuerG);
+  await expect(excluded).toContainText(alternateIssuer);
+  await page.setViewportSize({ width: 320, height: 800 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("link", { name: "View review cases" }).click();
+  await page.getByRole("link", { name: "Wrong issuer", exact: true }).click();
+  await page.getByRole("link", { name: "View payment in Activity" }).click();
+  const rows = page.getByRole("table", { name: "Payment observations" }).locator("tbody tr");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("operation 0");
+  await expect(rows.first()).toContainText("Wrong issuer");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download this page as CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain(`"${hash}","0","SALE-1042"`);
+  expect(csv).toContain('"WRONG_ISSUER"');
+  expect(csv).not.toContain(`"${hash}","1"`);
+  await page.getByRole("link", { name: "Show full transaction" }).click();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("link", { name: "Review queue", exact: true }).click();
+  await page.getByRole("link", { name: "Short payment", exact: true }).click();
+  await page.getByRole("link", { name: "View order in Activity" }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.filter({ hasText: "OTHER-ORDER" })).toHaveCount(0);
 });
 
 test("T18 sums each order's outstanding balance and excess separately, including on mobile", async ({ page }, info) => {

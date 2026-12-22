@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "scopeVersion": "testnet-classic-payments/v1",
+  "type": "audit-evidence",
+  "fromLedger": {
+    "sequence": 6318758,
+    "hash": "cfb6e3d3d49a100eb3da365fe6a24d266b53c66501f45082626be8de12eb9479",
+    "closedAt": "2026-12-18T18:10:45Z"
+  },
+  "toLedger": {
+    "sequence": 6318759,
+    "hash": "29f13f4d19f45a5ea838556a7537eeb44bf4191b8f7cc048a96f363d06ecfe35",
+    "closedAt": "2026-12-18T18:10:50Z"
+  },
+  "cutoffTime": "2026-12-18T18:10:50Z",
+  "provenance": "OBSERVATION_PROJECTION",
+  "evidence": {
+    "schemaVersion": 1,
+    "rulesVersion": "v1",
+    "runId": "bf72bc0f-0552-450c-8e08-2cf539bebdd1",
+    "mode": "SYNTHETIC",
+    "networkId": "testnet",
+    "asOf": "2026-12-18T18:10:50Z",
+    "coverage": "READY",
+    "order": {
+      "id": "12345678-4321-4321-8765-123456789012",
+      "externalId": "TRAINING-B",
+      "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+      "asset": {
+        "code": "SSAUSD",
+        "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+      },
+      "memoType": "text",
+      "memo": "8e067c558601a8d64e056e3b",
+      "createdAt": "2026-12-18T18:10:48Z",
+      "dueAt": "2026-12-18T19:10:48Z",
+      "updatedAt": "2026-12-18T18:10:50Z",
+      "expected": "100.0000000",
+      "version": 1
+    },
+    "operations": [
+      {
+        "txHash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "opIndex": 0,
+        "ledger": 6318759,
+        "applicationOrder": 8,
+        "closedAt": "2026-12-18T18:10:50Z",
+        "source": "GDPC7DD3MNHJY6KJPFU253EGAAHV5SXUNPYN7D2C4UIZQOIJEZ5RQHPW",
+        "destination": "GDQSQGOY3JYMIFNZK3BKYK4VM6ES4B3JEYWOLFKG3OB7THHZ76BHTQUY",
+        "asset": {
+          "code": "SSAUSD",
+          "issuer": "GAJ53ME3QHKZJ4XRBX4F2ZCHBKPWDASFDBO3ASU6UDL2EF3GENY4FGY7"
+        },
+        "units": "1000000000",
+        "memo": {
+          "type": "text",
+          "value": "8e067c558601a8d64e056e3b"
+        },
+        "disposition": "ACCEPTED",
+        "allocated": true
+      }
+    ],
+    "transactions": [
+      {
+        "txHash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "ledger": 6318759,
+        "applicationOrder": 8,
+        "closedAt": "2026-12-18T18:10:50Z",
+        "observedAt": "2026-12-18T18:10:55Z",
+        "status": "SUCCESS",
+        "feeBump": false,
+        "envelopeXdr": null,
+        "verification": "SYNTHETIC"
+      }
+    ],
+    "exceptions": [],
+    "result": {
+      "received": "100.0000000",
+      "outstanding": "0.0000000",
+      "excess": "0.0000000",
+      "amountState": "EXACT",
+      "reviewRequired": false,
+      "openReasons": [],
+      "lateReceipt": false,
+      "overdue": false,
+      "readyForReviewFreeFulfillment": true
+    },
+    "digest": "339a02f35203cfac4d9934d381940bcfbb91a7c5a34d51539994455e088f27b8"
+  },
+  "digest": "866d33f61f74d99af2fc577ac5f94e4b1450c3e7c48dce6a1028adbc25378ea4"
+}
