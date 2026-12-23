@@ -1,4 +1,4 @@
-SSA for WooCommerce 1.6.0
+SSA for WooCommerce 1.7.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -51,3 +51,10 @@ opposite amount in income:store. Resolve shared references across the whole file
 before checking a single order. A missing payment claimed by another order blocks
 the note too. Exact duplicates keep the first correct line. Review the current
 note timestamp. A rejected import leaves the previous note unchanged.
+
+For a successful monitored scan spanning up to 100 ledgers, select Download
+order reference on the order page. In the browser file checker select Use a
+WooCommerce order reference. Copy the SHA-256 directly from this order page,
+then load the reference JSON and your separate journal. A checksum supplied
+by the same untrusted file sender cannot establish store ownership. Local
+checks remember orders and verified receipts on that browser only.

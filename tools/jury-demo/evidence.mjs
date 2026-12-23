@@ -103,3 +103,53 @@ function runChallenge(){
 }
 el("challenge-run").onclick=runChallenge;
 runChallenge();
+
+import {compareStore} from "./books.mjs";
+async function compareImports(){
+  el("review-runs").disabled=true;
+  el("store-check").textContent="Replaying both imports…";
+  el("store-runs").replaceChildren();
+  el("store-edits").replaceChildren();
+  try{
+    const records=await (await fetch("./store-comparison.json")).json();
+    if(records.length!==2||records[0].id!==36||records[1].id!==38)throw Error();
+    const results=records.map(record=>compareStore(record,reviewStatement));
+    for(const result of results){
+      const row=document.createElement("tr");
+      for(const field of [result.order,result.status,...[result.due,result.original,result.verified,result.corrected,result.excess].map(units)])
+        row.insertCell().textContent=field;
+      el("store-runs").append(row);
+      for(const edit of result.edits){
+        const li=document.createElement("li");
+        li.append(result.order+" · Row "+edit.line+" · "+units(edit.before)+" to "+units(edit.after)+" USDC · ",
+          link("https://stellar.expert/explorer/testnet/tx/"+edit.receipt.txHash,edit.receipt.txHash.slice(0,12)+"…"));
+        el("store-edits").append(li);
+      }
+    }
+    el("store-check").textContent="Both corrected copies match the recorded receipts. Four incorrect rows found across the two edited exports. No order was changed.";
+  }catch{el("store-check").textContent="Could not confirm both archives. Keep open.";el("store-runs").replaceChildren();el("store-edits").replaceChildren();}
+  finally{el("review-runs").disabled=false;}
+}
+el("review-runs").onclick=compareImports;
+compareImports();
+
+import {reviewBatch} from "./reconcile-window.mjs";
+import {compareBatches} from "./multi.mjs";
+import {batches} from "./shift-plan.mjs";
+function multi(){
+  const comparison=compareBatches(reviewBatch);
+  el("multi-results").replaceChildren(...comparison.methods.map(method=>{
+    const row=document.createElement("tr");
+    for(const field of ["name","correct","copies","holds","unsafe"])row.insertCell().textContent=method[field];
+    return row;
+  }));
+  const misses=method=>method.trials.filter(r=>r.pattern==="ambiguous" && r.unsafe).length;
+  el("multi-detail").textContent="Same receipt in two orders · Unsafe decisions out of 20 · Separate "+misses(comparison.methods[0])+" · Joint "+misses(comparison.methods[1])+".";
+  el("multi-download").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({...comparison,inputs:[...batches()]})],{type:"application/json"}));
+    a.download="ssa-synthetic-batches.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+}
+el("multi-run").onclick=multi;
+multi();

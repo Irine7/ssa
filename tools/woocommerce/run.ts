@@ -70,9 +70,10 @@ if(mode==="--auto" || mode==="--direct"){
     }
     let from=0,recipient="",memo="";
     const snapshots:unknown[]=[];
+    const beforeScans:{status:string;paid:boolean;total:string}[]=[];
     const observed:string[]=[];
     const verify=()=>{
-      const result=shop<{status:string;csv:string;operationCsv:string;summary:{result:string;received:string;to:number}}>("auto",{id,responses:direct?undefined:responses});
+      const result=shop<{referenceJson:string;status:string;csv:string;operationCsv:string;summary:{result:string;received:string;to:number}}>("auto",{id,responses:direct?undefined:responses});
       assert.equal(result.status,"pending");
       assert(result.csv.includes(result.summary.result));
       return result;
@@ -93,6 +94,10 @@ if(mode==="--auto" || mode==="--direct"){
         await new Promise(resolve=>setTimeout(resolve,1500));
       }
       if(!direct)await get("transactions/"+hash+"/operations?order=asc&limit=100");
+      const {status,paid,total}=shop("read",{id});
+      assert.equal(status,"pending");
+      assert.equal(paid,false);
+      beforeScans.push({status,paid,total});
       const snapshot=verify();
       observed.push(snapshot.summary.result);
       snapshots.push(snapshot.summary);
@@ -101,11 +106,14 @@ if(mode==="--auto" || mode==="--direct"){
     assert.deepEqual(observed,["PARTIAL","EXACT","OVERPAYMENT"]);
     const last=verify();
     assert.equal(last.summary.received,"120.0000000");
+    assert.deepEqual(JSON.parse(last.referenceJson),{format:"ssa-order/v1",network:"TESTNET",asset:"USDC",
+      order:"WC-"+id,due:shop("read",{id}).total,account:recipient,memo,from,to:last.summary.to});
+    await writeFile(join(output,"WC-"+id+"-reference.json"),last.referenceJson);
     if(direct && process.env.SSA_HLEDGER_CONTAINER){
       const pre=join(output,"case-input.json"), file=join(output,second?"books-second.json":"books.json");
       const operationCsv=last.operationCsv.trim().split("\n").filter((line,i)=>!i||line.startsWith("WC-"+id+",")).join("\n")+"\n";
       await writeFile(pre,JSON.stringify({format:"ssa-books/v1",network:"TESTNET",source:"WORDPRESS_DIRECT_HORIZON",id,
-        scope:{account:recipient,memo,from,to:last.summary.to},due,operationCsv,snapshots,independentFeed:true}));
+        scope:{account:recipient,memo,from,to:last.summary.to},due,operationCsv,snapshots,beforeScans,independentFeed:true}));
       execFileSync(process.execPath,["tools/woocommerce/books.mjs","capture",pre,file],{stdio:"inherit",timeout:120000});
       const capture=JSON.parse(await readFile(file,"utf8"));
       const review={id,text:capture.delayed.journal};
@@ -126,6 +134,11 @@ if(mode==="--auto" || mode==="--direct"){
       const minimal=shop("journal",{id,text:wrong+"\n\n"+journal});
       assert(minimal.note?.includes("Duplicate ") && !minimal.note.includes("Correct "));
       console.log("Blocked cross-order claims, wrong date and accounts. Kept the exact posting.");
+      const rebuilt=shop("journal",{id,text:capture.rebuild.clean.journal});
+      const swapped=shop("journal",{id,text:capture.rebuild.corrupted.journal});
+      assert(rebuilt.note?.includes("Rows match"));
+      assert.equal(swapped.note?.match(/Correct /g)?.length,2);
+      capture.rebuild.notes={clean:rebuilt.note,corrupted:swapped.note};
       const recorded=shop<Order & {noteId:number}>("journal",review);
       assert.equal(recorded.decision,"FLAGGED");
       const again=shop<Order & {noteId:number}>("journal",review);

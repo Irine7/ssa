@@ -117,3 +117,25 @@ test("history sees claims for another order even when the owner omitted the rece
   const owner={...data,rows:[{...rows[0],report:[]}]}, foreign={...data,rows:[rows[4]]};
   for(const pair of [[owner,foreign],[foreign,owner]])expect(compareHistory(pair).alerts.join(" ")).toContain("claims a payment for");
 });
+
+import pair from "../../fixtures/recorded/jury-shop/equal-events.json" with {type:"json"};
+import {checkTwins} from "./event-check.mjs";
+test("same source, asset, direction, amount and destination cannot identify repeated event IDs",()=>{
+  const info=explain(pair);
+  expect(checkTwins(info,false)).toMatchObject({outcome:"MATCH",changes:[]});
+  expect(checkTwins(info,true)).toMatchObject({directionAndAmountMatch:true,merchantCredit:false,pairUnits:"200000",
+    outcome:"MISMATCH",changes:[{action:"REMOVE_DUPLICATE",line:2},{action:"ADD_MISSING",receipt:{eventIndex:9}}]});
+  expect(()=>checkTwins(explain(receipt),false)).toThrow();
+});
+
+import {reviewBatch} from "../../packages/domain/src/reconcile-window.ts";
+import {compareBatches} from "./multi.mjs";
+import {batches} from "./shift-plan.mjs";
+test("holds an entire shift on ambiguous ownership or insufficient evidence",()=>{
+  for(const sample of batches()){
+    if(sample.expected==="HOLD")expect(reviewBatch(sample.orders)).toEqual({action:"HOLD",copies:null});
+  }
+  const [single,all]=compareBatches(reviewBatch).methods;
+  expect(single.unsafe).toBe(20);
+  expect(all).toMatchObject({total:320,correct:320,unsafe:0,holds:180,copies:100});
+});

@@ -2,9 +2,25 @@
 defined('ABSPATH') || exit;
 
 trait SSA_Journal {
+    static function reference_json($order){
+        $route=$order->get_meta(self::ROUTE);
+        $s=$order->get_meta(self::SUMMARY);
+        if(!self::allowed($order->get_id())||!$route||!$s||$order->get_currency()!=='USDC'||
+           !in_array($s['result'],['PARTIAL','EXACT','OVERPAYMENT'],true)||
+           $order->get_meta('_ssa_conflict')||$s['to']-$s['from']>=100||
+           self::units($s['expected'])!==self::units($order->get_total()))return '';
+        return wp_json_encode(['format'=>'ssa-order/v1','network'=>'TESTNET','asset'=>'USDC',
+            'order'=>'WC-'.$order->get_id(),'due'=>$order->get_total(),'account'=>$route['account'],
+            'memo'=>$route['memo'],'from'=>$s['from'],'to'=>$s['to']]);
+    }
     static function journal_form($order){
         if(!$order->get_meta('_ssa_from'))return;
         $id=(int)$order->get_id();
+        $record=self::reference_json($order);
+        if($record){
+            echo '<p><a download="WC-'.$id.'-reference.json" href="data:application/json;base64,'.base64_encode($record).'">Download order reference</a></p>';
+            echo '<p>Copy this SHA-256 separately into the SSA file checker. Use this admin screen as the source.</p><code>'.esc_html(hash('sha256',$record)).'</code>';
+        }
         echo '<h2>Check an hledger journal</h2><p>Paste two-posting USDC entries with descriptions WC-'.$id.'_hash_index. We will scan Testnet again and save a private review note. Use the UTC payment date, assets:stellar and income:store. Shared receipts block review across the supplied file.</p>';
         echo '<form method="post" action="'.esc_url(admin_url('admin-post.php')).'"><input type="hidden" name="action" value="ssa_journal"><input type="hidden" name="order_id" value="'.$id.'">';
         wp_nonce_field('ssa_journal_'.$id);

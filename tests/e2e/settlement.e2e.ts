@@ -359,3 +359,26 @@ test("second journal and reproducible comparison",async({page})=>{
   await expect(page.locator("#progress")).toContainText("Unsupported");
   await expect(page.locator("#result")).toBeHidden();
 });
+
+test("staff handoff, paired transfers and multi-order holds",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+"check.html?order=38");
+  await expect(page.locator("#accounting")).toContainText("160 → 120 USDC (−40)");
+  await expect(page.locator("#operations")).toContainText("60 USDC in excess");
+  const download=page.waitForEvent("download");
+  await page.locator("#packet").click();
+  const file=await (await download).path();
+  await page.locator("#handoff summary").click();
+  await page.locator("#verify-file").setInputFiles(file);
+  await expect(page.locator("#verify-status")).toContainText("Matches the recorded WC-38");
+  await page.locator("#verify-file").setInputFiles({name:"edited.json",mimeType:"application/json",buffer:Buffer.from("{}")});
+  await expect(page.locator("#verify-status")).toContainText("Cannot confirm");
+  await page.goto(base+"desk.html#pair");
+  await page.getByRole("button",{name:"Replace #9 with #7"}).click();
+  await expect(page.locator("#pair-verdict")).toContainText("MISMATCH");
+  await page.goto(base+"evidence.html#multi");
+  await expect(page.locator("#store-check")).toContainText("Four incorrect rows");
+  await page.locator("#multi-run").click();
+  await expect(page.locator("#multi-results tr").last().locator("td")).toHaveText(["Check all orders together","320","100","180","0"]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

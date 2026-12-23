@@ -1,4 +1,5 @@
-import {statement,checkJournal} from "./books.mjs";
+import {readReference,checkReference,register} from "./register.mjs";
+import {statement,checkJournal,handoff,verifyHandoff} from "./books.mjs";
 import { columns, units, decimal, download, classicPayments } from "./report.mjs";
 import { reviewStatement, reconcileWindow } from "./reconcile-window.mjs";
 
@@ -9,10 +10,36 @@ const box = el("result");
 const source = el("rows");
 const names = { REMOVE_DUPLICATE:"Remove duplicate", ADD_MISSING:"Add missing payment",
   CORRECT_AMOUNT:"Correct amount", REVIEW:"Unverified row. Review manually" };
+let reference=null;
+function bind(record){
+  reference=record;
+  el("manual").hidden=!record;
+  el("binding").textContent=record?record.source+" · "+record.order+" · values checked against this record.":"Manual review. Order ownership is unconfirmed.";
+  if(record){
+    for(const field of ["account","memo","from","to","order"])el(field).value=record[field];
+    el("due").value=units(record.due);
+  }
+}
+el("manual").onclick=()=>{reset();bind(null);el("fingerprint").value="";};
+el("fingerprint").oninput=()=>bind(null);
+el("reference").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+  reset();bind(null);e.target.value="";
+  const version=revision;
+  try{
+    if(file.size>4096)throw Error("Order reference exceeds 4 KiB.");
+    const record=await readReference(await file.text(),el("fingerprint").value.trim());
+    if(version!==revision)return;
+    bind(record);source.value="";
+    info.textContent="Reference loaded. Import the journal or CSV for this order.";
+  }catch(error){if(version===revision)info.textContent=error.message;}
+};
 let revision = 0;
 function reset() {
   revision++;
   box.hidden = true;
+  el("handoff").hidden=true;
   info.textContent = "";
   el("submit").disabled = false;
 }
@@ -26,9 +53,7 @@ for(const [id,path] of [["sample","books.json"],["second","books-second.json"],[
     try{
       const data=await (await fetch("./"+path)).json();
       if(version!==revision)return;
-      for(const field of ["account","memo","from","to"])el(field).value=data.scope[field];
-      el("due").value=units(data.due);
-      el("order").value="WC-"+data.id;
+      bind({...data.scope,order:"WC-"+data.id,due:data.due,source:"Recorded WooCommerce order"});
       if(id==="conflict"){
         const journal=data.control.journal;
         source.value=journal+"\n"+journal.trim().split(/\n\s*\n/)[0].replace("WC-38_","WC-99_");
@@ -36,6 +61,7 @@ for(const [id,path] of [["sample","books.json"],["second","books-second.json"],[
         return;
       }
       source.value=data.delayed.journal;
+      present(data);
       info.textContent="Recorded store journal loaded. Check it against Horizon Testnet.";
     }catch{if(version===revision)info.textContent="Journal unavailable.";}
   };
@@ -46,6 +72,7 @@ el("fill").onclick = async () => {
   try {
     const {paired} = await (await fetch("./evidence-summary.json")).json();
     if (revision !== version) return;
+    bind(null);
     const {scope, observed} = paired;
     el("account").value = scope.terms.account;
     el("memo").value = scope.terms.memo;
@@ -89,14 +116,20 @@ form.onsubmit = async event => {
     const expected = decimal(el("due").value);
     if (!expected) throw Error("Enter a positive amount with up to 7 decimal places.");
     const account = el("account").value;
+    const terms={order:data.order,account,memo:el("memo").value,due:expected,from:data.from,to:data.to};
+    checkReference(reference,terms);
     info.textContent = "Reading Stellar Testnet via Horizon…";
     el("submit").disabled = true;
     const observed = await classicPayments({...data, account, memo:el("memo").value});
     if (revision !== version) return;
     const coverage=checkJournal(data,observed);
     const {result, changes, orderDifference, copy} = reviewStatement(data.report, observed, true, expected);
-    el("outcome").textContent = result.outcome === "MATCH" ? (data.unbound?"Rows match the CSV window only":"Payment rows match the store window") : "Report needs review";
-    el("interval").textContent=data.unbound?"Order window unconfirmed. Keep open until the store interval is checked.":data.rangeChanged?"CSV range differs. Checked the full store interval instead.":"Verified within the specified store interval. Later receipts require another scan.";
+    const counts=await register(terms,observed,data,()=>revision===version);
+    if(revision!==version)return;
+    el("coverage").textContent=(reference?reference.source+" · ":"Unconfirmed order. Verify the store reference before acting. ")+coverage;
+    el("registry").textContent="Local Testnet register · "+counts.orders+(counts.orders===1?" order · ":" orders · ")+counts.receipts+(counts.receipts===1?" receipt. ":" receipts. ")+"Rechecking does not add money.";
+    el("outcome").textContent=result.outcome!=="MATCH"?"Report needs review":reference?"Payment rows match the store window":"Rows match this range only. Keep the order open.";
+    el("interval").textContent=data.unbound?"Order window unconfirmed. Keep open until the store interval is checked.":data.rangeChanged?"CSV range differs. Checked the full store interval instead.":reference?"Checked within the order record interval. Later receipts require another scan.":"Range supplied manually. Later receipts require another scan.";
     el("totals").textContent = data.order + " · Reported " + units(result.reportedUnits) + " USDC · Found " + units(result.observedUnits) + " USDC in scope.";
     el("balance").textContent = BigInt(orderDifference) > 0n ? "Review the excess of " + units(orderDifference) + " USDC."
       : orderDifference === "0" ? "Classic receipts match the order amount." : "Classic receipts fall short by " + units(-BigInt(orderDifference)) + " USDC.";
@@ -118,6 +151,16 @@ form.onsubmit = async event => {
       li.append(a);
       return li;
     }));
+    el("impact").textContent=copy?"Proposed journal change "+units(result.differenceUnits)+" USDC · "+changes.length+" edits. Invoice and order status stay unchanged.":"Hold the report. No reliable copy available.";
+    el("other-order").hidden=reference?.source!=="Recorded WooCommerce order"||data.order!=="WC-38";
+    el("other-order").onclick=()=>{
+      if(version!==revision)return;
+      reset();bind(null);
+      el("order").value="WC-99";
+      source.value=[columns,...observed.map(o=>["WC-99",data.from,data.to,o.txHash,o.opIndex,units(o.units)].join(","))].join("\n");
+      info.textContent="A second CSV claims the registered WC-38 receipts for WC-99. Run the check again.";
+      el("submit").focus();
+    };
     el("verified").textContent = "";
     el("copy").hidden = !copy || !changes.length;
     el("export").hidden = true;
@@ -132,8 +175,34 @@ form.onsubmit = async event => {
     box.hidden = false;
     el("outcome").focus();
   } catch (e) {
-    if (revision === version) info.textContent = "Check unavailable. " + (e.constructor === Error ? e.message : "Could not read Horizon. Retry or use the recorded demo.");
+    if (revision === version) info.textContent = "Keep open. " + (e.constructor === Error ? e.message : "Could not read Horizon. Retry or use the recorded demo.");
   } finally { if (revision === version) el("submit").disabled = false; }
 };
 
+function present(record){
+  const packet=handoff(record,reviewStatement);
+  const {accounting,store}=packet;
+  el("handoff-title").textContent=packet.order+" · "+units(packet.invoice)+" USDC due · "+units(accounting.corrected)+" received";
+  const amount=action=>units(accounting.changes.find(c=>c.action===action).receipt.units);
+  el("accounting").textContent="Accounting · "+units(accounting.reported)+" → "+units(accounting.corrected)+" USDC ("+units(accounting.adjustment)+"). Remove the repeated "+amount("REMOVE_DUPLICATE")+" and restore the missing "+amount("ADD_MISSING")+". Only the copy changes.";
+  el("operations").textContent="Store manager · Review "+units(store.excess)+" USDC in excess. "+store.action;
+  el("packet").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:"application/json"}));
+    a.download=packet.order+"-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+  el("verify-status").textContent="";
+  el("verify-file").onchange=async e=>{
+    const file=e.target.files[0],version=revision;
+    if(!file)return;
+    e.target.value="";
+    try{
+      if(file.size>32768)throw Error();
+      verifyHandoff(await file.text(),record,reviewStatement);
+      if(version===revision)el("verify-status").textContent="Matches the recorded "+packet.order+" review. No live query made.";
+    }catch{if(version===revision)el("verify-status").textContent="Cannot confirm this file for "+packet.order+". Keep open.";}
+  };
+  el("replay").onclick=()=>{form.requestSubmit();el("progress").scrollIntoView({block:"center"});};
+  el("handoff").hidden=false;
+}
 if(new URLSearchParams(location.search).get("order")==="38")el("second").click();

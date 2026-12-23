@@ -31,7 +31,7 @@
       <h1>Explain this transaction</h1>
       <p class="lead">What did the recipient actually keep? Try an archived receipt or enter a Stellar Testnet hash.</p>
       <div class="panel">
-        <div class="actions"><button id="round">610 XLM round trip</button><button id="paths" class="secondary">Fee bump &amp; paths</button><button id="deposit" class="secondary">W deposit</button></div>
+        <div class="actions"><button id="twins">Two identical transfers</button><button id="round">610 XLM round trip</button><button id="paths" class="secondary">Fee bump &amp; paths</button><button id="deposit" class="secondary">W deposit</button></div>
         <form id="lookup">
           <label>Transaction hash<input id="hash" required maxlength="64" pattern="[a-f0-9]{64}" autocomplete="off"></label>
           <label>Focus address (optional G, M, C or W)<input id="focus" autocomplete="off"></label>
@@ -43,6 +43,17 @@
         <p id="source"></p><h2 id="decision"></h2>
         <div id="balances"></div><p id="reason"></p>
         <div class="table-wrap"><table><thead><tr><th>Operation / event</th><th>Method</th><th>From</th><th>To</th><th>Amount</th><th>Asset</th></tr></thead><tbody id="moves"></tbody></table></div>
+        <section id="pair" hidden>
+          <p class="eyebrow">External Testnet example · Operation 0 · Two selected incoming rows</p>
+          <h3>Can you tell these transfers apart?</h3>
+          <p>Events #7 and #9 each move 0.01 between the same two contracts in the same direction. Repeat #7 in a practice report. The sum stays the same.</p>
+          <div class="actions"><button id="repeat-pair">Replace #9 with #7</button><button id="undo-pair" class="secondary">Restore original IDs</button></div>
+          <p id="pair-verdict" role="status"></p><p id="pair-action"></p>
+          <p id="pair-issuer" style="overflow-wrap:anywhere"></p>
+          <p>Public transaction observed by SSA. The project did not submit it. This exercise checks traceability only. The store uses separate Classic payments.</p>
+          <div class="actions"><button id="pair-network">Compare with Testnet RPC</button><button id="pair-download" class="secondary">Download comparison with XDR</button></div>
+          <p id="pair-status" role="status"></p>
+        </section>
         <section id="events" hidden>
           <p class="eyebrow">Recorded Testnet · Stellar Asset Contract · XLM</p>
           <h3>What if the return transfer is replaced by another incoming row?</h3>
@@ -97,7 +108,7 @@
           <button class="secondary" id="corrupt">Corrupt report</button>
           <button id="restore">Restore system</button>
         </div>
-        <ol id="events"></ol>
+        <ol id="worker-events"></ol>
         <div class="actions"><button id="trial" class="secondary">Download run</button><a href="https://github.com/Irine7/ssa/blob/main/tools/compose/smoke.ts">Docker restart test</a><a href="https://github.com/Irine7/ssa/blob/main/fixtures/recorded/02a6333e00fb665131e6de26ec28e821c09d7acc88f1ee99c43ed0a9c230d096.json">Testnet restart evidence</a></div>
       </div>
     </section>

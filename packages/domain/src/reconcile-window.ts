@@ -178,3 +178,15 @@ export function reconcileShift(orders: ShiftOrder[]) {
       ? String(conflicts.reduce((sum,c) => sum + BigInt(c.units!), 0n)) : null
   };
 }
+
+// An all-or-nothing batch proposal. A row match alone never authorizes fulfillment.
+export function reviewBatch(orders: ShiftOrder[]) {
+  const shift = reconcileShift(orders);
+  const hold = {action:"HOLD" as const, copies:null};
+  if (!shift.complete || shift.conflicts.length || shift.results.some(row =>
+    !row.copy || row.result.observedUnits !== row.expectedUnits)) return hold;
+  if (shift.canClose) return {action:"CLOSE" as const, copies:null};
+  const copies = shift.results.map(row => row.copy!);
+  const checked = reconcileShift(orders.map((order,i) => ({...order, report:copies[i]!})));
+  return checked.canClose ? {action:"COPY" as const, copies} : hold;
+}

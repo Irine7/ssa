@@ -19,10 +19,28 @@
     <main class="pilot">
     <a href="./index.html">Back to the recorded demo</a>
     <h1>Check a CSV or hledger journal</h1>
-    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your file and memo stay in this tab. The public account and ledger range go to Stellar Horizon.</p>
+    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your file stays in this tab. The memo is saved in this browser. The public account and ledger range go to Stellar Horizon.</p>
+    <section class="panel" id="handoff" hidden>
+      <p class="eyebrow">Recorded WooCommerce case · Testnet · Pending</p>
+      <h2 id="handoff-title"></h2>
+      <p id="accounting"></p><p id="operations"></p>
+      <div class="actions"><button id="packet">Download review for staff</button><button class="secondary" id="replay">Check against live Testnet</button></div>
+      <details><summary>Verify a downloaded review</summary>
+        <p>Compare the file with a fresh calculation using this page’s recorded journal. The live check below queries Horizon separately. No message is sent.</p>
+        <label>Review JSON<input id="verify-file" type="file" accept=".json"></label><p role="status" id="verify-status"></p>
+      </details>
+    </section>
     <form class="panel" id="live">
       <h2>Order details</h2>
       <div class="actions samples"><button type="button" class="secondary" id="fill">Try CSV</button><button type="button" class="secondary" id="sample">Load WC-36 journal</button><button type="button" class="secondary" id="second">Load WC-38 journal</button><button type="button" class="secondary" id="conflict">Try a shared receipt</button></div>
+      <p>Checks in this browser remember Testnet order IDs, public account, memo, amount and verified payment IDs across files and tabs. Other devices have separate registers. Clearing site data removes this history.</p>
+      <details><summary>Use a WooCommerce order reference</summary>
+        <p>Download the JSON from Stellar Settlement in your store. Copy the checksum directly from that order in the admin screen. A checksum supplied with the file cannot establish its origin.</p>
+        <label>Store SHA-256<input id="fingerprint" maxlength="64" autocomplete="off"></label>
+        <label>Order reference JSON<input type="file" id="reference" accept=".json"></label>
+      </details>
+      <p id="binding">Manual review. Order ownership is unconfirmed.</p>
+      <button type="button" class="secondary" id="manual" hidden>Switch to manual review</button>
       <label>Merchant public account<input required id="account" maxlength="56" pattern="G[A-Z2-7]{55}" placeholder="G…" autocomplete="off"></label>
       <label>Exact text memo<input id="memo" required maxlength="28" autocomplete="off"></label>
       <label>Order amount in USDC<input required id="due" inputmode="decimal" maxlength="20"></label>
@@ -31,7 +49,7 @@
       <label>First ledger<input id="from" inputmode="numeric" maxlength="9"></label>
       <label>Last ledger<input id="to" inputmode="numeric" maxlength="9"></label>
       <details><summary>hledger format</summary>
-        <p>Use dated entries with ORDER_hash_index as the description. Use the full transaction hash and zero-based operation number. Each entry needs two opposite USDC postings, positive posting first. Both USDC60 and 60 USDC are accepted. Use the UTC payment date, assets:stellar for the positive amount and income:store for the negative amount. All orders in this file are checked for shared receipts before selection. No other files are searched. Split entries and directives are unsupported.</p>
+        <p>Use dated entries with ORDER_hash_index as the description. Use the full transaction hash and zero-based operation number. Each entry needs two opposite USDC postings, positive posting first. Both USDC60 and 60 USDC are accepted. Use the UTC payment date, assets:stellar for the positive amount and income:store for the negative amount. All orders in this file are checked for shared receipts before selection. Prior verified receipts are checked against this browser’s register. Split entries and directives are unsupported.</p>
       </details>
       <label>CSV or journal <input type="file" id="file" accept=".csv,.journal,.hledger,.txt,text/csv,text/plain"></label>
       <label>Or paste the report here<textarea id="rows" required maxlength="32768" spellcheck="false" rows="5"></textarea></label>
@@ -46,12 +64,13 @@
     </form>
     <section class="panel" id="result" hidden>
       <h2 id="outcome" tabindex="-1"></h2>
-      <p id="totals"></p>
-      <p id="interval"></p><p id="balance"></p>
+      <p id="coverage"></p><p id="registry"></p><p id="totals"></p>
+      <p id="impact"></p><p id="interval"></p><p id="balance"></p>
       <ul id="findings"></ul>
       <button type="button" id="copy" hidden>Recheck proposed copy</button>
       <p id="verified" role="status"></p>
       <button type="button" id="export" hidden>Download corrected CSV</button>
+      <button id="other-order" class="secondary" type="button" hidden>Try the same receipts in a separate WC-99 file</button>
       <details><summary>Receipts and scope</summary><p id="scope"></p><ul id="ops"></ul></details>
     </section>
   </main>

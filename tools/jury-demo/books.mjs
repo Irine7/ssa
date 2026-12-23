@@ -90,3 +90,42 @@ export function readCase(data,review){
      review(result.copy,data.observed,true,data.due).result.outcome!=="MATCH")throw Error("Unexpected accounting result");
   return result;
 }
+
+// Compare WooCommerce's order state, two isolated imports and Stellar evidence.
+export function compareStore(record,review){
+  const delayed=readCase(record,review);
+  const {beforeScans,rebuild,observed,date,due,store,id}=record;
+  if(beforeScans?.length!==3 || beforeScans.some(s=>s.paid!==false||s.status!=="pending"||decimal(s.total)!==due) ||
+     store.paid!==false || store.status!=="pending" || store.noteId!==store.repeatNoteId ||
+     rebuild.clean.full!==record.control.full || rebuild.clean.journal!==record.control.journal ||
+     !rebuild.clean.repeatUnchanged || !rebuild.corrupted.repeatUnchanged ||
+     !rebuild.notes.clean.includes("Rows match") || rebuild.notes.corrupted.match(/Correct /g)?.length!==2)
+    throw Error("The recorded baseline cannot be confirmed.");
+  const order="WC-"+id;
+  const swapped=review(readJournal(rebuild.corrupted.journal,order,date),observed,true,due);
+  if(swapped.result.differenceUnits!=="0" || swapped.changes.length!==2 ||
+     swapped.changes.some(c=>c.action!=="CORRECT_AMOUNT") ||
+     review(swapped.copy,observed,true,due).result.outcome!=="MATCH")throw Error("Cannot verify the edited feed.");
+  return {order,due,original:delayed.result.reportedUnits,verified:delayed.result.observedUnits,
+    corrected:swapped.result.reportedUnits,edits:swapped.changes,excess:delayed.orderDifference,status:store.status};
+}
+
+// A portable, reproducible review of one of the recorded store cases only.
+export function handoff(data,review){
+  const check=readCase(data,review);
+  const {result,copy,changes,orderDifference}=check;
+  if(![36,38].includes(data.id)||data.store?.status!=="pending"||data.store.paid!==false||
+     BigInt(orderDifference)<=0n||!copy)throw Error("Keep open. Review unavailable.");
+  return {format:"ssa-review/v1",source:"RECORDED_TESTNET",order:"WC-"+data.id,
+    scope:data.scope,scale:7,asset:"USDC",invoice:data.due,
+    accounting:{reported:result.reportedUnits,corrected:result.observedUnits,adjustment:result.differenceUnits,
+      action:"Review the changes and post only the checked copy after approval.",changes,copy},
+    store:{status:"pending",excess:orderDifference,
+      action:"Keep pending. Confirm the excess with the payer before shipping. No automatic refund."},
+    receipts:data.observed.map(({txHash,opIndex,units,ledger})=>({txHash,opIndex,units,ledger}))};
+}
+export function verifyHandoff(text,record,review){
+  const current=handoff(record,review);
+  if(JSON.stringify(JSON.parse(text))!==JSON.stringify(current))throw Error("File differs from the recorded review.");
+  return current;
+}

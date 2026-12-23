@@ -15,6 +15,9 @@ docker network disconnect bridge "$container"
 if [ "$1" = replay ]; then
   node tools/woocommerce/books.mjs replay fixtures/recorded/jury-shop/books.json
   node tools/woocommerce/books.mjs replay fixtures/recorded/jury-shop/books-second.json
+  for index in 0 1; do
+    node tools/woocommerce/books.mjs replay fixtures/recorded/jury-shop/store-comparison.json "$index"
+  done
 else
   pnpm test:woo-plugin "$2" --direct
 fi

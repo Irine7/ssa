@@ -84,7 +84,7 @@ if (in_array($ssa_action,['enroll','auto'],true)) {
     SSA_Settlement::store_csv($out);rewind($out);
     $export=fopen('php://temp','w+');
     SSA_Settlement::operation_csv($export);rewind($export);
-    reply(['operationCsv'=>stream_get_contents($export),'summary'=>$checked->get_meta(SSA_Settlement::SUMMARY),'status'=>$checked->get_status(),
+    reply(['referenceJson'=>SSA_Settlement::reference_json($checked),'operationCsv'=>stream_get_contents($export),'summary'=>$checked->get_meta(SSA_Settlement::SUMMARY),'status'=>$checked->get_status(),
         'csv'=>stream_get_contents($out)]);
 }
 if ($ssa_action === 'load') {

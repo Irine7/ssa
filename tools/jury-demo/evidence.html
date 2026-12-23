@@ -29,7 +29,7 @@
       <p>Our WordPress sandbox read three payments from Horizon Testnet. We delayed a CSV row. hledger 1.32.3 then counted 20 twice and skipped 40. An on-time import worked. SSA found both errors and the sandbox recorded a review note on this same order.</p>
       <div id="receipts" class="facts" aria-live="polite">Loading receipts…</div>
       <p>Each link opens a separate Stellar Expert transaction. The sandbox invoked the scheduled handler directly. No automatic delivery or refund. The <a href="./index.html?case=woo">delayed notification exercise</a> is a separate order.</p>
-      <div class="actions"><a href="./case.html">Inspect WC-36</a><a href="./books.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.6.0-hackathon/ssa-settlement.zip">Get the plugin ZIP</a></div>
+      <div class="actions"><a href="./case.html">Inspect WC-36</a><a href="./books.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.7.0-hackathon/ssa-settlement.zip">Get the plugin ZIP</a></div>
     </section>
     <section class="panel">
       <h2>Another order, another decision</h2>
@@ -42,7 +42,27 @@
       <h2>When the operation number is not enough</h2>
       <p>A sorted comparison by transaction, operation and amount ties SSA on 1,000 Classic examples. With two equal events in one operation, it misses 100 substitutions in 200 new examples. Adding event numbers brings it back to a tie.</p>
       <p>SSA also identifies which row to remove and what to put back. A separate five-order exercise finds a receipt claimed by two orders.</p>
-      <div class="actions"><a href="./lab.html?view=study">Run both comparisons</a><a href="./lab.html?view=shift">Check the five orders</a><a href="./desk.html#events">Try an event substitution on Testnet evidence</a><a href="./desk.html?view=proof">Verify the archives</a></div>
+      <div class="actions"><a href="./lab.html?view=study">Run both comparisons</a><a href="./lab.html?view=shift">Check the five orders</a><a href="./desk.html#pair">Try an event substitution on Testnet evidence</a><a href="./desk.html?view=proof">Verify the archives</a></div>
+    </section>
+    <section id="rebuild" class="panel">
+      <p class="eyebrow">WooCommerce 11.4.1 · hledger 1.32.3 · Separate Testnet run</p>
+      <h2>Would a full reimport fix it?</h2>
+      <p>The shop stayed pending without a payment gateway. We read the order before each monitored scan. The SSA plugin saw the excess. A fresh hledger journal fixed the late import when the final CSV was correct.</p>
+      <p>Then we deliberately swapped two amounts between payment IDs in the source CSV. Each fresh import kept the right total and the wrong rows. Compare the rows against Stellar.</p>
+      <div class="table-wrap"><table><thead><tr><th>Order</th><th>Woo status</th><th>Due</th><th>Delayed</th><th>Clean rebuild</th><th>Swapped rebuild</th><th>Excess</th></tr></thead><tbody id="store-runs"></tbody></table></div>
+      <p>All amounts in Testnet USDC. These orders reuse the demo numbers in a fresh store with new transaction hashes. This comparison tests import behavior, not a bug in either product.</p>
+      <details><summary>Inspect the corrections and receipts</summary><ul id="store-edits"></ul></details>
+      <div class="actions"><button id="review-runs">Recheck both archives</button><a href="./store-comparison.json" download>Download the recorded inputs</a></div>
+      <p role="status" id="store-check"></p>
+    </section>
+    <section id="multi" class="panel">
+      <p class="eyebrow">Synthetic · 20 sets of three orders × 16 scenarios</p>
+      <h2>When must the whole batch wait?</h2>
+      <p>Each original order has three transactions with Classic payments and contract events. Both methods check individual receipt IDs. Only the joint check can see a receipt accepted by two orders. Each copy must recover every original row, including its amount.</p>
+      <div class="table-wrap"><table><thead><tr><th>Method</th><th>Correct / 320</th><th>Exact copies / 100</th><th>Held / 180</th><th>Unsafe decisions</th></tr></thead><tbody id="multi-results"></tbody></table></div>
+      <p id="multi-detail" role="status"></p>
+      <p>Hold the entire batch on disputed ownership, incomplete evidence, unknown receipts or any unpaid balance or excess. A proposed copy requires a separate review. These are authored tests of classified inputs. They do not measure merchant error rates or the reliability of a network connection.</p>
+      <div class="actions"><button id="multi-run">Run 320 batches</button><button class="secondary" id="multi-download">Download inputs and decisions</button><a href="https://github.com/Irine7/ssa/blob/4b7abd12061bbaba3d481939051a34ca529ac70e/tools/jury-demo/shift-plan.mjs">Frozen scenarios</a></div>
     </section>
     <section class="panel" id="challenge">
       <p class="eyebrow">Synthetic · 480 reports · Fixed before scoring</p>
@@ -52,7 +72,7 @@
       <p id="challenge-summary" role="status"></p>
       <p>All methods tie on Classic, the path used by WooCommerce. The operation control cannot separate events within one Stellar Asset Contract call and abstains on ambiguous repairs. The event-aware control ties SSA. Inputs are preclassified and generated by the project author.</p>
       <div class="actions"><button id="challenge-run">Recheck 480 reports</button><button id="challenge-download" class="secondary">Download 1,440 results</button>
-      <a href="./desk.html#events">Inspect a recorded XLM example</a><a href="https://github.com/Irine7/ssa/blob/933be5ccc38ebb3031f29ec1b1a93da33e59bb3e/tools/jury-demo/challenge-plan.mjs">Fixed generator and rules</a></div>
+      <a href="./desk.html#pair">Compare two identical transfers</a><a href="https://github.com/Irine7/ssa/blob/933be5ccc38ebb3031f29ec1b1a93da33e59bb3e/tools/jury-demo/challenge-plan.mjs">Fixed generator and rules</a></div>
     </section>
     <section class="panel" id="repairs">
       <p class="eyebrow">Synthetic · 60 reports</p>
@@ -74,7 +94,7 @@
       </div>
       <p>Batch payments are normal. A transaction hash alone can hide separate operations. This sample cannot establish merchant error rates or money lost.</p>
       <p>This solo project tested software behavior. No independent user results are claimed.</p>
-      <div class="actions"><a href="./mainnet-v2.json" download>Download observations</a><a href="https://github.com/Irine7/ssa/blob/v1.6.0-hackathon/tools/jury-demo/mainnet-study.mjs">Sampling method</a><a href="./pilot.html?solo=1">Practice on my own</a></div>
+      <div class="actions"><a href="./mainnet-v2.json" download>Download observations</a><a href="https://github.com/Irine7/ssa/blob/v1.7.0-hackathon/tools/jury-demo/mainnet-study.mjs">Sampling method</a><a href="./pilot.html?solo=1">Practice on my own</a></div>
     </section>
     <section id="code" class="panel">
       <p class="eyebrow">04 / Code quality · Local WordPress load test</p>
@@ -82,7 +102,7 @@
       <p>WooCommerce ran the installed plugin over 3,000 synthetic transactions. The test compares separate scans with one scheduled batch. Both use simulated Horizon responses.</p>
       <div id="load" class="facts" aria-live="polite">Loading test results…</div>
       <p>With 20 different starting ledgers, requests fell from 1,570 to 512. Page counts exclude metadata and operation lookups. A missing page blocked confirmation on all 20 orders. PHP and TypeScript agreed on receipt IDs, amounts and order results across ten scenarios, including a late transfer and a different issuer. Local timing cannot predict network speed.</p>
-      <div class="actions"><a href="./woo-v2.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.6.0-hackathon#how-to-run">Reproduce this build</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
+      <div class="actions"><a href="./woo-v2.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.7.0-hackathon#how-to-run">Reproduce this build</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
     </section>
     <section class="panel">
       <h2>Scope of the evidence</h2>

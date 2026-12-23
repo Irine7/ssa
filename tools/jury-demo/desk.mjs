@@ -1,4 +1,5 @@
-import {checkRoundTrip} from "./event-check.mjs";
+import twins from "../../fixtures/recorded/jury-shop/equal-events.json" with {type:"json"};
+import {checkTwins,checkRoundTrip} from "./event-check.mjs";
 import {explain,lookup,label,checkRoute} from "../../packages/stellar/src/inspector.ts";
 import {proof,verifyProof} from "../testnet-demo/src/browser-proof.ts";
 import {decimal,units} from "./report.mjs";
@@ -71,6 +72,32 @@ function display(receipt,focus,mode){
     sessionStorage.setItem("ssa-proof",json(pkg));
     location.href="./desk.html?view=proof&receipt=1";
   };
+  el("pair").hidden=receipt!==twins;
+  if(receipt===twins){
+    put("decision","Different issuer. Keep out of store receipts.");
+    put("reason","The table shows all movements. The check below isolates two transfers into the same contract.");
+    put("pair-status","Recorded data. Online verification is optional.");
+    function showPair(duplicate){
+      const audit=checkTwins(info,duplicate);
+      put("pair-verdict",audit.report.map(m=>"#"+m.eventIndex).join(" + ")+" · "+units(audit.pairUnits)+" total. Direction, endpoints and amount "+
+        (audit.directionAndAmountMatch?"match":"differ")+". Event IDs · "+audit.outcome+".");
+      put("pair-action",audit.changes.length?"Remove the second #7 and restore #9. Rechecked copy matches both events. The amount is unchanged.":"Each event appears once.");
+      put("pair-issuer","USDC issuer "+audit.issuer+" differs from Circle Testnet. No invoice credit.");
+      el("pair-download").onclick=()=>save("ssa-equal-events.json",{receipt,...audit});
+    }
+    el("pair-network").onclick=async()=>{
+      el("pair-network").disabled=true;
+      put("pair-status","Reading the transaction from Testnet…");
+      try{
+        await verifyProof(new TextEncoder().encode(json(pkg)),true);
+        put("pair-status","Testnet confirmed the envelope, result and ordered events.");
+      }catch{put("pair-status","Online check unavailable or mismatched. Only the recorded example is shown.");}
+      finally{el("pair-network").disabled=false;}
+    };
+    el("repeat-pair").onclick=()=>showPair(true);
+    el("undo-pair").onclick=()=>showPair(false);
+    showPair(false);
+  }
   el("events").hidden=receipt!==round;
   if(receipt===round){
     function compare(duplicate){
@@ -103,7 +130,12 @@ function inspect(){
     try{const r=await lookup(value("hash"));if(current===revision){display(r,value("focus"),"Live Testnet");put("notice","");}}
     catch(error){if(current===revision)put("notice","No confirmation. "+error.message);}
   };
-  el("round").click();
+  el("twins").onclick=()=>{
+    reset();
+    display(twins,explain(twins).moves.find(m=>m.eventIndex===7).destination,"Recorded external Testnet");
+    el("pair").scrollIntoView();
+  };
+  el(location.hash==="#pair"?"twins":"round").click();
   if(location.hash==="#events")el("events").scrollIntoView();
 }
 function verify(){
@@ -161,7 +193,7 @@ async function chaos(){
   const journal=[];
   const log=(message,details)=>{
     journal.push({step:journal.length+1,message,details});
-    el("events").prepend(node("li",message));
+    el("worker-events").prepend(node("li",message));
   };
   function stop(){
     worker?.terminate();worker=null;lock(false);

@@ -117,3 +117,7 @@ export function checkRoute(receipt:Receipt,address:string,memo:string,asset:"USD
     amount===BigInt(expected)?"RECEIPT_MATCH":amount<BigInt(expected)?"SHORT":"EXCESS";
   return {result,units:String(amount),matched};
 }
+
+// A public Testnet sample bears the USDC code but has a different issuer.
+export const sampleIssuer = "GBEXJW3GL7YP2IOYO6SLTLZAB262NMYAKOHYLMNUZIRYD2YYFYYGESJN";
+export const sampleContract = new Asset("USDC",sampleIssuer).contractId(network);

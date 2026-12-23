@@ -29,3 +29,23 @@ export function checkRoundTrip(info,duplicate){
   return {source:"RECORDED_TESTNET",syntheticEdit:duplicate,report,operationMatch:signature(report)===signature(observed),
     outcome:result.outcome,changes,copy,reportedNet:net(report),verifiedNet:net(copy)};
 }
+
+import {sampleContract,sampleIssuer,usdc} from "../../packages/stellar/src/inspector.ts";
+
+// Compare only this pair of incoming movements, never the invoice balance.
+export function checkTwins(info,duplicate){
+  const pair=[7,9].map(index=>info.moves.find(m=>m.opIndex===0 && m.eventIndex===index));
+  const [a,b]=pair;
+  if(info.unsupported.length || !a || !b || a.source===a.destination ||
+     pair.some(m=>m.txHash!==info.hash || m.contract!==sampleContract || m.contract===usdc ||
+       m.units!=="100000" || m.source!==a.source || m.destination!==a.destination || m.muxedId!==null))
+    throw Error("The recorded transfer pair is missing or different.");
+  const report=[a,duplicate?a:b];
+  const signature=rows=>JSON.stringify(rows.map(m=>[m.txHash,m.opIndex,m.contract,m.source,m.destination,m.units]).sort());
+  const observed=pair.map(m=>({...m,rail:"sac",ledger:info.ledger,disposition:"ACCEPTED"}));
+  const {result,changes,copy}=reviewStatement(report,observed,true,"0");
+  if(!copy || reviewStatement(copy,observed,true,"0").result.outcome!=="MATCH")throw Error("Event identity recheck failed");
+  return {source:"EXTERNAL_TESTNET_OBSERVATION",syntheticEdit:duplicate,issuer:sampleIssuer,merchantCredit:false,
+    directionAndAmountMatch:signature(report)===signature(pair),report,changes,copy,outcome:result.outcome,
+    pairUnits:result.reportedUnits,rechecked:"MATCH"};
+}

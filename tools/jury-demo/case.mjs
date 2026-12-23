@@ -159,6 +159,7 @@ try{
   el("repair").onclick=()=>{
     if(!audit.copy || reconcileWindow(audit.copy,observed,true).outcome!=="MATCH")return;
     tell("outcome","Keep pending · "+amount(audit.orderDifference)+" overpaid");
+    tell("impact","Accounting · "+amount(audit.result.reportedUnits)+" → "+amount(audit.result.observedUnits)+" · Change "+amount(audit.result.differenceUnits)+". Store manager · Confirm the excess with the payer.");
     tell("order-status","Checked copy · "+amount(audit.result.observedUnits)+" · All three payments match. Review the excess before shipping.");
     el("store-note").hidden=custom||!delayed;
     tell("store-note","Private order note saved in the sandbox · "+store.note);

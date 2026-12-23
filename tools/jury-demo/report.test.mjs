@@ -133,3 +133,44 @@ it("replays the frozen challenge by rail and abstains on incomplete or unknown i
       run.rail==="classic"?perfect:[220,20,0,160],perfect,perfect]);
   }
 });
+
+import {readReference,checkReference,nextRegister} from "./register.mjs";
+const terms={...second.scope,order:"WC-38",due:second.due};
+it("checks independent WooCommerce fields and the separately supplied checksum",async()=>{
+  const text=JSON.stringify({...terms,format:"ssa-order/v1",network:"TESTNET",asset:"USDC",due:"60"});
+  const fingerprint=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))).toString("hex");
+  const record=await readReference(text,fingerprint);
+  checkReference(record,terms);
+  for(const field of ["order","account","memo","due","from","to"])
+    expect(()=>checkReference(record,{...terms,[field]:"changed"})).toThrow(/differ/);
+  await expect(readReference(text.replace("38","99"),fingerprint)).rejects.toThrow(/Checksum/);
+});
+it("guards separate files, repeat scans, missing claims and reused memos",()=>{
+  const input={report:second.observed};
+  const rows=nextRegister([],terms,second.observed,input);
+  expect(nextRegister(rows,terms,second.observed,input)).toEqual(rows);
+  const extra={...terms,order:"WC-99"};
+  expect(()=>nextRegister(rows,extra,second.observed,input)).toThrow(/WC-38 and WC-99/);
+  expect(()=>nextRegister(rows,extra,[],{report:[]})).toThrow(/Memo/);
+  expect(()=>nextRegister(rows,{...terms,memo:"another"},[],{report:[]})).toThrow(/differs/);
+  expect(nextRegister(rows,{...extra,memo:"another"},[],{report:[]})).toEqual(rows);
+});
+
+import {compareStore} from "./books.mjs";
+import records from "../../fixtures/recorded/jury-shop/store-comparison.json" with {type:"json"};
+it("rebuilds clean and swapped books for both still-pending orders",()=>{
+  expect(records.map(r=>compareStore(r,reviewStatement).excess)).toEqual(["200000000","600000000"]);
+  const changed=structuredClone(records[0]);
+  changed.beforeScans[0].paid=true;
+  expect(()=>compareStore(changed,reviewStatement)).toThrow();
+});
+
+import {handoff,verifyHandoff} from "./books.mjs";
+it("separates the journal adjustment from the store excess and rejects edits",()=>{
+  const packet=handoff(records[1],reviewStatement);
+  expect(packet.accounting.adjustment).toBe("-400000000");
+  expect(packet.store.excess).toBe("600000000");
+  expect(verifyHandoff(JSON.stringify(packet),records[1],reviewStatement)).toEqual(packet);
+  packet.store.excess="0";
+  expect(()=>verifyHandoff(JSON.stringify(packet),records[1],reviewStatement)).toThrow();
+});
