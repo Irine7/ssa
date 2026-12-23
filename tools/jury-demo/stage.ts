@@ -26,7 +26,8 @@ if (store.format !== "ssa-woocommerce/v1" || store.source !== "LOCAL_WOOCOMMERCE
     !isDeepStrictEqual(store.before, verified.report) || !isDeepStrictEqual(store.after, payments)) {
   throw new Error("STALE_STORE_CAPTURE");
 }
-const automatic = JSON.parse(await readFile(join(evidence, "automatic-v13.json"), "utf8"));
+const automatic = JSON.parse(await readFile(join(evidence, "books.json"), "utf8"));
+if(automatic.store.status!=="pending" || automatic.store.paid!==false || !automatic.store.note.includes("WC-"+automatic.id))throw Error("STALE_ORDER_NOTE");
 if (automatic.source !== "WORDPRESS_DIRECT_HORIZON" || automatic.network !== "TESTNET" || automatic.id !== 36 ||
     !Array.isArray(automatic.snapshots) || automatic.snapshots.length !== 3 ||
     automatic.snapshots.some((item: {result:string; received:string; operations:Record<string,string>}, index:number) =>
@@ -38,10 +39,10 @@ const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });
 await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), join(target, "design"), { recursive: true });
-for (const name of ["evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
+for (const name of ["case.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));
 }
-for (const name of ["automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
+for (const name of ["books.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
   await copyFile(join(evidence, name), join(target, name));
 }
 const source = await readFile(new URL("../../packages/domain/src/reconcile-window.ts", import.meta.url), "utf8");

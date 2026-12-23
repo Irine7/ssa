@@ -25,25 +25,27 @@ function explorer(hash,testnet){
   if(!/^[a-f0-9]{64}$/.test(hash))throw Error();
   return "https://stellar.expert/explorer/"+(testnet?"testnet":"public")+"/tx/"+hash;
 }
-render("receipts","automatic-v13.json",data=>{
+render("receipts","books.json",data=>{
   if(data.id!==36 || data.network!=="TESTNET" || data.source!=="WORDPRESS_DIRECT_HORIZON")throw Error();
   return data.snapshots.map((s,i)=>fact(s.received.replace(/\.0+$/,"")+" USDC",["Partial","Paid in full","Overpaid"][i]+" · Ledger "+s.to,
     explorer(Object.keys(s.operations).at(-1).split("#")[0],true)));
 });
-render("observations","mainnet-study.json",data=>{
-  if(data.format!=="ssa-mainnet-study/v1")throw Error();
+render("observations","mainnet-v2.json",data=>{
+  if(data.format!=="ssa-mainnet-study/v2")throw Error();
   const total=key=>data.windows.reduce((sum,w)=>sum+w[key],0).toLocaleString("en-US");
   const rows=data.windows.map(w=>{
     const row=document.createElement("tr");
-    for(const n of [w.start,w.payments,w.hashes])row.insertCell().textContent=n;
-    row.insertCell().append(w.equalExample?link(explorer(w.equalExample.hash,false),w.repeatedAmount):"0");
+    for(const n of [w.start,w.payments,w.circle.payments])row.insertCell().textContent=n;
+    row.insertCell().append(w.sameRecipient?link(explorer(w.sameRecipient.hash,false),w.sameRecipient.amounts.join(" + ")):"0");
     return row;
   });
   el("windows").replaceChildren(...rows);
-  return [fact(total("payments"),"Direct payments"),fact(total("hashOnlyOmissions"),"Rows a hash-only import would omit"),
-    fact(total("repeatedAmount"),"Extra rows even with amount, recipient and asset")];
+  const sum=k=>data.windows.reduce((v,w)=>v+w.circle[k],0).toLocaleString("en-US");
+  el("subset").textContent=total("codeOnly")+" payments used the USDC code. "+total("otherIssuers")+" came from other issuers. Keeping one row per hash across recipients would omit "+sum("hashOnlyOmissions")+" Circle rows. One transaction paid the same recipient twice, with different amounts. The link opens both operations.";
+  return [fact(total("payments"),"Direct payments"),fact(sum("payments"),"Circle USDC payments"),
+    fact(sum("repeatedAmount"),"Same Circle amount and recipient within a transaction · extra rows")];
 });
-render("load","woo-load.json",data=>{
+render("load","woo-v2.json",data=>{
   if(data.source!=="SYNTHETIC_HORIZON_IN_WORDPRESS")throw Error();
   const get=phase=>data.runs.find(r=>r.phase===phase);
   return [fact(get("separate").calls.pages.toLocaleString("en-US"),"Pages requested separately"),

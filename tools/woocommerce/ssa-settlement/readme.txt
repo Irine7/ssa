@@ -1,4 +1,4 @@
-SSA for WooCommerce 1.3.0
+SSA for WooCommerce 1.4.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -32,3 +32,8 @@ proof that the receipt is exclusive to this order. A match never marks an order
 paid. No keys, refunds, signing, or checkout gateway. A request sends the public
 hash to horizon-testnet.stellar.org. The store saves the reference, public
 account and audit history. Deactivation does not delete order metadata.
+
+Download operations CSV exports one row per confirmed receipt for monitored orders.
+Filter by WC order ID before using the single-order SSA checker. Missing history,
+conflicts and orders with no accepted operations have no rows. See the summary
+for these orders. The file is not a fulfillment instruction.

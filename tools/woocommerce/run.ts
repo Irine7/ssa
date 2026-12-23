@@ -1,3 +1,4 @@
+import {loadFixture,checkLoad,type LoadResult} from "./load.ts";
 import { execFileSync } from "node:child_process";
 import { readFile, mkdir, readdir, writeFile } from "node:fs/promises";
 import { resolve, join, dirname } from "node:path";
@@ -46,33 +47,10 @@ if (process.env.SSA_WOO_PLUGIN_TEST === "1") {
   const pages=shop("pagination",{id:shop("create").id,mock});
   assert.deepEqual(pages,[["EXACT","100.0000000",2],["INCONCLUSIVE","",1],["INCONCLUSIVE","",2],["EXACT","100.0000000",2]]);
   console.log("31st transaction, missing page, repeated cursor and recovery passed");
-  const amounts=[[],["60"],["100"],["60","40"],["60","40","20"]];
-  const plans=Array.from({length:20},(_,i)=>amounts[i%5]!.map(v=>formatAmount(parseAmount(v))));
-  type Sample={phase:string;calls:{roots:number;pages:number;operations:number};ms:number;results:unknown[][]};
-  const load=shop<{woocommerce:string;php:string;runs:Sample[]}>("load",{id,mock,plans});
-  assert.deepEqual(load.runs.map(r=>r.phase),["separate","batch","repeat","gap","recovery"]);
-  const runs=load.runs.map(({results,...run})=>{
-    const gap=run.phase==="gap";
-    const expected=plans.map((values,i)=>{
-      const observed=values.map((v,j)=>({txHash:"load-"+i+"-"+j,opIndex:0,ledger:199,
-        units:String(parseAmount(v)),rail:"classic" as const,disposition:"ACCEPTED" as const}));
-      const {result,orderDifference}=reviewStatement([],observed,!gap,expectedUnits);
-      if(orderDifference===null)return ["INCONCLUSIVE","","pending",0];
-      const total=BigInt(result.observedUnits);
-      const status=!total?"WAITING":BigInt(orderDifference)<0n?"PARTIAL":orderDifference==="0"?"EXACT":"OVERPAYMENT";
-      return [status,formatAmount(total),"pending",values.length];
-    });
-    assert.deepEqual(results,expected);
-    if(!gap){
-      const count=run.phase==="separate"?20:1;
-      assert.deepEqual(run.calls,{roots:count,pages:101*count,operations:plans.flat().length});
-    }
-    return {...run,orders:results.length,matched:results.length,inconclusive:gap?results.length:0};
-  });
-  const stats={format:"ssa-woo-load/v1",source:"SYNTHETIC_HORIZON_IN_WORDPRESS",woocommerce:load.woocommerce,
-    php:load.php,transactions:3000,accountCount:1,plans,runs};
+  const fixture=loadFixture(mock);
+  const stats=checkLoad(fixture,shop<LoadResult>("load",{id,fixture}));
   await writeFile(join(output,"woo-load.json"),JSON.stringify(stats,null,2)+"\n");
-  console.log("Shared account load and TypeScript comparison passed",JSON.stringify(runs));
+  console.log("Compared operation maps and totals",stats.runs.map(r=>[r.phase,r.matched,r.calls.pages,r.inconclusive]));
   console.log("Plugin ZIP, access, history, UI and CSV passed on replayed HTTP data");
 }
 if(mode==="--auto" || mode==="--direct"){
@@ -88,11 +66,11 @@ if(mode==="--auto" || mode==="--direct"){
     responses[root+path]=data;
     return data;
   }
-  let from=0,recipient="";
+  let from=0,recipient="",memo="";
   const snapshots:unknown[]=[];
   const observed:string[]=[];
   const verify=()=>{
-    const result=shop<{status:string;csv:string;summary:{result:string;received:string}}>("auto",{id,responses:direct?undefined:responses});
+    const result=shop<{status:string;csv:string;operationCsv:string;summary:{result:string;received:string;to:number}}>("auto",{id,responses:direct?undefined:responses});
     assert.equal(result.status,"pending");
     assert(result.csv.includes(result.summary.result));
     return result;
@@ -102,7 +80,7 @@ if(mode==="--auto" || mode==="--direct"){
     if(!direct){await get("");await get("accounts/"+account);}
     const setup=shop<{memo:string;from:number;link:boolean;cron:boolean}>("enroll",{id,account,responses:direct?undefined:responses});
     assert(setup.link && setup.cron);
-    from=setup.from;
+    from=setup.from;memo=setup.memo;
     return setup.memo;
   },async hash=>{
     const path="accounts/"+recipient+"/transactions?order=asc&cursor="+(BigInt(from)<<32n)+"&limit=30";
@@ -119,7 +97,25 @@ if(mode==="--auto" || mode==="--direct"){
     console.log("Automatic order",id,snapshot.summary.result,snapshot.summary.received);
   });
   assert.deepEqual(observed,["PARTIAL","EXACT","OVERPAYMENT"]);
-  assert.equal(verify().summary.received,"120.0000000");
+  const last=verify();
+  assert.equal(last.summary.received,"120.0000000");
+  if(direct && process.env.SSA_HLEDGER_CONTAINER){
+    const pre=join(output,"case-input.json"), file=join(output,"books.json");
+    await writeFile(pre,JSON.stringify({format:"ssa-books/v1",network:"TESTNET",source:"WORDPRESS_DIRECT_HORIZON",id,
+      scope:{account:recipient,memo,from,to:last.summary.to},due:expectedUnits,operationCsv:last.operationCsv,snapshots}));
+    execFileSync(process.execPath,["tools/woocommerce/books.mjs","capture",pre,file],{stdio:"inherit",timeout:120000});
+    const capture=JSON.parse(await readFile(file,"utf8"));
+    const note="SSA Testnet · WC-"+id+" · hledger counted 100 USDC. Verified 120 USDC. One repeated 20 and one missing 40. Review the 20 USDC excess before fulfillment.";
+    const order=shop("read",{id});
+    const review={id,before:order.rows,total:order.total,note};
+    assert.equal(shop("review",review).decision,"FLAGGED");
+    assert.equal(shop("review",review).decision,"ALREADY_FLAGGED");
+    const final=shop("read",{id});
+    assert.equal(final.note,note);
+    assert.equal(final.status,"pending");
+    assert.equal(final.paid,false);
+    await writeFile(file,JSON.stringify({...capture,store:{version:final.version,note:final.note,status:final.status,paid:final.paid}},null,2)+"\n");
+  }
   if(!direct){delete responses[root];assert.equal(verify().summary.result,"INCONCLUSIVE");}
   await writeFile(join(output,"automatic.json"),JSON.stringify({network:"TESTNET",source:direct?"WORDPRESS_DIRECT_HORIZON":"HORIZON_RESPONSES_REPLAYED_IN_WORDPRESS",recipient,id,snapshots},null,2)+"\n");
 }

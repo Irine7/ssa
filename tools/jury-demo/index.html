@@ -7,9 +7,9 @@
   <title>SSA | Audit Stellar payments</title>
   <link rel="icon" href="./design/ssa-logo.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css">
-  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="stylesheet" href="./style.css?v=13">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./judge.mjs?v=12"></script>
+  <script type="module" src="./judge.mjs?v=13"></script>
 </head>
 <body class="audit-page">
   <header class="top">
@@ -57,7 +57,7 @@
       <p id="pitch">Both the store and Stellar show 120 USDC for a 100 USDC order. Check which payments the store counted twice or missed.</p>
       <button id="check-order" type="button" disabled>Check this order</button>
       <button id="tour" class="secondary" type="button" disabled>Play the 25-second demo</button>
-      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a id="open-order-proof" href="#order-proof" hidden>Verify evidence</a></div>
+      <div class="other-tools"><a href="./case.html">Replay hledger import</a><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a id="open-order-proof" href="#order-proof" hidden>Verify evidence</a></div>
       <a id="load-fallback" href="./ssa-full-orbit-evidence.json.gz" download hidden>Download the evidence package</a>
     </section>
     <div id="results" hidden>
@@ -97,10 +97,10 @@
         <details open><summary>Automatic monitoring · Testnet order #36</summary>
           <p>In a separate WordPress test, the plugin queried Horizon directly for three Testnet payments. It found 60 USDC paid, then 100 in full, then 120 with a 20 USDC overpayment. Rechecking kept the total at 120. A separate controlled test found a payment on page two and blocked confirmation when that page was unavailable.</p>
           <ol id="automatic-steps"></ol>
-          <a href="./automatic-v13.json" download>Download the plugin results</a>
+          <a href="./books.json" download>Download the plugin results</a>
         </details>
         <p>Recorded local test store. The receipt delay was deliberate. This page cannot change an order or send a refund.</p>
-        <div class="other-tools"><a href="https://github.com/Irine7/ssa/releases/download/v1.3.0-hackathon/ssa-settlement.zip">Download WooCommerce plugin</a><a href="./woocommerce.json" download>Download the store run</a><a href="./index.html">Try the matching totals case</a></div>
+        <div class="other-tools"><a href="https://github.com/Irine7/ssa/releases/download/v1.4.0-hackathon/ssa-settlement.zip">Download WooCommerce plugin</a><a href="./woocommerce.json" download>Download the store run</a><a href="./index.html">Try the matching totals case</a></div>
       </section>
       <section id="editor" class="panel wide" aria-labelledby="edit-title" hidden>
         <h2 id="edit-title" tabindex="-1">Edit a practice report</h2>

@@ -1,0 +1,680 @@
+{
+  "format": "ssa-mainnet-study/v2",
+  "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "source": "https://horizon.stellar.org/payments",
+  "windows": [
+    {
+      "start": 66010000,
+      "first": "2026-12-15T13:28:20Z",
+      "last": "2026-12-15T13:30:00Z",
+      "lastCursor": "283510877108506625",
+      "records": 2000,
+      "payments": 678,
+      "hashes": 345,
+      "hashOnlyOmissions": 333,
+      "repeatedRecipient": 195,
+      "repeatedAmount": 24,
+      "example": {
+        "hash": "5b3c7f7530fbaa5ef0895138685615423acda6e111756c9dbfc79d5dead119c2",
+        "operations": [
+          "283510791209193473",
+          "283510791209193474"
+        ]
+      },
+      "equalExample": {
+        "hash": "f3afa5905672e5d4d110037c19c9931a797131aeff141406c1dfc6213ceae50b",
+        "operations": [
+          "283510812683812865",
+          "283510812683812867"
+        ]
+      },
+      "orderedIdDigest": "55b98373ec81637830d52d15cce08720fdf31f921416bd5793735a11bc34e449",
+      "codeOnly": 187,
+      "otherIssuers": 3,
+      "circle": {
+        "records": 184,
+        "payments": 184,
+        "hashes": 154,
+        "hashOnlyOmissions": 30,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "7305ce247465535c08699424a7ec736c21e6e298d8839ab848b4cbd675f13b86",
+          "operations": [
+            "283510791209660417",
+            "283510791209660418"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "9de57f1eae8aed130253c1fddbf54fb0cd6ec0f1a98869a703baa282f50f7e8a"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66020000,
+      "first": "2026-12-16T03:21:46Z",
+      "last": "2026-12-16T03:22:06Z",
+      "lastCursor": "283553758062243841",
+      "records": 2000,
+      "payments": 1705,
+      "hashes": 234,
+      "hashOnlyOmissions": 1471,
+      "repeatedRecipient": 4,
+      "repeatedAmount": 4,
+      "example": {
+        "hash": "f5f9fd2c6d927895ea45f8d9756fc16b27759d104b5b65942afc1a348ceb165e",
+        "operations": [
+          "283553740882128897",
+          "283553740882128898"
+        ]
+      },
+      "equalExample": {
+        "hash": "01f6944eec8f732f93439a4e8d03005d1363f9fde242247d05d3a1e39cc8d589",
+        "operations": [
+          "283553745177313281",
+          "283553745177313283"
+        ]
+      },
+      "orderedIdDigest": "560a28f6ed9aac29be5273a9695ca5273d35e161283fcde43070518552cac1f9",
+      "codeOnly": 189,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 189,
+        "payments": 189,
+        "hashes": 185,
+        "hashOnlyOmissions": 4,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "c330f4810d48e883388f410a6bdbb3bb482ad880ab93e180e9c9124c0b1a1caf",
+          "operations": [
+            "283553745177399297",
+            "283553745177399298"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "96725913187179db4dd61f414914ab9f181273b22cce98e4e5fa20d340d066d5"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66030000,
+      "first": "2026-12-16T17:15:16Z",
+      "last": "2026-12-16T17:16:36Z",
+      "lastCursor": "283596759274401879",
+      "records": 2000,
+      "payments": 1307,
+      "hashes": 317,
+      "hashOnlyOmissions": 990,
+      "repeatedRecipient": 57,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "29dfb951b88c30619bb07749f80e85c78d14cb9fbbdf34fc79ca532245ddb3de",
+        "operations": [
+          "283596690555600897",
+          "283596690555600898"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "3a039a9cbfdfcf76fa5a8988f3e76f4f7557e868e44f10d2bd912ec09878c213",
+      "codeOnly": 235,
+      "otherIssuers": 7,
+      "circle": {
+        "records": 228,
+        "payments": 228,
+        "hashes": 189,
+        "hashOnlyOmissions": 39,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "831099d97207e3f068d38fa84f7b5b83c167b86d7c70c4303ac63f43760b23f8",
+          "operations": [
+            "283596694849896453",
+            "283596694849896454"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "6241260bc901105a957260aad38a5dd7fff0b316cd998137ea5c2daeb01b3774"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66040000,
+      "first": "2026-12-17T07:08:42Z",
+      "last": "2026-12-17T07:11:37Z",
+      "lastCursor": "283639790551785474",
+      "records": 2000,
+      "payments": 518,
+      "hashes": 288,
+      "hashOnlyOmissions": 230,
+      "repeatedRecipient": 90,
+      "repeatedAmount": 4,
+      "example": {
+        "hash": "bc8659a0a2c34c1907e4dbc8389d7a188c860ab48b492447304371e29f6ffba8",
+        "operations": [
+          "283639640227876865",
+          "283639640227876866"
+        ]
+      },
+      "equalExample": {
+        "hash": "ced5be694ab99c228df9b2dcd87643780fe0da050bac6330285181d0f3975d13",
+        "operations": [
+          "283639665999101953",
+          "283639665999101969"
+        ]
+      },
+      "orderedIdDigest": "5fd0d71ed6a3a170fed1a36109fea4b6e4f2803293c2b9bd4f58f5b7022975a8",
+      "codeOnly": 121,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 121,
+        "payments": 121,
+        "hashes": 107,
+        "hashOnlyOmissions": 14,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "8db78b40178827d9576297d2bbffbbc21293350a7bc7033a1e26fcb4b657eeb8",
+          "operations": [
+            "283639648817946625",
+            "283639648817946626"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "002c1a7c2896315de1e13ab7cf4bc9c9b96e38946bf49635877d123c337d80c0"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66050000,
+      "first": "2026-12-17T21:02:11Z",
+      "last": "2026-12-17T21:03:21Z",
+      "lastCursor": "283682650031104001",
+      "records": 2000,
+      "payments": 1257,
+      "hashes": 241,
+      "hashOnlyOmissions": 1016,
+      "repeatedRecipient": 103,
+      "repeatedAmount": 8,
+      "example": {
+        "hash": "ab3dff86c3f3e428e2494a386a89ab0ae7cb0612b679bc2f6a32240fee16c7c3",
+        "operations": [
+          "283682589900840961",
+          "283682589900840962"
+        ]
+      },
+      "equalExample": {
+        "hash": "5dbbe906853929213f0d7e45afdfd5f71aeb863b2f1c8f647f61887280d77786",
+        "operations": [
+          "283682615671136265",
+          "283682615671136269"
+        ]
+      },
+      "orderedIdDigest": "70eb8b329f00037918493292cab1ec7ce8160d05394a762ac3dd9d244b671c71",
+      "codeOnly": 135,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 135,
+        "payments": 135,
+        "hashes": 109,
+        "hashOnlyOmissions": 26,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "47810fa343a41355c2dccd66f778f1dd6dd1ad4b4f1c7575162b687f34490611",
+          "operations": [
+            "283682594196389889",
+            "283682594196389890"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "62797a52e5981b5eed85f7e056e4dc3f1443f347a6838edf3ff7dd873c6f95c7"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66060000,
+      "first": "2026-12-18T10:55:47Z",
+      "last": "2026-12-18T10:56:57Z",
+      "lastCursor": "283725599703765007",
+      "records": 2000,
+      "payments": 1455,
+      "hashes": 178,
+      "hashOnlyOmissions": 1277,
+      "repeatedRecipient": 39,
+      "repeatedAmount": 4,
+      "example": {
+        "hash": "4bab299f1ae8f9c5301bca52df1bdf22d37868672b6b4b7a6f6151ef68243211",
+        "operations": [
+          "283725539573956609",
+          "283725539573956610"
+        ]
+      },
+      "equalExample": {
+        "hash": "0476ef7bff3e49a0b1d6075d0d01c6888a01817779892a4cedfda2b3de807d13",
+        "operations": [
+          "283725573933789189",
+          "283725573933789203"
+        ]
+      },
+      "orderedIdDigest": "49289a4057a2e689df0313f8e541d2841151fc4a89dec611d1aacb68b77daa41",
+      "codeOnly": 294,
+      "otherIssuers": 183,
+      "circle": {
+        "records": 111,
+        "payments": 111,
+        "hashes": 86,
+        "hashOnlyOmissions": 25,
+        "repeatedRecipient": 1,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "dbbbcf648a07bc3d4a0db13f30bb86428aeeae19dfac00188949c27e29c8d1f8",
+          "operations": [
+            "283725539574075393",
+            "283725539574075394"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "1e268692b9875f0aa42b379f052803c176072ff9b7e1940ff5e0a0808a6ece93"
+      },
+      "sameRecipient": {
+        "hash": "96988c270660940064f4286e3e8537dd21f56274e879bd8c75894922103df492",
+        "ids": [
+          "283725591113641985",
+          "283725591113641986"
+        ],
+        "amounts": [
+          "5.2700000",
+          "0.0500000"
+        ]
+      }
+    },
+    {
+      "start": 66070000,
+      "first": "2026-12-19T00:49:20Z",
+      "last": "2026-12-19T00:50:25Z",
+      "lastCursor": "283768545081749509",
+      "records": 2000,
+      "payments": 1419,
+      "hashes": 170,
+      "hashOnlyOmissions": 1249,
+      "repeatedRecipient": 7,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "99c56f99f1fb6db5d083d93c02f239f625a10797885298af2f164be8a0876305",
+        "operations": [
+          "283768489246760961",
+          "283768489246760962"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "f964fd8e1bfdf0c3c15c2a106c2b0850c3a028f5664cdbf209396daad9f80303",
+      "codeOnly": 1077,
+      "otherIssuers": 990,
+      "circle": {
+        "records": 87,
+        "payments": 87,
+        "hashes": 65,
+        "hashOnlyOmissions": 22,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "8f61edd8312545ed20837e43412d2086e7540b4051cad6ce48c9cb4db36833bb",
+          "operations": [
+            "283768489247256577",
+            "283768489247256578"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "c4c94b7227593c32c01f4f8b539cadcae8884f3c669df480be10710885264a44"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66080000,
+      "first": "2026-12-19T14:42:46Z",
+      "last": "2026-12-19T14:45:16Z",
+      "lastCursor": "283811567768977448",
+      "records": 2000,
+      "payments": 498,
+      "hashes": 368,
+      "hashOnlyOmissions": 130,
+      "repeatedRecipient": 20,
+      "repeatedAmount": 4,
+      "example": {
+        "hash": "eb700b4f0507f9b47f68c2a0dcbf1b2b327693d08b77796d9149143968ce0e9b",
+        "operations": [
+          "283811438921375745",
+          "283811438921375746"
+        ]
+      },
+      "equalExample": {
+        "hash": "93222646db1a5cdb8e3e10f0e5edaca0ecbaa86f3fcc57565ecac90566f989af",
+        "operations": [
+          "283811507639832578",
+          "283811507639832579"
+        ]
+      },
+      "orderedIdDigest": "8ffbf41d9daba9c67f2e6e7be71ecd38f3b0cb8f93e0f79fe5e02c7702d069e1",
+      "codeOnly": 256,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 256,
+        "payments": 256,
+        "hashes": 201,
+        "hashOnlyOmissions": 55,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "eb700b4f0507f9b47f68c2a0dcbf1b2b327693d08b77796d9149143968ce0e9b",
+          "operations": [
+            "283811438921375745",
+            "283811438921375746"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "3a7dba6a8c32637d18ebd1cbfaba2ae71b3a61541cdd4132ad04d363c2d7833b"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66090000,
+      "first": "2026-12-20T04:36:13Z",
+      "last": "2026-12-20T04:40:53Z",
+      "lastCursor": "283854629110829057",
+      "records": 2000,
+      "payments": 371,
+      "hashes": 306,
+      "hashOnlyOmissions": 65,
+      "repeatedRecipient": 8,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "87948c8d22c649a7b01d0007fd96ad077633945c79ce100e5bd80594fbfb9afd",
+        "operations": [
+          "283854388592676865",
+          "283854388592676866"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "af71f4dd68ef717cd46ae2859aca5602cdd9e0140f37dfa365ad7c370d139672",
+      "codeOnly": 135,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 135,
+        "payments": 135,
+        "hashes": 110,
+        "hashOnlyOmissions": 25,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "87948c8d22c649a7b01d0007fd96ad077633945c79ce100e5bd80594fbfb9afd",
+          "operations": [
+            "283854388592676865",
+            "283854388592676866"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "460a027338248e6352e5493693e82bea58f607e0b1e2d4588befa45717f3efbd"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66100000,
+      "first": "2026-12-20T18:29:38Z",
+      "last": "2026-12-20T18:32:33Z",
+      "lastCursor": "283897488589811722",
+      "records": 2000,
+      "payments": 1169,
+      "hashes": 371,
+      "hashOnlyOmissions": 798,
+      "repeatedRecipient": 30,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "5427dce7c6540960cc3e6da144bac39b84c7dbbe0f7c8a0718c75e5ccc71f12f",
+        "operations": [
+          "283897342560903169",
+          "283897342560903170"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "3dde40fcc03fcb87a42bf14768d8459e71187e7168c948a266b0310f7057d0cf",
+      "codeOnly": 222,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 222,
+        "payments": 222,
+        "hashes": 176,
+        "hashOnlyOmissions": 46,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "5427dce7c6540960cc3e6da144bac39b84c7dbbe0f7c8a0718c75e5ccc71f12f",
+          "operations": [
+            "283897342560903169",
+            "283897342560903170"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "1c0415fa8f1093a0cfb10a38284fb24332faf012be674bb7db0728026921f44d"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66110000,
+      "first": "2026-12-21T08:23:05Z",
+      "last": "2026-12-21T08:24:55Z",
+      "lastCursor": "283940382428672005",
+      "records": 2000,
+      "payments": 1321,
+      "hashes": 180,
+      "hashOnlyOmissions": 1141,
+      "repeatedRecipient": 38,
+      "repeatedAmount": 2,
+      "example": {
+        "hash": "5fed967eae9786554dd67180e1dc1f7eed32ab191b645945142973493702deba",
+        "operations": [
+          "283940287938715649",
+          "283940287938715651"
+        ]
+      },
+      "equalExample": {
+        "hash": "6aa97ece155ba1dbb05a259bb427e8cfeb4d9629be72d218d0219baa2eacc80a",
+        "operations": [
+          "283940335183630341",
+          "283940335183630353"
+        ]
+      },
+      "orderedIdDigest": "fb0d5c9c5cf9d38b10cf0f038a2f6f8e7d0bf7cc896df8d80dbdc532740298da",
+      "codeOnly": 40,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 40,
+        "payments": 40,
+        "hashes": 34,
+        "hashOnlyOmissions": 6,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "d9f72ba188b2a35afc219dbe6b7e8501442bd141f0658928dcd456a6570ec2f0",
+          "operations": [
+            "283940287939092481",
+            "283940287939092482"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "22d6a3cd632011b668134bd75b7dd952f4ebf945997b27a965b9684070e8c7d5"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66120000,
+      "first": "2026-12-21T22:16:32Z",
+      "last": "2026-12-21T22:17:47Z",
+      "lastCursor": "283983302036312065",
+      "records": 2000,
+      "payments": 1768,
+      "hashes": 178,
+      "hashOnlyOmissions": 1590,
+      "repeatedRecipient": 11,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "1ba34cebc56e90c62b46f64d41d8d264de7743820a970b06159c0bb48495293a",
+        "operations": [
+          "283983237611581441",
+          "283983237611581442"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "ee2f95d089342c1f41d79898d982870eda3e16482722e602cc63191d8cd56f9b",
+      "codeOnly": 119,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 119,
+        "payments": 119,
+        "hashes": 93,
+        "hashOnlyOmissions": 26,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "1ba34cebc56e90c62b46f64d41d8d264de7743820a970b06159c0bb48495293a",
+          "operations": [
+            "283983237611581441",
+            "283983237611581442"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "da963cf0b18e11afbf1c7de8c767cb7ea1b82afa0deca6309641fca0c0edb80d"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66130000,
+      "first": "2026-12-22T12:09:58Z",
+      "last": "2026-12-22T12:10:38Z",
+      "lastCursor": "284026221645115416",
+      "records": 2000,
+      "payments": 1705,
+      "hashes": 133,
+      "hashOnlyOmissions": 1572,
+      "repeatedRecipient": 15,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "f4ea80c87eb850c4aef9c77b1ad62cebaed1901e09fca99dc335b9978811094b",
+        "operations": [
+          "284026187284545537",
+          "284026187284545538"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "1051b2b862c994cd2a3821165a64539696677212584c51783c26596d1b3954e8",
+      "codeOnly": 73,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 73,
+        "payments": 73,
+        "hashes": 59,
+        "hashOnlyOmissions": 14,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "1b58f701797b39c5e1c16b6617589896011e3895f741ea4b6423e906c0e506ce",
+          "operations": [
+            "284026187284566017",
+            "284026187284566018"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "431967f8ec356795d9491dca4915b0599f76f2755fc4fa45ad8da9e721f20927"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66140000,
+      "first": "2026-12-23T02:03:26Z",
+      "last": "2026-12-23T02:04:06Z",
+      "lastCursor": "284069171317739569",
+      "records": 2000,
+      "payments": 1548,
+      "hashes": 284,
+      "hashOnlyOmissions": 1264,
+      "repeatedRecipient": 13,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "ad3b1bbeec5168c9d692022bc17973fb9e7e1cb060610253198b52df19dc7ce6",
+        "operations": [
+          "284069136957521921",
+          "284069136957521922"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "1c4306d455395815bcf9556301713ab995962e4dab03b4f3e39ca6b2c880f84b",
+      "codeOnly": 228,
+      "otherIssuers": 0,
+      "circle": {
+        "records": 228,
+        "payments": 228,
+        "hashes": 211,
+        "hashOnlyOmissions": 17,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "171ff6231775841097f05d9a4e3957e486c9f138f54b25a8e9007bd1e911e62b",
+          "operations": [
+            "284069141252685825",
+            "284069141252685826"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "1c50c0e7eeefa5f4171b6b0324ffdff3171372bcaf9ae2c41a76e5dbab49a1c6"
+      },
+      "sameRecipient": null
+    },
+    {
+      "start": 66150000,
+      "first": "2026-12-23T15:56:53Z",
+      "last": "2026-12-23T15:58:23Z",
+      "lastCursor": "284112163940401153",
+      "records": 2000,
+      "payments": 643,
+      "hashes": 302,
+      "hashOnlyOmissions": 341,
+      "repeatedRecipient": 83,
+      "repeatedAmount": 5,
+      "example": {
+        "hash": "c76d57f17f155bc2acd1aa7f48ee69908ad21e11b6b256bc88841ccd9230a058",
+        "operations": [
+          "284112086630535169",
+          "284112086630535170"
+        ]
+      },
+      "equalExample": {
+        "hash": "d69d6734559026a3321985e34e503cc9c58429dcba8788145f3282096165166d",
+        "operations": [
+          "284112112400826380",
+          "284112112400826382"
+        ]
+      },
+      "orderedIdDigest": "0e66bab69e3b832d9c82c543c8dc34021fdce2bc2809f2bd8c91b7e06845b1fb",
+      "codeOnly": 183,
+      "otherIssuers": 16,
+      "circle": {
+        "records": 167,
+        "payments": 167,
+        "hashes": 146,
+        "hashOnlyOmissions": 21,
+        "repeatedRecipient": 0,
+        "repeatedAmount": 0,
+        "example": {
+          "hash": "bf490b329eb986911707091047549f023b227a0d492e9bac60bd507409226032",
+          "operations": [
+            "284112099515658241",
+            "284112099515658242"
+          ]
+        },
+        "equalExample": null,
+        "orderedIdDigest": "3ef294d9edb3b5e75c8059dd5a0efdf486371d8a372c8c5ea22a5efde06c55e1"
+      },
+      "sameRecipient": null
+    }
+  ]
+}

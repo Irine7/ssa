@@ -399,3 +399,18 @@ body { font-size: 1rem; }
 .evidence .facts strong { font: 600 1.8rem Barlow,sans-serif; }
 .evidence h2 { font-size: clamp(1.35rem,3vw,2.1rem); line-height: 1.15; }
 .evidence .table-wrap { min-width: 0; }
+.store-case { max-width: 62rem; }
+.store-case section, .store-case .table-wrap { min-width: 0; }
+.store-case pre, .store-case blockquote { margin: .75rem 0; padding: 1rem; background: var(--inset); border-radius: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.store-case details summary { color: var(--link); }
+.store-case .facts strong { font-size: clamp(1.3rem,3vw,1.8rem); }
+.store-case [tabindex] { scroll-margin-top: 2rem; }
+.store-case #decision, .store-case #outcome { color: var(--link); }
+.store-case #store-note { border-left: .25rem solid var(--link); }
+@media(max-width: 600px) {
+  .store-case .facts { grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .store-case .facts > * { padding: .8rem; }
+  .store-case .facts strong { font-size: 1.1rem; }
+  .store-case .panel { gap: .95rem; }
+  .store-case td, .store-case th { white-space: normal; padding: .5rem .3rem; font-size: .79rem; }
+}

@@ -5,6 +5,8 @@ import { basename, resolve } from "node:path";
 // Serve the same recorded example as the standalone jury site, without a second build.
 const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
 const assets = new Map([
+  ["books.json", "application/json"], ["mainnet-v2.json", "application/json"], ["woo-v2.json", "application/json"],
+  ["case.html", "text/html"], ["books.mjs", "text/javascript"], ["case.mjs", "text/javascript"],
   ["evidence.html", "text/html"], ["evidence.mjs", "text/javascript"], ["automatic-v13.json", "application/json"],
   ["woo-load.json", "application/json"], ["mainnet-study.json", "application/json"],
   ["chaos.mjs", "text/javascript"], ["desk.html", "text/html"], ["index.html", "text/html"], ["style.css", "text/css"], ["judge.mjs", "text/javascript"],

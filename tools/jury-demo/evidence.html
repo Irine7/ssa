@@ -6,9 +6,9 @@
   <title>SSA | Judge evidence</title>
   <link rel="icon" href="./design/ssa-logo.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css">
-  <link rel="stylesheet" href="./style.css?v=12">
+  <link rel="stylesheet" href="./style.css?v=13">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./evidence.mjs"></script>
+  <script type="module" src="./evidence.mjs?v=13"></script>
 </head>
 <body class="audit-page">
   <header class="top">
@@ -18,18 +18,18 @@
   </header>
   <main class="lab evidence">
     <section>
-      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 1.3.0</p>
+      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 1.4.0</p>
       <h1>Can you trust a matching total?</h1>
       <p class="lead">SSA checks a store’s report against payments on Stellar. It can repair a copy of the report while keeping an overpaid order under review.</p>
-      <div class="actions"><a class="tour-link" href="./index.html?tour=1">Watch the 25-second case</a><a href="./index.html">Inspect the order</a></div>
+      <div class="actions"><a class="tour-link" href="./case.html">Replay the store import</a><a href="./index.html?tour=1">Watch the separate 25-second case</a></div>
     </section>
     <section id="product" class="panel">
       <p class="eyebrow">01 / Working product · Recorded Testnet</p>
-      <h2>One WooCommerce invoice, three arrivals</h2>
-      <p>WordPress queried Horizon directly for order #36. The invoice was for 100 USDC. The plugin checked again after the last payment and kept the order pending at 120 USDC.</p>
+      <h2>WooCommerce #36 · Books show 100, Stellar shows 120</h2>
+      <p>Our WordPress sandbox read three payments from Horizon Testnet. We delayed a CSV row. hledger 1.32.3 then counted 20 twice and skipped 40. An on-time import worked. SSA found both errors and the sandbox recorded a review note on this same order.</p>
       <div id="receipts" class="facts" aria-live="polite">Loading receipts…</div>
       <p>Each link opens a separate Stellar Expert transaction. The sandbox invoked the scheduled handler directly. No automatic delivery or refund. The <a href="./index.html?case=woo">delayed notification exercise</a> is a separate order.</p>
-      <div class="actions"><a href="./automatic-v13.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.3.0-hackathon/ssa-settlement.zip">Get the plugin ZIP</a></div>
+      <div class="actions"><a href="./case.html">Inspect WC-36</a><a href="./books.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.4.0-hackathon/ssa-settlement.zip">Get the plugin ZIP</a></div>
     </section>
     <section id="innovation" class="panel">
       <p class="eyebrow">02 / Innovation · Synthetic comparison</p>
@@ -40,23 +40,24 @@
     </section>
     <section id="market" class="panel">
       <p class="eyebrow">03 / Market fit · Read-only Mainnet research</p>
-      <h2>What would a hash-only import drop?</h2>
-      <p>We sampled 2,000 Horizon payment feed records per window on December 21, 22 and 23, 2026. We counted only successful direct payment operations, across all assets.</p>
+      <h2>What happens with Circle USDC?</h2>
+      <p>We read 15 fixed windows of 2,000 Horizon records each, December 15 to 23, 2026. We filtered successful direct payments by <a href="https://developers.circle.com/stablecoins/usdc-contract-addresses">Circle’s issuer</a> as well as the asset code.</p>
       <div id="observations" class="facts" aria-live="polite">Loading observations…</div>
+      <p id="subset"></p>
       <div class="table-wrap">
-        <table><thead><tr><th>Starting ledger</th><th>Payments</th><th>Distinct hashes</th><th>Same amount, asset and recipient within hash</th></tr></thead><tbody id="windows"></tbody></table>
+        <table><thead><tr><th>Starting ledger</th><th>All direct payments</th><th>Circle USDC</th><th>Extra Circle rows to the same recipient per transaction</th></tr></thead><tbody id="windows"></tbody></table>
       </div>
-      <p>The last column counts extra operations after the first in each matching group. Click a count for an example. A bulk payout can legitimately contain many operations. These short windows cannot establish merchant error rates, lost money or demand.</p>
-      <p>No independent merchant study results have been published. The eight-task study compares manual and assisted reviews. Test sessions are excluded. Results stay with the reviewer until shared.</p>
-      <div class="actions"><a href="./mainnet-study.json" download>Download observations</a><a href="https://github.com/Irine7/ssa/blob/v1.3.0-hackathon/tools/jury-demo/mainnet-study.mjs">Sampling method</a><a href="./pilot.html">Open the operator study</a></div>
+      <p>Batch payments are normal. A transaction hash alone can hide separate operations. This sample cannot establish merchant error rates or money lost.</p>
+      <p>This solo project tested software behavior. No independent user results are claimed.</p>
+      <div class="actions"><a href="./mainnet-v2.json" download>Download observations</a><a href="https://github.com/Irine7/ssa/blob/v1.4.0-hackathon/tools/jury-demo/mainnet-study.mjs">Sampling method</a><a href="./pilot.html?solo=1">Practice on my own</a></div>
     </section>
     <section id="code" class="panel">
       <p class="eyebrow">04 / Code quality · Local WordPress load test</p>
       <h2>Twenty orders share one recipient</h2>
       <p>WooCommerce ran the installed plugin over 3,000 synthetic transactions. The test compares separate scans with one scheduled batch. Both use simulated Horizon responses.</p>
       <div id="load" class="facts" aria-live="polite">Loading test results…</div>
-      <p>Page counts exclude network metadata and operation lookups. A missing page blocked confirmation on all 20 orders. Recovery and repeat scans agreed with the TypeScript calculation. Local timing cannot predict network speed.</p>
-      <div class="actions"><a href="./woo-load.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.3.0-hackathon#how-to-run">Reproduce this build</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
+      <p>With 20 different starting ledgers, requests fell from 1,570 to 512. Page counts exclude metadata and operation lookups. A missing page blocked confirmation on all 20 orders. PHP and TypeScript agreed on receipt IDs, amounts and order results across ten scenarios, including a late transfer and a different issuer. Local timing cannot predict network speed.</p>
+      <div class="actions"><a href="./woo-v2.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.4.0-hackathon#how-to-run">Reproduce this build</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
     </section>
     <section class="panel">
       <h2>Scope of the evidence</h2>

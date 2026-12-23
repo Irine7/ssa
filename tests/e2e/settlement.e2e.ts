@@ -58,8 +58,8 @@ for (const width of [390, 1440]) test("judge routes at " + width, async ({ page 
   await expect(page.locator("#patterns tr")).toHaveCount(10);
   await fits();
   await page.getByRole("link",{name:"See Mainnet observations"}).click();
-  await expect(page.locator("#observations strong")).toHaveText(["3,669","3,054","7"]);
-  await expect(page.locator("#windows a")).toHaveCount(2);
+  await expect(page.locator("#observations strong")).toHaveText(["17,362","2,295","0"]);
+  await expect(page.locator("#windows a")).toHaveCount(1);
   await expect(page.locator("#windows a").first()).toHaveAttribute("href",/public\/tx\/[a-f0-9]{64}$/);
   await expect(page.locator("#receipts strong")).toHaveText(["60 USDC","100 USDC","120 USDC"]);
   await expect(page.locator("#receipts a").last()).toHaveAttribute("href",/testnet\/tx\/[a-f0-9]{64}$/);
@@ -250,5 +250,58 @@ test("operator pilot records both arms, excludes internal runs and scores only u
   await page.locator("#imports").setInputFiles({name:"help.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(single))});
   await expect(page.locator("#paired")).toContainText("time saved unavailable");
   await page.locator("#imports").setInputFiles(files[0]!);
+  await expect(page.locator("#summary")).toBeHidden();
+});
+
+test("replay a real accounting import, check a copy and keep WC-36 pending",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+"index.html");
+  await page.getByRole("link",{name:"Replay hledger import"}).click();
+  await expect(page.locator("#sums")).toContainText("60 + 20 + 20");
+  await page.locator("#audit").click();
+  await expect(page.locator("#lines tr")).toHaveCount(3);
+  await expect(page.locator("#lines")).toContainText("Remove repeat");
+  await page.locator("#repair").click();
+  await expect(page.locator("#outcome")).toContainText("20 USDC overpaid");
+  await expect(page.locator("#store-note")).toContainText("WC-36");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  for(const [id,amounts] of [["save",["60","20","40"]],["original",["60","20","20"]]] as const){
+    const waiting=page.waitForEvent("download");
+    await page.locator("#"+id).click();
+    const file=await (await waiting).path();
+    const rows=(await import("node:fs")).readFileSync(file,"utf8").trim().split(/\r?\n/).slice(1);
+    expect(rows.map(r=>r.split(",").at(-1))).toEqual(amounts);
+    expect(rows.every(r=>r.startsWith("WC-36,"))).toBe(true);
+  }
+  await page.locator("#control").click();
+  await expect(page.locator("#fixed")).toBeHidden();
+  await page.locator("#audit").click();
+  await expect(page.locator("#decision")).toContainText("Journal matches");
+  await page.locator("#repair").click();
+  await expect(page.locator("#outcome")).toContainText("Keep pending");
+  await page.route("https://horizon-testnet.stellar.org/**",route=>route.abort());
+  await page.locator("#online").click();
+  await expect(page.locator("#online-status")).toContainText("Keep the order open");
+  await expect(page.locator("#repair")).toBeDisabled();
+  await expect(page.locator("#fixed")).toBeHidden();
+});
+
+test("solo rehearsal requires no login and stays out of independent results",async({page})=>{
+  await page.goto(base+"pilot.html?solo=1");
+  await expect(page.locator("#role")).toHaveValue("team");
+  await expect(page.locator("#role")).toBeDisabled();
+  for(let n=0;n<8;n++){
+    await page.locator("#begin").click();
+    await page.locator("#skip").click();
+  }
+  await expect(page.locator("#solo-score")).toContainText("Personal rehearsal only");
+  await expect(page.locator("#solo-score p")).toHaveCount(2);
+  const event=page.waitForEvent("download");
+  await page.locator("#download-pilot").click();
+  const file=await (await event).path();
+  await page.goto(base+"pilot.html");
+  await page.locator("#analysis summary").click();
+  await page.locator("#imports").setInputFiles(file);
+  await expect(page.locator("#sample")).toContainText("0 independent files");
   await expect(page.locator("#summary")).toBeHidden();
 });

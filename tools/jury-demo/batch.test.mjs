@@ -61,3 +61,34 @@ test("reject truncated pages and stalled cursors",async()=>{
   const row={id:"4294967297",paging_token:"4294967297"};
   await expect(windowAt(1,async()=>({_embedded:{records:Array(200).fill(row)}}),1)).rejects.toThrow("cursor");
 });
+
+import {issuer,usdcStats} from "./mainnet-study.mjs";
+import {reviewStatement} from "../../packages/domain/src/reconcile-window.ts";
+import {readCase,readJournal} from "./books.mjs";
+const books=JSON.parse(readFileSync(new URL("../../fixtures/recorded/jury-shop/books.json",import.meta.url)));
+test("hledger delayed export hides the excess, while append-only and repaired copies match",()=>{
+  const audit=readCase(books,reviewStatement);
+  expect(audit.result.reportedUnits).toBe(books.due);
+  expect(audit.changes.map(c=>[c.action,c.receipt.units])).toEqual([["REMOVE_DUPLICATE","200000000"],["ADD_MISSING","400000000"]]);
+  expect(reconcileWindow(audit.copy,books.observed,true).outcome).toBe("MATCH");
+  expect(books.store).toMatchObject({status:"pending",paid:false});
+  expect(readJournal(books.control.journal,"WC-36",books.date).map(r=>r.units)).toEqual(["600000000","400000000","200000000"]);
+});
+test("reject different order, unbalanced entry, changed export or inconsistent metadata",()=>{
+  expect(()=>readJournal(books.control.journal,"WC-37",books.date)).toThrow();
+  expect(()=>readJournal(books.control.journal.replace("-60.","-61."),"WC-36",books.date)).toThrow();
+  expect(()=>readCase({...books,delayed:books.control},reviewStatement)).toThrow();
+  expect(()=>readCase({...books,operationCsv:books.operationCsv.replace("60.","70.")},reviewStatement)).toThrow();
+  expect(()=>readCase({...books,observed:books.observed.slice(1)},reviewStatement)).toThrow();
+});
+test("separate issuer, same recipient, and amount in 15 read-only windows",()=>{
+  const base={transaction_hash:"c".repeat(64),type:"payment",transaction_successful:true,asset_type:"credit_alphanum4",asset_code:"USDC",asset_issuer:issuer,to:"A",amount:"4"};
+  const m=usdcStats([{}, {asset_issuer:"other"},{amount:"7"},{to_muxed:"M"}].map((r,i)=>({...base,...r,id:String(i)})));
+  expect(m).toMatchObject({codeOnly:4,otherIssuers:1,circle:{payments:3,repeatedRecipient:1,repeatedAmount:0}});
+  const {windows,issuer:id}=JSON.parse(readFileSync(new URL("../../fixtures/recorded/jury-shop/mainnet-v2.json",import.meta.url)));
+  expect(id).toBe(issuer);
+  expect(windows).toHaveLength(15);
+  expect(windows.reduce((n,w)=>n+w.circle.payments,0)).toBe(2295);
+  expect(windows.reduce((n,w)=>n+w.circle.repeatedAmount,0)).toBe(0);
+  expect(windows.find(w=>w.sameRecipient).sameRecipient.amounts).toEqual(["5.2700000","0.0500000"]);
+});

@@ -223,9 +223,24 @@ trait SSA_Automatic {
         check_admin_referer('ssa_report');
         if(!current_user_can('manage_woocommerce'))wp_die('Access denied.');
         nocache_headers();header('Content-Type: text/csv; charset=utf-8');
+        if(($_GET['rows']??'')==='operations'){
+            header('Content-Disposition: attachment; filename="ssa-operations.csv"');
+            self::operation_csv(fopen('php://output','w'));
+            exit;
+        }
         header('Content-Disposition: attachment; filename="ssa-store.csv"');
         self::store_csv(fopen('php://output','w'));
         exit;
+    }
+    static function operation_csv($stream) {
+        fputcsv($stream,['order','from_ledger','to_ledger','transaction_hash','operation_index','amount_usdc'],',','"','');
+        foreach(self::summaries() as $id=>$s){
+            if(!in_array($s['result'],['PARTIAL','EXACT','OVERPAYMENT'],true))continue;
+            foreach($s['operations'] as $key=>$amount){
+                [$hash,$index]=explode('#',$key);
+                fputcsv($stream,['WC-'.$id,$s['from'],$s['to'],$hash,$index,$amount],',','"','');
+            }
+        }
     }
     static function store_csv($stream) {
         fputcsv($stream,['order','utc','first_ledger','last_ledger','expected','received','result','operations'],',','"','');
@@ -236,7 +251,7 @@ trait SSA_Automatic {
         wp_nonce_field('ssa_recipient');
         echo '<input class="regular-text" name="account" placeholder="Testnet G address" value="'.esc_attr(get_option('ssa_testnet_merchant','')).'">';
         submit_button('Save recipient','secondary');
-        echo '</form><a href="'.esc_url(wp_nonce_url(admin_url('admin-post.php?action=ssa_report'),'ssa_report')).'">Download watched orders CSV</a><ul>';
+        echo '</form><a href="'.esc_url(wp_nonce_url(admin_url('admin-post.php?action=ssa_report'),'ssa_report')).'">Download watched orders CSV</a> · <a href="'.esc_url(wp_nonce_url(admin_url('admin-post.php?action=ssa_report&rows=operations'),'ssa_report')).'">Download operations CSV</a><p>Includes confirmed receipt rows only. Filter by one order before checking in SSA. Review missing or disputed orders separately.</p><ul>';
         foreach(self::summaries() as $id=>$s)echo '<li><a href="'.esc_url(self::link($id)).'">#'.(int)$id.'</a> · '.esc_html($s['result']).' · '.esc_html($s['received']?:'unknown').' USDC</li>';
         echo '</ul>';
     }

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./design/brand.css">
   <link rel="stylesheet" href="./style.css">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./pilot.mjs?v=12"></script>
+  <script type="module" src="./pilot.mjs?v=13"></script>
 </head>
 <body>
   <header class="top">
@@ -18,12 +18,13 @@
   </header>
   <main class="pilot">
     <h1>Can you close this report?</h1>
+    <p id="solo-banner" hidden>Solo rehearsal · No wallet or second account needed. Your own results stay separate from independent reviewers.</p>
     <p>Compare a shop’s report with a payment record. Try four short reviews by hand and four with SSA. The invoices and errors are practice cases based on two recorded Stellar Testnet transactions.</p>
     <section class="panel" id="intro">
       <h2>Before you start</h2>
       <p>Each row represents one payment identified by its operation number. Count it once. A report can be accurate even when the customer paid too much. An incomplete history cannot confirm the total.</p>
       <p>Choose your role to enable Start. Use the table, a spreadsheet or Stellar Expert on manual tasks. SSA provides suggestions on assisted tasks. The timer includes time outside this tab. Choose “I can’t finish” if needed. Scores stay hidden during the study.</p>
-      <label>I am participating as<select id="role" required><option value="">Choose one</option><option value="external">Independent reviewer</option><option value="team">Team member</option><option value="qa">Software test</option></select></label>
+      <a id="solo-link" href="./pilot.html?solo=1">Practice on my own</a><label>I am participating as<select id="role" required><option value="">Choose one</option><option value="external">Independent reviewer</option><option value="team">Team member</option><option value="qa">Software test</option></select></label>
       <p>No login, names or wallet. Answers and timings stay here until you download and share the JSON. Reloading discards this session.</p>
     </section>
     <section class="panel" id="ready">
@@ -50,7 +51,7 @@
     </section>
     <section class="panel" id="finish" hidden>
       <h2>All eight reviews saved</h2>
-      <p>Download your JSON and return it to the person who sent you this link. Nothing was submitted automatically.</p>
+      <div id="solo-score" hidden></div><p id="return-results">Download your JSON and return it to the person who sent you this link. Nothing was submitted automatically.</p>
       <button id="download-pilot">Download results</button>
     </section>
     <p id="error" role="alert"></p>

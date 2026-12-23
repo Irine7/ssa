@@ -149,13 +149,34 @@ try{
   if(!sets.every(rows=>rows.length===2 && rows[0].units===rows[1].units && rows[0].txHash===rows[1].txHash &&
     rows[0].opIndex===0 && rows[1].opIndex===1))throw Error();
   const tasks=trials(arm,sets);
+  if(new URL(location.href).searchParams.get("solo")==="1"){
+    get("role").value="team";
+    get("role").disabled=true;
+    get("solo-banner").hidden=false;
+    get("solo-link").hidden=true;
+  }
   let started=null;
   function ready(){
     const n=session.attempts.length;
     get("task").hidden=true;
     get("ready").hidden=n===8;
     get("finish").hidden=n!==8;
-    if(n===8)return get("download-pilot").focus();
+    if(n===8){
+      if(session.role==="team"){
+        const rows=score(session,sets);
+        const box=get("solo-score");
+        box.hidden=false;
+        get("return-results").hidden=true;
+        box.textContent="Personal rehearsal only. Keep the JSON for your own notes. Excluded from independent results.";
+        for(const method of ["manual","SSA"]){
+          const group=rows.filter(r=>r[3]===method);
+          const p=document.createElement("p");
+          p.textContent=method+" · "+group.filter(r=>r[7]).length+"/4 correct · "+group.filter(r=>r[8]).length+" false closes · "+group.filter(r=>r[5]).length+" skipped";
+          box.append(p);
+        }
+      }
+      return get("download-pilot").focus();
+    }
     text("progress","Review "+(n+1)+" of 8 · "+tasks[n].method);
     get("begin").disabled=!get("role").value;
     if(n)get("begin").focus();
