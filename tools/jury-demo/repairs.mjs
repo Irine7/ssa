@@ -13,8 +13,7 @@ function baseline({report,observed,covered,due},events){
   const copy=match?report:ambiguous?null:source.map(({txHash,opIndex,eventIndex,units})=>({txHash,opIndex,eventIndex,units}));
   return {outcome:match?"MATCH":"MISMATCH",copy,overpaid:sum(source)>BigInt(due)};
 }
-export function repairs(review){
-  const cases=repairCases();
+export function repairs(review,cases=repairCases()){
   const methods={
     Operation:c=>baseline(c,false),
     Event:c=>baseline(c,true),
@@ -43,8 +42,8 @@ export function repairs(review){
       score.unresolved+=Number(unresolved);
       score.manualRows+=unresolved?c.report.length:0;
       score.unstable+=Number(unstable);
-      details.push({name,scenario:c.scenario,rail:c.rail,due:c.due,expected:c.expected,outcome:result.outcome,
-        proposed,solved,wrongCopy:proposed&&unsafe,missed,unresolved,unstable});
+      details.push({name,trial:c.trial,scenario:c.scenario,rail:c.rail,due:c.due,expected:c.expected,outcome:result.outcome,
+        proposed,solved,manualViolation:c.manual && !!result.copy,wrongCopy:proposed&&unsafe,missed,unresolved,unstable});
     }
     scores.push(score);
   }
