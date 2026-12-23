@@ -75,6 +75,72 @@ if (in_array($ssa_action,['enroll','auto'],true)) {
     reply(['summary'=>$checked->get_meta(SSA_Settlement::SUMMARY),'status'=>$checked->get_status(),
         'csv'=>stream_get_contents($out)]);
 }
+if ($ssa_action === 'load') {
+    // All network responses in this branch are generated in memory, inside the disposable shop.
+    $mock=$ssa_input['mock'];
+    $plans=$ssa_input['plans'];
+    $watch=[];$txs=[];$ops=[];
+    foreach($plans as $i=>$amounts){
+        $item=wc_create_order(['created_via'=>'ssa-testnet']);
+        $item->set_currency('USDC');
+        $item->set_total('100.00');
+        $memo='load-'.$i;
+        $item->update_meta_data(SSA_Settlement::ROUTE,['account'=>$mock['account'],'memo'=>$memo]);
+        $item->update_meta_data('_ssa_from',100);
+        $item->save();
+        $watch[$item->get_id()]=1;
+        foreach($amounts as $j=>$amount){
+            $hash=hash('sha256',"synthetic-".$i."-".$j);
+            $txs[]=array_replace($mock['tx'],['memo'=>$memo,'hash'=>$hash]);
+            $ops[$hash]=array_replace($mock['ops']['_embedded']['records'][0],['amount'=>$amount,'transaction_hash'=>$hash]);
+        }
+    }
+    update_option(SSA_Settlement::WATCH,$watch,false);
+    $counts=[];$missing=false;
+    add_filter('pre_http_request',static function($pre,$args,$url)use($mock,$txs,$ops,&$counts,&$missing){
+        $root=SSA_Settlement::ROOT;
+        $prefix=$root.'accounts/'.$mock['account'].'/transactions?order=asc&cursor=';
+        if($url===$root){
+            $counts['roots']++;
+            $data=['network_passphrase'=>'Test SDF Network ; September 2015','history_latest_ledger'=>199,'history_elder_ledger'=>99];
+        }elseif(str_starts_with($url,$prefix)){
+            $counts['pages']++;
+            $cursor=(int)substr($url,strlen($prefix));
+            $n=$cursor===(100<<32)?0:(($cursor>>32)-99)*30;
+            if($missing && $n===2970)return new WP_Error('missing_page');
+            $rows=[];
+            for($i=$n;$i<min($n+30,3000);$i++){
+                $ledger=100+intdiv($i,30);
+                $k=$i-(3000-count($txs));
+                $rows[]=($txs[$k]??['memo_type'=>'none'])+['ledger'=>$ledger,'paging_token'=>(string)(($ledger<<32)+(($i%30+1)<<12))];
+            }
+            $data=['_embedded'=>['records'=>$rows]];
+        }elseif(preg_match('~/transactions/([a-f0-9]{64})/operations[?]order=asc&limit=100$~D',$url,$m) && isset($ops[$m[1]])){
+            $counts['operations']++;
+            $data=['_embedded'=>['records'=>[$ops[$m[1]]]]];
+        }else throw new Exception('Unexpected load request');
+        return ['response'=>['code'=>200],'body'=>wp_json_encode($data)];
+    },10,3);
+    $runs=[];
+    foreach(['separate','batch','repeat','gap','recovery'] as $phase){
+        $missing=$phase==='gap';
+        $counts=['roots'=>0,'pages'=>0,'operations'=>0];
+        $start=hrtime(true);
+        if($phase==='separate'){
+            foreach(array_keys($watch) as $oid)SSA_Settlement::scan(wc_get_order($oid));
+        }else do_action(SSA_Settlement::JOB);
+        $duration=round((hrtime(true)-$start)/1000000,1);
+        $results=[];
+        foreach(array_keys($watch) as $oid){
+            $item=wc_get_order($oid);
+            $s=$item->get_meta(SSA_Settlement::SUMMARY);
+            $results[]=[$s['result'],$s['received'],$item->get_status(),count($s['operations'])];
+        }
+        $runs[]=['phase'=>$phase,'calls'=>$counts,'ms'=>$duration,'results'=>$results];
+    }
+    delete_option(SSA_Settlement::WATCH);
+    reply(['woocommerce'=>WC_VERSION,'php'=>PHP_VERSION,'runs'=>$runs]);
+}
 if ($ssa_action === 'pagination') {
     wp_set_current_user(1);
     $test=$ssa_input['mock'];

@@ -96,10 +96,18 @@ trait SSA_Automatic {
         echo '<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>Testnet invoice</title><main style="max-width:42rem;margin:10vh auto;font:18px system-ui;overflow-wrap:anywhere"><h1>Stellar Testnet only</h1><p>Test tokens only. Do not send real funds.</p><h2>Invoice total '.esc_html($order->get_total()).' USDC</h2><p>Classic payment recipient</p><code>'.esc_html($route['account']).'</code><p>Required text memo</p><code>'.esc_html($route['memo']).'</code><p>Issuer</p><code>'.esc_html(self::ISSUER).'</code><p>This page shows the original total. Check earlier transfers before paying again.</p></main>';
         exit;
     }
-    private static function horizon($path) {
+    // Share only identical account pages at the same upper ledger within one cron invocation.
+    private static function horizon($path, &$batch=null) {
+        if(isset($batch['pages'][$path]))return json_decode($batch['pages'][$path],true,64,JSON_THROW_ON_ERROR);
         $response=wp_safe_remote_get(self::ROOT.$path,['timeout'=>10,'redirection'=>0,'limit_response_size'=>1048576]);
         if(is_wp_error($response)||wp_remote_retrieve_response_code($response)!==200)throw new RuntimeException();
-        return json_decode(wp_remote_retrieve_body($response),true,64,JSON_THROW_ON_ERROR);
+        $body=wp_remote_retrieve_body($response);
+        $data=json_decode($body,true,64,JSON_THROW_ON_ERROR);
+        if($batch!==null && count($batch['pages'])<256 && strlen($body)<=$batch['remaining']){
+            $batch['pages'][$path]=$body;
+            $batch['remaining']-=strlen($body);
+        }
+        return $data;
     }
     private static function amount($n) {
         return intdiv($n,10000000).'.'.str_pad((string)($n%10000000),7,'0',STR_PAD_LEFT);
@@ -118,10 +126,10 @@ trait SSA_Automatic {
         return false;
     }
     // Keep a fixed upper ledger even when new transactions arrive between pages.
-    private static function transactions($account,$from,$to,&$pages) {
+    private static function transactions($account,$from,$to,&$pages,&$batch) {
         $cursor=$from<<32;
         do {
-            $page=self::horizon('accounts/'.$account.'/transactions?order=asc&cursor='.$cursor.'&limit=30');
+            $page=self::horizon('accounts/'.$account.'/transactions?order=asc&cursor='.$cursor.'&limit=30',$batch);
             $rows=$page['_embedded']['records']??null;
             if(!is_array($rows) || !array_is_list($rows) || count($rows)>30)throw new RuntimeException();
             $pages++;
@@ -137,6 +145,10 @@ trait SSA_Automatic {
         }while(count($rows)===30);
     }
     static function scan($order) {
+        $single=null;
+        return self::scan_order($order,$single);
+    }
+    private static function scan_order($order,&$batch) {
         $id=$order->get_id();
         $route=$order->get_meta(self::ROUTE);
         $from=(int)$order->get_meta('_ssa_from');
@@ -144,12 +156,12 @@ trait SSA_Automatic {
         try{
             if(!$route || !$from || PHP_INT_SIZE<8 || $order->get_currency()!=='USDC')throw new RuntimeException();
             $due=self::units($order->get_total());
-            $root=self::horizon('');
+            $root=self::horizon('',$batch);
             $to=$root['history_latest_ledger']??0;
             if(($root['network_passphrase']??null)!=='Test SDF Network ; September 2015' ||
                 !is_int($to) || $to<$from || !is_int($root['history_elder_ledger']??null) ||
                 $root['history_elder_ledger']>$from || $from>2147483647) throw new RuntimeException();
-            foreach(self::transactions($route['account'],$from,$to,$pages) as $tx){
+            foreach(self::transactions($route['account'],$from,$to,$pages,$batch) as $tx){
                 if(($tx['memo_type']??null)!=='text' || ($tx['memo']??null)!==$route['memo'])continue;
                 $hash=$tx['hash']??'';
                 if(!preg_match('/^[a-f0-9]{64}$/D',$hash) || ($tx['successful']??null)!==true ||
@@ -185,9 +197,10 @@ trait SSA_Automatic {
         return $row;
     }
     static function tick() {
+        $batch=['pages'=>[],'remaining'=>8388608];
         foreach(array_keys(get_option(self::WATCH,[])) as $id){
             $order=wc_get_order($id);
-            if($order && $order->get_type()==='shop_order')self::scan($order);
+            if($order && $order->get_type()==='shop_order')self::scan_order($order,$batch);
         }
     }
     private static function summaries() {

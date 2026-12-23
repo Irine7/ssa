@@ -1,7 +1,7 @@
 import {reconcileWindow,reviewStatement,merchantRegister,reconcileShift} from "./reconcile-window.mjs";
 import {download,units} from "./report.mjs";
 import {batchRows,header,readBatch} from "./batch.mjs";
-import {compare} from "./study.mjs";
+import {compare,eventCases} from "./study.mjs?v=12";
 
 const el=id=>document.getElementById(id);
 const money=n=>n===null?"Unknown":units(n);
@@ -31,6 +31,9 @@ function study() {
     return row;
   }));
   el("study-csv").onclick=()=>download("ssa-study.csv",Object.keys(details[0]).join(","),details.map(d=>Object.values(d)));
+  const events=compare(reconcileWindow,eventCases());
+  table("events",events.scores.map(s=>[s.name,s.correct,s.falseClear]));
+  el("event-csv").onclick=()=>download("ssa-events.csv",Object.keys(events.details[0]).join(","),events.details.map(d=>Object.values(d)));
   el("run").onclick=study;
 }
 function shift(example) {

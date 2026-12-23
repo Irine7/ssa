@@ -46,6 +46,33 @@ if (process.env.SSA_WOO_PLUGIN_TEST === "1") {
   const pages=shop("pagination",{id:shop("create").id,mock});
   assert.deepEqual(pages,[["EXACT","100.0000000",2],["INCONCLUSIVE","",1],["INCONCLUSIVE","",2],["EXACT","100.0000000",2]]);
   console.log("31st transaction, missing page, repeated cursor and recovery passed");
+  const amounts=[[],["60"],["100"],["60","40"],["60","40","20"]];
+  const plans=Array.from({length:20},(_,i)=>amounts[i%5]!.map(v=>formatAmount(parseAmount(v))));
+  type Sample={phase:string;calls:{roots:number;pages:number;operations:number};ms:number;results:unknown[][]};
+  const load=shop<{woocommerce:string;php:string;runs:Sample[]}>("load",{id,mock,plans});
+  assert.deepEqual(load.runs.map(r=>r.phase),["separate","batch","repeat","gap","recovery"]);
+  const runs=load.runs.map(({results,...run})=>{
+    const gap=run.phase==="gap";
+    const expected=plans.map((values,i)=>{
+      const observed=values.map((v,j)=>({txHash:"load-"+i+"-"+j,opIndex:0,ledger:199,
+        units:String(parseAmount(v)),rail:"classic" as const,disposition:"ACCEPTED" as const}));
+      const {result,orderDifference}=reviewStatement([],observed,!gap,expectedUnits);
+      if(orderDifference===null)return ["INCONCLUSIVE","","pending",0];
+      const total=BigInt(result.observedUnits);
+      const status=!total?"WAITING":BigInt(orderDifference)<0n?"PARTIAL":orderDifference==="0"?"EXACT":"OVERPAYMENT";
+      return [status,formatAmount(total),"pending",values.length];
+    });
+    assert.deepEqual(results,expected);
+    if(!gap){
+      const count=run.phase==="separate"?20:1;
+      assert.deepEqual(run.calls,{roots:count,pages:101*count,operations:plans.flat().length});
+    }
+    return {...run,orders:results.length,matched:results.length,inconclusive:gap?results.length:0};
+  });
+  const stats={format:"ssa-woo-load/v1",source:"SYNTHETIC_HORIZON_IN_WORDPRESS",woocommerce:load.woocommerce,
+    php:load.php,transactions:3000,accountCount:1,plans,runs};
+  await writeFile(join(output,"woo-load.json"),JSON.stringify(stats,null,2)+"\n");
+  console.log("Shared account load and TypeScript comparison passed",JSON.stringify(runs));
   console.log("Plugin ZIP, access, history, UI and CSV passed on replayed HTTP data");
 }
 if(mode==="--auto" || mode==="--direct"){

@@ -80,6 +80,16 @@ function score(doc,sets){
       !a.skipped && a.answers.decision==="close" && t.expected.decision!=="close",...correct];
   });
 }
+function median(values){
+  if(!values.length)return null;
+  const sorted=[...values].sort((a,b)=>a-b),mid=Math.floor(values.length/2);
+  return (sorted[mid]+sorted[Math.floor((values.length-1)/2)])/2;
+}
+function saveJSON(name,data){
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
 function aggregate(files,sets){
   const ids=new Set(),rows=[];
   let rejected=0,excluded=0,a=0;
@@ -93,20 +103,44 @@ function aggregate(files,sets){
   }
   text("sample",ids.size+" independent files · A "+a+" · B "+(ids.size-a)+" · "+excluded+" repeats or internal runs · "+rejected+" invalid");
   get("metrics").replaceChildren();
-  get("export").hidden=!ids.size;
+  get("summary").hidden=get("export").hidden=!ids.size;
+  text("paired","");
   if(!ids.size)return;
+  const summary={format:"ssa-pilot-summary/v1",study:fmt,source:"self-reported files",manualFirst:a,ssaFirst:ids.size-a,
+    excluded,rejected,methods:{},eligiblePairs:0,reviewersWithPairs:0,medianSavedMs:null};
+  const deltas=[];
+  for(const id of ids){
+    const clean=rows.filter(r=>r[0]===id && r[7] && r[6]==="no");
+    const differences=[];
+    for(const manual of clean.filter(r=>r[3]==="manual")){
+      const assisted=clean.find(r=>r[3]==="SSA" && r[2].slice(1)===manual[2].slice(1));
+      if(assisted)differences.push(manual[4]-assisted[4]);
+    }
+    summary.eligiblePairs+=differences.length;
+    if(differences.length)deltas.push(median(differences));
+  }
+  summary.reviewersWithPairs=deltas.length;
+  summary.medianSavedMs=median(deltas);
+  text("paired",summary.eligiblePairs+" of "+ids.size*4+" matched pairs · "+deltas.length+
+    " reviewers with usable pairs · Median per-person time saved "+
+    (deltas.length?(summary.medianSavedMs/1000).toFixed(2)+" s":"unavailable")+
+    (ids.size<3 || !a || a===ids.size?" · Preliminary only. Include at least three reviewers and both starting orders.":""));
   for(const method of ["manual","SSA"]){
     const group=rows.filter(r=>r[3]===method);
     const times=group.filter(r=>!r[5]).map(r=>r[4]).sort((a,b)=>a-b);
     const n=times.length;
     const time=n?((times[(n-1)>>1]+times[n>>1])/2000).toFixed(1)+" s":"unavailable";
     const count=k=>group.filter(r=>r[k]===true).length;
+    summary.methods[method]={attempts:group.length,completed:n,skipped:group.length-n,medianCompletedMs:median(times),
+      correct:count(7),falseClose:count(8),decision:count(9),missing:count(10),duplicate:count(11),excess:count(12),
+      helped:group.filter(r=>r[6]==="yes").length};
     const line=document.createElement("p");
     line.textContent=method+" · Median completed time "+time+" · All answers correct "+count(7)+"/"+group.length+
       " · False closes "+count(8)+" · Missing row answers correct "+count(10)+" · Duplicate answers correct "+count(11)+
       " · Overpayment answers correct "+count(12)+" · Help "+group.filter(r=>r[6]==="yes").length+" · Unfinished "+count(5);
     get("metrics").append(line);
   }
+  get("summary").onclick=()=>saveJSON("ssa-pilot-summary.json",summary);
   get("export").onclick=()=>download("study.csv","session,arm,case,method,elapsed_ms,skipped,help,correct,false_close,decision_ok,missing_ok,duplicate_ok,excess_ok",rows);
 }
 try{
@@ -145,15 +179,17 @@ try{
   }
   form.onsubmit=e=>{e.preventDefault();complete(false);};
   get("skip").onclick=()=>complete(true);
-  get("download-pilot").onclick=()=>{
-    const a=document.createElement("a");
-    a.href=URL.createObjectURL(new Blob([JSON.stringify(session,null,2)],{type:"application/json"}));
-    a.download="ssa-study-"+session.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-  };
+  get("download-pilot").onclick=()=>saveJSON("ssa-study-"+session.id+".json",session);
+  let generation=0;
   get("imports").onchange=async e=>{
+    const ticket=++generation;
+    aggregate([],sets);
     const list=Array.from(e.target.files);
     if(list.length>50 || list.some(f=>f.size>32768)){aggregate([],sets);return text("sample","Use up to 50 files of 32 KiB each.");}
-    aggregate(await Promise.all(list.map(f=>f.text())),sets);
+    try{
+      const files=await Promise.all(list.map(f=>f.text()));
+      if(ticket===generation)aggregate(files,sets);
+    }catch{if(ticket===generation)text("sample","Could not read the selected files.");}
   };
   get("analysis").hidden=false;
   ready();

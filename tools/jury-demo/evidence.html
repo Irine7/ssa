@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA | Judge evidence</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./design/brand.css">
+  <link rel="stylesheet" href="./style.css?v=12">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./evidence.mjs"></script>
+</head>
+<body class="audit-page">
+  <header class="top">
+    <a class="brand" href="./index.html">SSA</a>
+    <nav class="lab-nav" aria-label="Evidence"><a href="#product">Product</a><a href="#innovation">Innovation</a><a href="#market">Market fit</a><a href="#code">Code</a></nav>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="lab evidence">
+    <section>
+      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 1.3.0</p>
+      <h1>Can you trust a matching total?</h1>
+      <p class="lead">SSA checks a store’s report against payments on Stellar. It can repair a copy of the report while keeping an overpaid order under review.</p>
+      <div class="actions"><a class="tour-link" href="./index.html?tour=1">Watch the 25-second case</a><a href="./index.html">Inspect the order</a></div>
+    </section>
+    <section id="product" class="panel">
+      <p class="eyebrow">01 / Working product · Recorded Testnet</p>
+      <h2>One WooCommerce invoice, three arrivals</h2>
+      <p>WordPress queried Horizon directly for order #36. The invoice was for 100 USDC. The plugin checked again after the last payment and kept the order pending at 120 USDC.</p>
+      <div id="receipts" class="facts" aria-live="polite">Loading receipts…</div>
+      <p>Each link opens a separate Stellar Expert transaction. The sandbox invoked the scheduled handler directly. No automatic delivery or refund. The <a href="./index.html?case=woo">delayed notification exercise</a> is a separate order.</p>
+      <div class="actions"><a href="./automatic-v13.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.3.0-hackathon/ssa-settlement.zip">Get the plugin ZIP</a></div>
+    </section>
+    <section id="innovation" class="panel">
+      <p class="eyebrow">02 / Innovation · Synthetic comparison</p>
+      <h2>When the operation number is not enough</h2>
+      <p>A sorted comparison by transaction, operation and amount ties SSA on 1,000 Classic examples. With two equal events in one operation, it misses 100 substitutions in 200 new examples. Adding event numbers brings it back to a tie.</p>
+      <p>SSA also identifies which row to remove and what to put back. A separate five-order exercise finds a receipt claimed by two orders.</p>
+      <div class="actions"><a href="./lab.html?view=study">Run both comparisons</a><a href="./lab.html?view=shift">Check the five orders</a><a href="./desk.html?view=proof">Verify the archives</a></div>
+    </section>
+    <section id="market" class="panel">
+      <p class="eyebrow">03 / Market fit · Read-only Mainnet research</p>
+      <h2>What would a hash-only import drop?</h2>
+      <p>We sampled 2,000 Horizon payment feed records per window on December 21, 22 and 23, 2026. We counted only successful direct payment operations, across all assets.</p>
+      <div id="observations" class="facts" aria-live="polite">Loading observations…</div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Starting ledger</th><th>Payments</th><th>Distinct hashes</th><th>Same amount, asset and recipient within hash</th></tr></thead><tbody id="windows"></tbody></table>
+      </div>
+      <p>The last column counts extra operations after the first in each matching group. Click a count for an example. A bulk payout can legitimately contain many operations. These short windows cannot establish merchant error rates, lost money or demand.</p>
+      <p>No independent merchant study results have been published. The eight-task study compares manual and assisted reviews. Test sessions are excluded. Results stay with the reviewer until shared.</p>
+      <div class="actions"><a href="./mainnet-study.json" download>Download observations</a><a href="https://github.com/Irine7/ssa/blob/v1.3.0-hackathon/tools/jury-demo/mainnet-study.mjs">Sampling method</a><a href="./pilot.html">Open the operator study</a></div>
+    </section>
+    <section id="code" class="panel">
+      <p class="eyebrow">04 / Code quality · Local WordPress load test</p>
+      <h2>Twenty orders share one recipient</h2>
+      <p>WooCommerce ran the installed plugin over 3,000 synthetic transactions. The test compares separate scans with one scheduled batch. Both use simulated Horizon responses.</p>
+      <div id="load" class="facts" aria-live="polite">Loading test results…</div>
+      <p>Page counts exclude network metadata and operation lookups. A missing page blocked confirmation on all 20 orders. Recovery and repeat scans agreed with the TypeScript calculation. Local timing cannot predict network speed.</p>
+      <div class="actions"><a href="./woo-load.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.3.0-hackathon#how-to-run">Reproduce this build</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
+    </section>
+    <section class="panel">
+      <h2>Scope of the evidence</h2>
+      <p>Settlement runs on Testnet. The WooCommerce plugin covers direct Classic Circle USDC with a text memo. Only the aggregate research above uses public Mainnet history. No store credentials, wallet signature or payment are required to review this page.</p>
+      <a href="./index.html">Return to the demo</a>
+    </section>
+  </main>
+</body></html>

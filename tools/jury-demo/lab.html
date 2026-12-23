@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./design/brand.css">
   <link rel="stylesheet" href="./style.css">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./lab.mjs"></script>
+  <script type="module" src="./lab.mjs?v=12"></script>
 </head>
 <body class="audit-page">
   <header class="top">
@@ -69,17 +69,24 @@
     </section>
     <section id="study" hidden>
       <h1>Which checks miss errors?</h1>
-      <p class="lead">1,000 synthetic reports. Four rules. The same inputs for each. Run the study in this tab without a network request.</p>
+      <p class="lead">Six rules check the same 1,000 synthetic reports. Two careful alternatives tie SSA. Try a second set where one operation contains two events.</p>
       <section class="panel"><div class="heading"><h2>Decisions</h2><button id="run">Run again</button></div>
         <div id="bars"></div>
         <div class="table-wrap"><table><thead><tr><th>Rule</th><th>Correct</th><th>Missed errors</th><th>False alarms</th><th>Gaps cleared</th><th>Unknown</th><th>Time, ms</th></tr></thead><tbody id="scores"></tbody></table></div>
         <p>300 valid reports, 600 errors and 100 history gaps. For a gap, only “unknown” counts as correct. Timing covers one local run and varies by device.</p>
         <div class="actions"><button id="study-csv" class="secondary">Download 1,000 decisions</button><a href="https://github.com/Irine7/ssa/blob/main/tools/jury-demo/study.mjs">View generator</a></div>
       </section>
+      <section class="panel">
+        <h2>Two events in one operation</h2>
+        <p>200 separate synthetic Soroban cases. Half record both events correctly. Half list event 0 twice and omit event 1 for the same amount. The transaction hash and operation number stay the same.</p>
+        <div class="table-wrap"><table><thead><tr><th>Rule</th><th>Correct / 200</th><th>Missed errors / 100</th></tr></thead><tbody id="events"></tbody></table></div>
+        <p>Event matching ties SSA again. SSA also identifies the rows to repair and checks the resulting copy.</p>
+        <div class="actions"><button id="event-csv" class="secondary">Download 200 decisions</button><a href="./evidence.html">See Mainnet observations</a></div>
+      </section>
       <section class="panel"><h2>Method and limits</h2>
-        <p>Amount compares the two sums. Hash compares sets of transaction IDs. Memo sums payments tagged for the order. SSA checks issuer, reference, coverage and individual operations. These are isolated rules, not competing products.</p>
+        <p>Amount compares the two sums. Hash compares sets of transaction IDs. Memo sums payments tagged for the order. Operation compares sorted lists of transaction IDs, operation numbers and amounts, preserving duplicates. Event adds the event number. Both apply the same reference, issuer and history filters as SSA. These are isolated rules, not competing products.</p>
         <p>Seed 1042 varies amounts within ten fixed patterns. Each pattern occurs 100 times. This checks expected behavior on designed cases. It cannot estimate real-world accuracy, demand or time saved.</p>
-        <div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Expected</th><th>Amount</th><th>Hash</th><th>Memo</th><th>SSA</th></tr></thead><tbody id="patterns"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Expected</th><th>Amount</th><th>Hash</th><th>Memo</th><th>Operation</th><th>Event</th><th>SSA</th></tr></thead><tbody id="patterns"></tbody></table></div>
       </section>
     </section>
   </main>

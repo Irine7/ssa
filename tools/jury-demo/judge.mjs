@@ -342,8 +342,8 @@ async function start(data) {
       link.href = "./index.html";
       link.textContent = "Matching totals case";
     }
-    const run=await (await fetch("./automatic.json")).json();
-    if(run.source!=="WORDPRESS_DIRECT_HORIZON" || run.id!==16)throw Error("Invalid plugin record");
+    const run=await (await fetch("./automatic-v13.json")).json();
+    if(run.source!=="WORDPRESS_DIRECT_HORIZON" || run.id!==36)throw Error("Invalid plugin record");
     for(const entry of run.snapshots){
       const row=document.createElement("li"),link=document.createElement("a");
       link.textContent=entry.result+" · "+entry.received.replace(/\.0+$/,"")+" USDC · Ledger "+entry.to;

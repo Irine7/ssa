@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { test, expect } from "vitest";
 import { reconcileShift, reconcileWindow } from "../../packages/domain/src/reconcile-window.ts";
-import { cases, compare } from "./study.mjs";
+import { cases, compare, eventCases } from "./study.mjs";
 import { batchRows, header, readBatch } from "./batch.mjs";
 
 const data=JSON.parse(readFileSync(new URL("../../fixtures/recorded/jury-shop/shift.json",import.meta.url)));
@@ -34,7 +34,11 @@ test("fixed patterns and baselines separate missed errors from cleared history g
   const {scores,details}=compare(reconcileWindow);
   expect(details).toHaveLength(1000);
   expect(scores.map(({correct,falseClear,falseAlarm,gapClear,unknown})=>[correct,falseClear,falseAlarm,gapClear,unknown]))
-    .toEqual([[500,400,0,100,0],[400,500,0,100,0],[600,300,0,100,0],[1000,0,0,0,100]]);
+    .toEqual([[500,400,0,100,0],[400,500,0,100,0],[600,300,0,100,0],...Array(3).fill([1000,0,0,0,100])]);
+});
+test("operation matching misses repeated events but event matching ties SSA",()=>{
+  expect(compare(reconcileWindow,eventCases()).scores.slice(-3).map(s=>[s.name,s.correct,s.falseClear]))
+    .toEqual([["Operation",100,100],["Event",200,0],["SSA",200,0]]);
 });
 import {compareHistory} from "./history.mjs";
 test("persistent review counts one operation once across reports and flags reuse across orders",()=>{
@@ -44,4 +48,16 @@ test("persistent review counts one operation once across reports and flags reuse
   expect(result.alerts.join(" ")).toContain("Shared claim");
   expect(result.orders[0].paid).toBe("1000000000");
   expect(()=>compareHistory([data,{...data,rows:[{...rows[0],covered:false}]}])).toThrow("Incomplete");
+});
+
+import {measure,windowAt} from "./mainnet-study.mjs";
+test("Mainnet study separates global, destination and equal-amount collisions",()=>{
+  const base={transaction_hash:"c".repeat(64),type:"payment",transaction_successful:true,asset_type:"native",to:"A",amount:"4"};
+  const result=measure([{}, {to:"B"},{amount:"7"},{to_muxed:"M"}, {},{type:"invoke_host_function"}].map((r,i)=>({...base,...r,id:String(i)})));
+  expect(result).toMatchObject({payments:5,hashes:1,hashOnlyOmissions:4,repeatedRecipient:2,repeatedAmount:1,equalExample:{operations:["0","4"]}});
+});
+test("reject truncated pages and stalled cursors",async()=>{
+  await expect(windowAt(1,async()=>({_embedded:{records:[]}}),1)).rejects.toThrow("Incomplete");
+  const row={id:"4294967297",paging_token:"4294967297"};
+  await expect(windowAt(1,async()=>({_embedded:{records:Array(200).fill(row)}}),1)).rejects.toThrow("cursor");
 });

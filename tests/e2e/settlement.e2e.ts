@@ -52,8 +52,18 @@ for (const width of [390, 1440]) test("judge routes at " + width, async ({ page 
   await expect(page.locator("#score")).toContainText("0 correct");
   await page.getByRole("link", { name: "Study" }).click();
   await page.locator("#run").click();
-  await expect(page.locator("#scores tr")).toHaveCount(4);
+  await expect(page.locator("#scores tr")).toHaveCount(6);
+  await expect(page.locator("#events tr")).toHaveCount(6);
+  await expect(page.locator("#events tr").nth(3).locator("td")).toHaveText(["Operation","100","100"]);
   await expect(page.locator("#patterns tr")).toHaveCount(10);
+  await fits();
+  await page.getByRole("link",{name:"See Mainnet observations"}).click();
+  await expect(page.locator("#observations strong")).toHaveText(["3,669","3,054","7"]);
+  await expect(page.locator("#windows a")).toHaveCount(2);
+  await expect(page.locator("#windows a").first()).toHaveAttribute("href",/public\/tx\/[a-f0-9]{64}$/);
+  await expect(page.locator("#receipts strong")).toHaveText(["60 USDC","100 USDC","120 USDC"]);
+  await expect(page.locator("#receipts a").last()).toHaveAttribute("href",/testnet\/tx\/[a-f0-9]{64}$/);
+  await expect(page.locator("#load strong")).toHaveText(["2,020","101","20 / 20"]);
   await fits();
   await page.goto(base + "index.html?case=woo");
   await page.locator("#check-order").click();
@@ -220,6 +230,7 @@ test("operator pilot records both arms, excludes internal runs and scores only u
     files.push(fixture());
     // Simulate file imports in an isolated browser. No participant data leaves this test.
     data.role="external";
+    for (const attempt of data.attempts) attempt.elapsedMs=attempt.method==="manual"?4000:1500;
     files.push(fixture(),fixture());
   }
   await page.goto(base+"pilot.html");
@@ -228,4 +239,16 @@ test("operator pilot records both arms, excludes internal runs and scores only u
   await expect(page.locator("#sample")).toContainText("2 independent files · A 1 · B 1 · 4 repeats or internal runs");
   await expect(page.locator("#metrics p")).toHaveCount(2);
   for(const line of await page.locator("#metrics p").allTextContents())expect(line).toContain("All answers correct 8/8");
+  await expect(page.locator("#paired")).toContainText("8 of 8 matched pairs");
+  const result=page.waitForEvent("download");
+  await page.locator("#summary").click();
+  const summary=JSON.parse((await import("node:fs")).readFileSync(await (await result).path(),"utf8"));
+  expect(summary).toMatchObject({medianSavedMs:2500,reviewersWithPairs:2,manualFirst:1,ssaFirst:1,excluded:4});
+  const single=JSON.parse(files[1]!.buffer.toString());
+  expect(JSON.stringify(summary)).not.toContain(single.id);
+  for(const a of single.attempts)a.help="yes";
+  await page.locator("#imports").setInputFiles({name:"help.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(single))});
+  await expect(page.locator("#paired")).toContainText("time saved unavailable");
+  await page.locator("#imports").setInputFiles(files[0]!);
+  await expect(page.locator("#summary")).toBeHidden();
 });

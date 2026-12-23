@@ -1,0 +1,47 @@
+{
+  "network": "TESTNET",
+  "source": "WORDPRESS_DIRECT_HORIZON",
+  "recipient": "GA7ISNVHNK3VSUIWQFGPBUUHYTIL6TUZ7GKJJVVNOAKPO52LZCEAFLZ3",
+  "id": 36,
+  "snapshots": [
+    {
+      "utc": "2026-12-23 18:53:57",
+      "expected": "100.00",
+      "received": "60.0000000",
+      "result": "PARTIAL",
+      "from": 6405675,
+      "to": 6405675,
+      "pages": 1,
+      "operations": {
+        "a33e5ba9e0daeeb32da548ec99769ebda09d71c8d7132717987f09803d3e7528#0": "60.0000000"
+      }
+    },
+    {
+      "utc": "2026-12-23 18:54:02",
+      "expected": "100.00",
+      "received": "100.0000000",
+      "result": "EXACT",
+      "from": 6405675,
+      "to": 6405676,
+      "pages": 1,
+      "operations": {
+        "a33e5ba9e0daeeb32da548ec99769ebda09d71c8d7132717987f09803d3e7528#0": "60.0000000",
+        "b5a908b6800414ff1c813f0750aad4a1888b68271d0036646fe54dcf19912034#0": "40.0000000"
+      }
+    },
+    {
+      "utc": "2026-12-23 18:54:13",
+      "expected": "100.00",
+      "received": "120.0000000",
+      "result": "OVERPAYMENT",
+      "from": 6405675,
+      "to": 6405678,
+      "pages": 1,
+      "operations": {
+        "a33e5ba9e0daeeb32da548ec99769ebda09d71c8d7132717987f09803d3e7528#0": "60.0000000",
+        "b5a908b6800414ff1c813f0750aad4a1888b68271d0036646fe54dcf19912034#0": "40.0000000",
+        "d6170f018ee115f61095a3796a90978fb5afc0ef62e6b44baceb2baa9d61d1ea#0": "20.0000000"
+      }
+    }
+  ]
+}

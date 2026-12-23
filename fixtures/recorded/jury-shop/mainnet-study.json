@@ -1,0 +1,81 @@
+{
+  "format": "ssa-mainnet-study/v1",
+  "source": "https://horizon.stellar.org/payments",
+  "windows": [
+    {
+      "start": 66110000,
+      "first": "2026-12-21T08:23:05Z",
+      "last": "2026-12-21T08:24:55Z",
+      "lastCursor": "283940382428672005",
+      "records": 2000,
+      "payments": 1321,
+      "hashes": 180,
+      "hashOnlyOmissions": 1141,
+      "repeatedRecipient": 38,
+      "repeatedAmount": 2,
+      "example": {
+        "hash": "5fed967eae9786554dd67180e1dc1f7eed32ab191b645945142973493702deba",
+        "operations": [
+          "283940287938715649",
+          "283940287938715651"
+        ]
+      },
+      "equalExample": {
+        "hash": "6aa97ece155ba1dbb05a259bb427e8cfeb4d9629be72d218d0219baa2eacc80a",
+        "operations": [
+          "283940335183630341",
+          "283940335183630353"
+        ]
+      },
+      "orderedIdDigest": "fb0d5c9c5cf9d38b10cf0f038a2f6f8e7d0bf7cc896df8d80dbdc532740298da"
+    },
+    {
+      "start": 66130000,
+      "first": "2026-12-22T12:09:58Z",
+      "last": "2026-12-22T12:10:38Z",
+      "lastCursor": "284026221645115416",
+      "records": 2000,
+      "payments": 1705,
+      "hashes": 133,
+      "hashOnlyOmissions": 1572,
+      "repeatedRecipient": 15,
+      "repeatedAmount": 0,
+      "example": {
+        "hash": "f4ea80c87eb850c4aef9c77b1ad62cebaed1901e09fca99dc335b9978811094b",
+        "operations": [
+          "284026187284545537",
+          "284026187284545538"
+        ]
+      },
+      "equalExample": null,
+      "orderedIdDigest": "1051b2b862c994cd2a3821165a64539696677212584c51783c26596d1b3954e8"
+    },
+    {
+      "start": 66150000,
+      "first": "2026-12-23T15:56:53Z",
+      "last": "2026-12-23T15:58:23Z",
+      "lastCursor": "284112163940401153",
+      "records": 2000,
+      "payments": 643,
+      "hashes": 302,
+      "hashOnlyOmissions": 341,
+      "repeatedRecipient": 83,
+      "repeatedAmount": 5,
+      "example": {
+        "hash": "c76d57f17f155bc2acd1aa7f48ee69908ad21e11b6b256bc88841ccd9230a058",
+        "operations": [
+          "284112086630535169",
+          "284112086630535170"
+        ]
+      },
+      "equalExample": {
+        "hash": "d69d6734559026a3321985e34e503cc9c58429dcba8788145f3282096165166d",
+        "operations": [
+          "284112112400826380",
+          "284112112400826382"
+        ]
+      },
+      "orderedIdDigest": "0e66bab69e3b832d9c82c543c8dc34021fdce2bc2809f2bd8c91b7e06845b1fb"
+    }
+  ]
+}

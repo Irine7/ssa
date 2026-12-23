@@ -24,8 +24,24 @@ export function cases() {
 }
 const sum = rows => rows.reduce((v,r)=>v+BigInt(r.units),0n);
 const decide = ok => ok ? "PASS" : "FLAG";
-export function compare(reconcileWindow) {
-  const inputs = cases();
+// Independently compare sorted multisets. Keep multiplicity and use identical coverage and asset rules.
+function exact({network,report,covered},events){
+  if(!covered)return "UNKNOWN";
+  const keys=rows=>rows.map(r=>JSON.stringify([r.txHash,r.opIndex,events?r.eventIndex:null,r.units])).sort();
+  const actual=keys(network.filter(r=>r.memo==="shop" && r.issuer==="target"));
+  const saved=keys(report);
+  return decide(actual.length===saved.length && actual.every((k,i)=>k===saved[i]));
+}
+export function eventCases(){
+  return Array.from({length:200},(_,i)=>{
+    const op={txHash:"event-"+i,opIndex:0,memo:"shop",issuer:"target",units:String((i+1)*10000000)};
+    const network=[0,1].map(eventIndex=>({...op,eventIndex}));
+    const changed=i%2===1;
+    const report=[network[0],network[changed?0:1]].map(({txHash,opIndex,eventIndex,units})=>({txHash,opIndex,eventIndex,units}));
+    return {family:changed?"Repeat event":"Distinct events",network,report,covered:true,expected:changed?"FLAG":"PASS"};
+  });
+}
+export function compare(reconcileWindow,inputs=cases()) {
   const methods = {
     Amount: ({network,report})=> decide(sum(network)===sum(report)),
     Hash: ({network,report})=> {
@@ -34,8 +50,10 @@ export function compare(reconcileWindow) {
       return decide(actual.size===claimed.size && [...actual].every(id=>claimed.has(id)));
     },
     Memo: ({network,report})=> decide(sum(network.filter(op=>op.memo==="shop"))===sum(report)),
+    Operation: input=>exact(input,false),
+    Event: input=>exact(input,true),
     SSA: ({network,report,covered})=>{
-      const observed = network.map(op=>({...op,rail:"classic",ledger:1,disposition:op.memo!=="shop"?"WRONG_REFERENCE":
+      const observed = network.map(op=>({...op,rail:op.eventIndex===undefined?"classic":"sac",ledger:1,disposition:op.memo!=="shop"?"WRONG_REFERENCE":
         op.issuer!=="target"?"WRONG_ASSET":"ACCEPTED"}));
       const {outcome} = reconcileWindow(report,observed,covered);
       return outcome==="INCONCLUSIVE"?"UNKNOWN":decide(outcome==="MATCH");

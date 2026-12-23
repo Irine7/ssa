@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./design/brand.css">
   <link rel="stylesheet" href="./style.css">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./pilot.mjs?v=11"></script>
+  <script type="module" src="./pilot.mjs?v=12"></script>
 </head>
 <body>
   <header class="top">
@@ -22,7 +22,7 @@
     <section class="panel" id="intro">
       <h2>Before you start</h2>
       <p>Each row represents one payment identified by its operation number. Count it once. A report can be accurate even when the customer paid too much. An incomplete history cannot confirm the total.</p>
-      <p>Use the table, a spreadsheet or Stellar Expert on manual tasks. SSA checks the same records automatically on its tasks. The timer includes time outside this tab. Choose “I can’t finish” if needed. No answers are revealed during the study.</p>
+      <p>Choose your role to enable Start. Use the table, a spreadsheet or Stellar Expert on manual tasks. SSA provides suggestions on assisted tasks. The timer includes time outside this tab. Choose “I can’t finish” if needed. Scores stay hidden during the study.</p>
       <label>I am participating as<select id="role" required><option value="">Choose one</option><option value="external">Independent reviewer</option><option value="team">Team member</option><option value="qa">Software test</option></select></label>
       <p>No login, names or wallet. Answers and timings stay here until you download and share the JSON. Reloading discards this session.</p>
     </section>
@@ -56,9 +56,15 @@
     <p id="error" role="alert"></p>
     <details id="analysis" class="panel" hidden>
       <summary>Organizer · Compare returned files</summary>
+      <h3>Plan a small pilot</h3>
+      <p>Alternate A and B across 3 to 5 independent reviewers. Send one link per person. Ask for the downloaded file and permission to use anonymous totals. Keep one attempt per person.</p>
+      <div class="other-tools"><a href="?order=a">A · Manual first</a><a href="?order=b">B · SSA first</a></div>
       <p>Open completed v3 JSON files here. Only independent reviews count. Files are self-reported. Check for repeat participants separately.</p>
       <input id="imports" type="file" accept=".json" multiple aria-label="Review files">
       <p id="sample"></p><div id="metrics"></div>
+      <p id="paired" role="status"></p>
+      <p>Pair the same scenario for each reviewer. Time saved is manual minus assisted time for pairs completed correctly without help. A negative value means SSA took longer. Include all attempts in error counts. Small samples and practice effects limit interpretation.</p>
+      <button id="summary" hidden>Download anonymous summary</button>
       <button id="export" hidden>Export individual results CSV</button>
     </details>
   </main>

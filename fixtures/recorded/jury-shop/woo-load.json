@@ -1,0 +1,136 @@
+{
+  "format": "ssa-woo-load/v1",
+  "source": "SYNTHETIC_HORIZON_IN_WORDPRESS",
+  "woocommerce": "11.4.1",
+  "php": "8.3.38",
+  "transactions": 3000,
+  "accountCount": 1,
+  "plans": [
+    [],
+    [
+      "60.0000000"
+    ],
+    [
+      "100.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000",
+      "20.0000000"
+    ],
+    [],
+    [
+      "60.0000000"
+    ],
+    [
+      "100.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000",
+      "20.0000000"
+    ],
+    [],
+    [
+      "60.0000000"
+    ],
+    [
+      "100.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000",
+      "20.0000000"
+    ],
+    [],
+    [
+      "60.0000000"
+    ],
+    [
+      "100.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000"
+    ],
+    [
+      "60.0000000",
+      "40.0000000",
+      "20.0000000"
+    ]
+  ],
+  "runs": [
+    {
+      "phase": "separate",
+      "calls": {
+        "roots": 20,
+        "pages": 2020,
+        "operations": 28
+      },
+      "ms": 124.9,
+      "orders": 20,
+      "matched": 20,
+      "inconclusive": 0
+    },
+    {
+      "phase": "batch",
+      "calls": {
+        "roots": 1,
+        "pages": 101,
+        "operations": 28
+      },
+      "ms": 60.2,
+      "orders": 20,
+      "matched": 20,
+      "inconclusive": 0
+    },
+    {
+      "phase": "repeat",
+      "calls": {
+        "roots": 1,
+        "pages": 101,
+        "operations": 28
+      },
+      "ms": 54.9,
+      "orders": 20,
+      "matched": 20,
+      "inconclusive": 0
+    },
+    {
+      "phase": "gap",
+      "calls": {
+        "roots": 1,
+        "pages": 119,
+        "operations": 0
+      },
+      "ms": 103.5,
+      "orders": 20,
+      "matched": 20,
+      "inconclusive": 20
+    },
+    {
+      "phase": "recovery",
+      "calls": {
+        "roots": 1,
+        "pages": 101,
+        "operations": 28
+      },
+      "ms": 103.3,
+      "orders": 20,
+      "matched": 20,
+      "inconclusive": 0
+    }
+  ]
+}
