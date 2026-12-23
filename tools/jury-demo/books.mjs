@@ -1,21 +1,44 @@
 import {decimal,parseClassic} from "./report.mjs";
 
-// Restricted to the two-posting hledger journal produced by the published CSV rules.
+// No executable directives. Validate every entry before selecting the requested order.
 export function readJournal(text,order,date){
-  if(typeof text!=="string" || text.length>32768 || !text.trim())throw Error("Invalid journal");
-  return text.trim().split(/\n\s*\n/).map(entry=>{
-    const m=/^(\d{4}-\d\d-\d\d) (WC-\d+)_(\w{64})_(\d{1,2})\n +assets:stellar +USDC([\d.]+)\n +income:store +USDC-\5$/.exec(entry);
-    if(!m || m[1]!==date || m[2]!==order || !/^[a-f0-9]{64}$/.test(m[3]) || !decimal(m[5]))throw Error("Unexpected journal entry");
-    return {txHash:m[3],opIndex:Number(m[4]),units:decimal(m[5])};
-  });
+  if(typeof text!=="string" || new TextEncoder().encode(text).length>32768 || !text.trim())throw Error("Invalid journal");
+  const rows=[];
+  const lines=text.replace(/\r\n/g,"\n").split("\n").filter(l=>l.trim()&&!/^\s*[;#]/.test(l));
+  const posting=/^[ \t]+([a-zA-Z0-9_:.-]+)[ \t]+(?:USDC[ \t]*(-?[\d.]+)|(-?[\d.]+)[ \t]*USDC)[ \t]*$/;
+  for(let i=0;i<lines.length;i+=3){
+    const header=/^(\d{4}-\d\d-\d\d)[ \t]+([a-zA-Z0-9][a-zA-Z0-9_-]{0,59})_([a-f0-9]{64})_(0|[1-9]\d?)[ \t]*$/.exec(lines[i]);
+    const a=posting.exec(lines[i+1]??""),b=posting.exec(lines[i+2]??"");
+    const amount=a&&decimal(a[2]??a[3]),counter=b&&(b[2]??b[3]);
+    if(!header||!a||!b||!amount||a[1]===b[1]||!counter.startsWith("-")||decimal(counter.slice(1))!==amount||
+       !Number.isFinite(Date.parse(header[1]))||new Date(header[1]).toISOString().slice(0,10)!==header[1]||
+       (date&&(header[1]!==date||header[2]!==order||a[1]!=="assets:stellar"||b[1]!=="income:store")))
+      throw Error("Unsupported or unbalanced journal entry "+(i/3+1)+". Check the journal format.");
+    if(header[2]===order)rows.push({txHash:header[3],opIndex:Number(header[4]),units:amount});
+  }
+  if(!rows.length||rows.length>30)throw Error("Select an order with 1 to 30 journal entries.");
+  return rows;
 }
+
+// The store sets the review interval. CSV dates can never narrow an explicit interval.
+export function statement(text,order,start,end){
+  const csv=text.startsWith("order,");
+  const data=csv?parseClassic(text):null;
+  if(csv&&!order&&!start&&!end)return {...data,unbound:true};
+  if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}$/.test(order)||![start,end].every(x=>/^[1-9]\d{0,8}$/.test(x))||
+    +end<+start||+end-+start>=100)throw Error("Enter the store order ID and 1 to 100 ledgers from the store scan.");
+  if(csv&&data.order!==order)throw Error("The report belongs to another order.");
+  return {order,from:+start,to:+end,report:csv?data.report:readJournal(text,order),
+    rangeChanged:csv&&(data.from!==+start||data.to!==+end)};
+}
+
 export function readCase(data,review){
   const {order,from,to,report}=parseClassic(data.operationCsv);
   const scope=data.scope;
   if(data.format!=="ssa-books/v1" || data.network!=="TESTNET" || data.source!=="WORDPRESS_DIRECT_HORIZON" ||
     order!=="WC-"+data.id || from!==scope.from || to!==scope.to || !/^[a-f0-9]{24}$/.test(scope.memo) ||
     !/^G[A-Z2-7]{55}$/.test(scope.account) || report.length!==3 || data.observed.length!==3 ||
-    data.due!=="1000000000" || data.observed.some((o,i)=>o.txHash!==report[i].txHash ||
+    !(/^[1-9]\d{0,18}$/.test(data.due)) || data.observed.some((o,i)=>o.txHash!==report[i].txHash ||
       o.opIndex!==report[i].opIndex || o.units!==report[i].units || o.disposition!=="ACCEPTED" ||
       o.rail!=="classic" || !Number.isSafeInteger(o.ledger) || o.ledger<from || o.ledger>to))throw Error("Inconsistent store record");
   const lines=data.operationCsv.trim().split("\n").slice(1).map(row=>{
@@ -29,7 +52,7 @@ export function readCase(data,review){
   const check=journal=>review(readJournal(journal,order,data.date),data.observed,true,data.due);
   const result=check(data.delayed.journal);
   if(check(data.control.journal).result.outcome!=="MATCH" || result.result.outcome!=="MISMATCH" ||
-     result.result.reportedUnits!==data.due || result.orderDifference!=="200000000" ||
+     result.orderDifference!==String(BigInt(result.result.observedUnits)-BigInt(data.due)) ||
      result.changes.map(c=>c.action).join(",")!=="REMOVE_DUPLICATE,ADD_MISSING" ||
      review(result.copy,data.observed,true,data.due).result.outcome!=="MATCH")throw Error("Unexpected accounting result");
   return result;

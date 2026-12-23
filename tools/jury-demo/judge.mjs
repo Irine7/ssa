@@ -339,7 +339,7 @@ async function start(data) {
     get("question").textContent = "WooCommerce logged 100 USDC. What did it miss?";
     get("pitch").textContent = "Replay a test store order with one notification held back. Check its payment log against Stellar.";
     for (const link of document.querySelectorAll('a[href="./index.html?case=woo"]')) {
-      link.href = "./index.html";
+      link.href = "./audit.html";
       link.textContent = "Matching totals case";
     }
     const run=await (await fetch("./books.json")).json();

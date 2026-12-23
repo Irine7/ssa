@@ -2,24 +2,26 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
 defined('ABSPATH') || exit;
 require_once __DIR__.'/automatic.php';
+require_once __DIR__.'/journal.php';
 register_activation_hook(__FILE__,static function(){
     if(get_option(SSA_Settlement::WATCH,[]) && !wp_next_scheduled(SSA_Settlement::JOB))
         wp_schedule_event(time()+60,'hourly',SSA_Settlement::JOB);
 });
 register_deactivation_hook(__FILE__,static function(){ wp_clear_scheduled_hook(SSA_Settlement::JOB); });
 final class SSA_Settlement {
-    use SSA_Automatic;
+    use SSA_Automatic, SSA_Journal;
     const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
     const HISTORY = '_ssa_testnet_history';
     const ROUTE = '_ssa_testnet_route';
     static function boot() {
         self::automation();
+        add_action('admin_post_ssa_journal',[self::class,'journal_post']);
         add_action('before_woocommerce_init', static function () {
             if (class_exists('Automattic\WooCommerce\Utilities\FeaturesUtil')) {
                 Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
@@ -63,6 +65,7 @@ final class SSA_Settlement {
         if (!$id) { echo '</div>'; return; }
         $order = self::order($id);
         self::controls($order);
+        self::journal_form($order);
         $route = $order->get_meta(self::ROUTE);
         echo '<h2>Order #' . $id . ' · ' . esc_html($order->get_total()) . ' USDC</h2>';
         echo '<p>Use recipient and text memo from your invoice. The first successful lookup fixes them for this order. A match does not establish full payment history.</p>';

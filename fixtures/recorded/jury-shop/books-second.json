@@ -1,0 +1,107 @@
+{
+  "format": "ssa-books/v1",
+  "network": "TESTNET",
+  "source": "WORDPRESS_DIRECT_HORIZON",
+  "id": 38,
+  "scope": {
+    "account": "GCEGLQHZK2DUAOVFGSPFK4DDVIWFNFVRDNE2MRBF34OY7SSZNEIGQAVA",
+    "memo": "3b2f342c2a13f78f8d92c83f",
+    "from": 6406521,
+    "to": 6406526
+  },
+  "due": "600000000",
+  "operationCsv": "order,from_ledger,to_ledger,transaction_hash,operation_index,amount_usdc\nWC-38,6406521,6406526,7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228,0,40.0000000\nWC-38,6406521,6406526,e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c,0,20.0000000\nWC-38,6406521,6406526,da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5,0,60.0000000\n",
+  "snapshots": [
+    {
+      "utc": "2026-12-23 20:04:28",
+      "expected": "60.00",
+      "received": "40.0000000",
+      "result": "PARTIAL",
+      "from": 6406521,
+      "to": 6406521,
+      "pages": 1,
+      "operations": {
+        "7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228#0": "40.0000000"
+      }
+    },
+    {
+      "utc": "2026-12-23 20:04:40",
+      "expected": "60.00",
+      "received": "60.0000000",
+      "result": "EXACT",
+      "from": 6406521,
+      "to": 6406523,
+      "pages": 1,
+      "operations": {
+        "7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228#0": "40.0000000",
+        "e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c#0": "20.0000000"
+      }
+    },
+    {
+      "utc": "2026-12-23 20:04:50",
+      "expected": "60.00",
+      "received": "120.0000000",
+      "result": "OVERPAYMENT",
+      "from": 6406521,
+      "to": 6406525,
+      "pages": 1,
+      "operations": {
+        "7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228#0": "40.0000000",
+        "e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c#0": "20.0000000",
+        "da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5#0": "60.0000000"
+      }
+    }
+  ],
+  "independentFeed": true,
+  "observed": [
+    {
+      "txHash": "7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228",
+      "opIndex": 0,
+      "ledger": 6406521,
+      "units": "400000000",
+      "disposition": "ACCEPTED",
+      "rail": "classic"
+    },
+    {
+      "txHash": "e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c",
+      "opIndex": 0,
+      "ledger": 6406523,
+      "units": "200000000",
+      "disposition": "ACCEPTED",
+      "rail": "classic"
+    },
+    {
+      "txHash": "da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5",
+      "opIndex": 0,
+      "ledger": 6406525,
+      "units": "600000000",
+      "disposition": "ACCEPTED",
+      "rail": "classic"
+    }
+  ],
+  "date": "2026-12-23",
+  "version": "hledger 1.32.3",
+  "rules": "fields date,description,amount\naccount1 assets:stellar\naccount2 income:store\ncurrency USDC\n",
+  "control": {
+    "first": "2026-12-23,WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0,40.0000000\n2026-12-23,WC-38_e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c_0,20.0000000\n",
+    "full": "2026-12-23,WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0,40.0000000\n2026-12-23,WC-38_e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c_0,20.0000000\n2026-12-23,WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0,60.0000000\n",
+    "firstJournal": "\n2026-12-23 WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0\n    assets:stellar     USDC40.0000000\n    income:store      USDC-40.0000000\n\n2026-12-23 WC-38_e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c_0\n    assets:stellar     USDC20.0000000\n    income:store      USDC-20.0000000\n",
+    "journal": "\n2026-12-23 WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0\n    assets:stellar     USDC40.0000000\n    income:store      USDC-40.0000000\n\n2026-12-23 WC-38_e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c_0\n    assets:stellar     USDC20.0000000\n    income:store      USDC-20.0000000\n\n2026-12-23 WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0\n    assets:stellar     USDC60.0000000\n    income:store      USDC-60.0000000\n",
+    "repeatUnchanged": true
+  },
+  "delayed": {
+    "first": "2026-12-23,WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0,40.0000000\n2026-12-23,WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0,60.0000000\n",
+    "full": "2026-12-23,WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0,40.0000000\n2026-12-23,WC-38_e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c_0,20.0000000\n2026-12-23,WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0,60.0000000\n",
+    "firstJournal": "\n2026-12-23 WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0\n    assets:stellar     USDC40.0000000\n    income:store      USDC-40.0000000\n\n2026-12-23 WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0\n    assets:stellar     USDC60.0000000\n    income:store      USDC-60.0000000\n",
+    "journal": "\n2026-12-23 WC-38_7492b63b1496b7773978063b79dd5a8ba7a23845830af67de000cd6af2fe2228_0\n    assets:stellar     USDC40.0000000\n    income:store      USDC-40.0000000\n\n2026-12-23 WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0\n    assets:stellar     USDC60.0000000\n    income:store      USDC-60.0000000\n\n2026-12-23 WC-38_da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5_0\n    assets:stellar     USDC60.0000000\n    income:store      USDC-60.0000000\n",
+    "repeatUnchanged": true
+  },
+  "store": {
+    "version": "11.4.1",
+    "note": "SSA Testnet · WC-38 · Journal 160.0000000 USDC · Verified 120.0000000 USDC · Review excess 60.0000000 USDC. Duplicate da683b1e4394feeebd1b50e9063599fcfb1d35a315d3ed7b607a3eacb2b72fd5#0 (60.0000000). Missing e8fe735b280209d59ee241ed02d3a0c6870410ca21b84e4cb110d45608d0066c#0 (20.0000000). Review only. Ledgers 6406521 to 6406527.",
+    "status": "pending",
+    "paid": false,
+    "noteId": 93,
+    "repeatNoteId": 93
+  }
+}

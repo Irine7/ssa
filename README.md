@@ -1,6 +1,6 @@
 # Stablecoin Settlement Assurance
 
-[Store replay](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/case) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence) · [25-second walkthrough](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/?tour=1) · [Judge demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Daily close](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=shift) · [7 challenges](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=challenge) · [Study](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=study) · [WooCommerce ZIP](https://github.com/Irine7/ssa/releases/download/v1.4.0-hackathon/ssa-settlement.zip) · [CI runs](https://github.com/Irine7/ssa/actions/workflows/ci.yml)
+[Store replay](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/case) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence) · [25-second walkthrough](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/?tour=1) · [Judge demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Daily close](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=shift) · [7 challenges](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=challenge) · [Study](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=study) · [WooCommerce ZIP](https://github.com/Irine7/ssa/releases/download/v1.5.0-hackathon/ssa-settlement.zip) · [CI runs](https://github.com/Irine7/ssa/actions/workflows/ci.yml)
 
 SSA helps merchants and payment operations teams reconcile payment reports against Stellar. It identifies duplicate and missing payments even when totals agree. An operator can recheck a corrected copy and review an overpayment separately. The local API creates orders and reads settlement records from PostgreSQL. An isolated CLI can also probe Stellar Testnet. SSAUSD is a Testnet demo asset with no backing or monetary value. A positive suggestion never triggers fulfillment.
 
@@ -8,9 +8,9 @@ The original SSA source is proprietary. See the [copyright notice](COPYRIGHT.md)
 
 ## Store replay
 
-[Replay WooCommerce order WC-36](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/case). The invoice is 100 USDC. The journal also shows 100. Click **Check against Stellar receipts** and compare the two imports. Select **Recheck a corrected copy**. All three payments match, but the order stays pending with 20 USDC excess. The optional online check reads Horizon Testnet for ledgers 6406101 to 6406105.
+[Replay WooCommerce order WC-36](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/case). The invoice is 100 USDC. The journal also shows 100. Click **Check against Stellar receipts** and compare the two imports. Select **Recheck a corrected copy**. All three payments match, but the order stays pending with 20 USDC excess. The optional online check reads Horizon Testnet for ledgers 6406510 to 6406514.
 
-WordPress read real Testnet receipts of [60](https://stellar.expert/explorer/testnet/tx/2bd1b0780d3a1be5fcbc2a397ea79315b315dfa249cc4765dbc954cd1b2e8d50), [40](https://stellar.expert/explorer/testnet/tx/97b42654171d85b47e471513ae220e17fdc6538ff960a5484675f1d1749161a9) and [20 USDC](https://stellar.expert/explorer/testnet/tx/746631cec96ee43630c6f1ba6b62a8fdd7bfdf23c6ec9c24f10eee6fc8c74eb2). The plugin exported their operation keys. We used those keys in the transaction descriptions for hledger 1.32.3, the Debian trixie package. Both runs use the same CSV rules, date, path within each run and final input. A third import left both journals unchanged.
+WordPress read real Testnet receipts of [60](https://stellar.expert/explorer/testnet/tx/6e89423e9f1cbcae329d635bb029b5e09554809094d813bfa07227204ab8d969), [40](https://stellar.expert/explorer/testnet/tx/55078fc47c410c77ab8e2daccd1ad941ada5568d75c9936f10d69c318c7362f5) and [20 USDC](https://stellar.expert/explorer/testnet/tx/0c4484c4bd45b6645b6948e550c18f4a604d5c6c6101a9d0abf4f94e4cb866c8). A separate read of the same Testnet account supplied the accounting feed to hledger 1.32.3. We checked the operation keys and amounts against the WordPress export. Both runs use the same CSV rules, date, path within each run and final input. A third import left both journals unchanged.
 
 | Scenario | First CSV | Updated CSV | Actual journal | SSA |
 |---|---|---|---|---|
@@ -25,11 +25,37 @@ With Node 24, pnpm dependencies installed and Docker running, repeat the compari
 sh tools/woocommerce/accounting.sh replay
 ```
 
-Optional `sh tools/woocommerce/accounting.sh capture output/testnet/new-store` runs the entire sandbox with disposable wallets and fresh Testnet payments. Use a new folder. It needs the WooCommerce sandbox prerequisites below. All three payments must occur on the same UTC date. The other demo orders below are separate exercises.
+Optional `sh tools/woocommerce/accounting.sh capture output/testnet/new-store` runs the entire sandbox with disposable wallets and fresh Testnet payments. Use a new folder. It needs the WooCommerce sandbox prerequisites below. Each group of three payments must occur on one UTC date. The other demo orders below are separate exercises.
 
-## Full Orbit judge demo
+### Try to break the report
 
-[Open the judge demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/). The merchant report and Stellar both show 120 USDC on a 100 USDC order. Are the rows correct?
+On the [home page](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) choose **Edit the report yourself** and **Swap two receipt IDs**. Check your changes. The total stays at 120 and all identifiers are present, but the amounts are on the wrong rows. The editor only changes a browser copy. **When did the order look paid?** replays actual store snapshots. The order reached 100 before another 20 arrived. A match only holds through the last ledger checked.
+
+[Check WC-38](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/check?order=38) uses a separate 60 USDC invoice and a different account. Receipts of 40, 20 and 60 add up to 120. The delayed journal shows 40, 60 and 60. The accounting error is 40, while the excess over the invoice is 60. See [both imports and the private note](fixtures/recorded/jury-shop/books-second.json). In both tests WordPress already tracked receipts before the journal review. The plugin scanned again and wrote the discrepancies into a private note. Running the same review twice returned the same note ID. This is a sandbox experiment, with no measured effect on shipments.
+
+### Import a store journal
+
+Use **Check a file** for your own export. Enter the order ID, its first and last ledgers, merchant account, invoice total and text memo from a separate store record. The scan uses those bounds even when CSV metadata differs. Without independent bounds a CSV check only covers the declared range. A journal always requires the store interval. The browser reads up to 100 ledgers and 30 successful account transactions, with at most 30 report rows and 32 KiB. It handles direct Circle USDC Testnet payments with an exact text memo. Only the address and ledger query go to Horizon for transaction lookup. The file stays local.
+
+Use one dated hledger description per receipt, formatted as ORDER_HASH_INDEX, with the full lowercase transaction hash and zero-based operation index. The positive posting comes first and the other posting must balance it in USDC. The reader accepts different dates and multiple orders, validating the whole file before selecting the order. Include explicit amounts and single-word account paths. Split postings, arbitrary descriptions, directives, prices and other currencies require conversion before import. Unknown payment IDs need manual review. **Recheck proposed copy** checks the same receipts before allowing CSV export. No changes are written to the source journal.
+
+For a monitored WooCommerce order, open **WooCommerce > Stellar Settlement** and paste the journal in **Check an hledger journal**. Use WC- followed by the order number as the ID. The plugin checks permissions, runs a fresh Testnet scan and records the differences in a private order note. The public website has no write access to your shop.
+
+### Compare repairs
+
+[Run the comparison](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence#repairs) or run `pnpm study`. Download all inputs and 180 method results on the page. [Cases and scoring](https://github.com/Irine7/ssa/blob/78973d98cc419853b71e5e2b69474f82cab46268/tools/jury-demo/repair-plan.mjs) were committed locally before the scoring run and published with this release. These are authored synthetic tests, not an independent sample. Each method receives preclassified observations. The operation and event baselines compare sorted multisets and can rebuild from unambiguous known keys.
+
+| Method | Correct / 60 | False matches | Safe repairs / 42 mismatches | Unresolved mismatches | Rows in unresolved reports |
+|---|---:|---:|---:|---:|---:|
+| Operation | 54 | 6 | 18 | 24 | 69 |
+| Event | 60 | 0 | 36 | 6 | 18 |
+| SSA | 60 | 0 | 36 | 6 | 18 |
+
+All methods stopped on six history gaps and missed zero of 18 observable overpayments. No proposed repair was incorrect or changed again on recheck. Event and SSA tie. The six remaining mismatches for each involve unknown identities. Rows measure unresolved file size, not actual human effort. No claim is made about market frequency or speed.
+
+## Additional payment audit
+
+[Open the separate payment audit](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/audit). The merchant report and Stellar both show 120 USDC on a 100 USDC order. Are the rows correct?
 
 The demo matches direct Classic and Stellar Asset Contract (SAC) USDC payments by transaction hash and operation index within a defined ledger range. The SALE-1042 Testnet capture and WooCommerce sandbox run are dated December 23, 2026, during the Full Orbit submission window. The matching-totals report is a practice fixture built from those receipts. [Evidence summary](fixtures/recorded/jury-shop/evidence-summary.json) · [WooCommerce capture](fixtures/recorded/jury-shop/woocommerce.json).
 
@@ -119,7 +145,7 @@ For a second network check append `--online` to the shift verification command. 
 
 ### WooCommerce plugin
 
-[Download the release ZIP](https://github.com/Irine7/ssa/releases/download/v1.4.0-hackathon/ssa-settlement.zip) or run `pnpm woo:package` with zip installed. Upload `output/playwright/full13/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. Before payment, select **Create invoice and monitor** or configure automatic enrollment for new USDC orders. WP-Cron checks up to 20 monitored orders hourly when triggered. Scan now to test split payments. The plugin follows the transaction cursor 30 records per page through a fixed ledger. It withholds confirmation on missing pages, repeated cursors or incomplete coverage. A reused receipt flags both orders in this store. Manual checks cover one operation. No fulfillment or refund occurs.
+[Download the release ZIP](https://github.com/Irine7/ssa/releases/download/v1.5.0-hackathon/ssa-settlement.zip) or run `pnpm woo:package` with zip installed. Upload `output/playwright/full14/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. Before payment, select **Create invoice and monitor** or configure automatic enrollment for new USDC orders. WP-Cron checks up to 20 monitored orders hourly when triggered. Scan now to test split payments. The plugin follows the transaction cursor 30 records per page through a fixed ledger. It withholds confirmation on missing pages, repeated cursors or incomplete coverage. A reused receipt flags both orders in this store. Manual checks cover one operation. No fulfillment or refund occurs.
 
 Run `pnpm test:woo-plugin output/testnet/plugin-check` in a fresh directory with the sandbox dependencies below and zip installed. This installs the ZIP and tests the UI, authorization, history and CSV using recorded Horizon responses and controlled variants. A controlled 31-transaction test checks the second page, a missing response, a repeated cursor and recovery. Add `--direct` to create three fresh Testnet payments and let WordPress read Horizon Testnet directly. This mode gives the shop container outbound connectivity and allowlists the Horizon host in WordPress. The database stays on the internal network. The test invokes the scheduled handler and verifies 60, 100 and 120 USDC plus a retry. [Order 36](fixtures/recorded/jury-shop/books.json) is a recorded run of this mode. The `--auto` alternative uses fresh Testnet payments and replays HTTP responses through an isolated adapter. The separate store example below uses a CLI bridge.
 
@@ -133,7 +159,7 @@ Optional `--online` verifies the same receipts with Testnet RPC. Optional `--fre
 
 ### Check a separate Classic report
 
-[Check your own CSV](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/check) reads a public account on Horizon Testnet and compares direct Classic Circle USDC payments with an exact text memo. Load the sample or enter a G address, memo, expected amount and the following unquoted CSV header with 1 to 30 rows.
+[Check a CSV or hledger journal](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/check) reads a public account on Horizon Testnet and compares direct Classic Circle USDC payments with an exact text memo. Load the sample or enter a G address, memo, expected amount and the following unquoted CSV header with 1 to 30 rows.
 
 ```csv
 order,from_ledger,to_ledger,transaction_hash,operation_index,amount_usdc

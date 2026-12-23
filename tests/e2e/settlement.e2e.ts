@@ -17,7 +17,7 @@ for (const width of [390, 1440]) test("judge routes at " + width, async ({ page 
   const errors: string[] = [];
   page.on("pageerror", e => errors.push(e.message));
   const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.goto(base + "index.html");
+  await page.goto(base + "audit.html");
   await page.locator("#check-order").click();
   await page.locator("#preview").click();
   await page.locator("#recheck").click();
@@ -132,7 +132,7 @@ test("recover a worker and detect late or shared claims", async ({page}) => {
 });
 
 test("proof and file import wait for slow payment records",async({page})=>{
-  for(const [path,control] of [["index.html","#open-order-proof"],["pilot.html","#analysis"]] as const){
+  for(const [path,control] of [["audit.html","#open-order-proof"],["pilot.html","#analysis"]] as const){
     let release!:()=>void;
     const gate=new Promise<void>(resolve=>{release=resolve;});
     const url="**/evidence-summary.json";
@@ -150,7 +150,7 @@ test("proof and file import wait for slow payment records",async({page})=>{
 test("the order, proof, corrected copy and walkthrough stay on the same ledger window", async ({page}) => {
   test.setTimeout(80000);
   await page.setViewportSize({width:390,height:844});
-  await page.goto(base+"index.html");
+  await page.goto(base+"audit.html");
   await page.locator("#open-order-proof").click();
   const status=page.locator("#proof-status");
   await expect(status).toContainText("SALE-1042 · Matching totals exercise · Original · Archive verified",{timeout:20000});
@@ -171,7 +171,7 @@ test("the order, proof, corrected copy and walkthrough stay on the same ledger w
   await page.locator("#window").selectOption("unavailable");
   await expect(status).toBeHidden();
   await expect(page.locator("#replay-order")).toBeDisabled();
-  await page.goto(base+"index.html?tour=1");
+  await page.goto(base+"audit.html?tour=1");
   await expect(page.locator("#tour-check")).toContainText("Recomputed",{timeout:20000});
   await page.locator("#tour-pause").click();
   for(let i=0;i<4;i++)await page.locator("#tour-next").click();
@@ -256,7 +256,7 @@ test("operator pilot records both arms, excludes internal runs and scores only u
 test("replay a real accounting import, check a copy and keep WC-36 pending",async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto(base+"index.html");
-  await page.getByRole("link",{name:"Replay hledger import"}).click();
+  await expect(page.locator("h1")).toContainText("Can we close the order?");
   await expect(page.locator("#sums")).toContainText("60 + 20 + 20");
   await page.locator("#audit").click();
   await expect(page.locator("#lines tr")).toHaveCount(3);
@@ -304,4 +304,58 @@ test("solo rehearsal requires no login and stays out of independent results",asy
   await page.locator("#imports").setInputFiles(file);
   await expect(page.locator("#sample")).toContainText("0 independent files");
   await expect(page.locator("#summary")).toBeHidden();
+});
+
+test("WC-36 guided tour, changing decisions and user-controlled audit", async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+"index.html?tour=1");
+  await expect(page.locator("#walk")).toBeVisible();
+  await page.locator("#tour-pause").click();
+  for(let i=0;i<5;i++)await page.locator("#tour-next").click();
+  await expect(page.locator("#outcome")).toContainText("20 USDC overpaid");
+  await page.locator("#timeline summary").click();
+  await expect(page.locator("#period-result")).toContainText("40 USDC short");
+  await page.locator("#advance").click();
+  await expect(page.locator("#period-result")).toContainText("Invoice amount reached");
+  await expect(page.locator("#period-reason")).toContainText("Keep pending");
+  await page.locator("#advance").click();
+  await expect(page.locator("#period-result")).toContainText("20 USDC excess");
+  await page.locator("#editor summary").click();
+  await page.locator("#swap").click();
+  await page.locator("#evaluate").click();
+  await expect(page.locator("#lines")).toContainText("Correct 60 to 40");
+  await expect(page.locator("#lines")).toContainText("Correct 40 to 60");
+  await page.locator("#repair").click();
+  await expect(page.locator("#store-note")).toBeHidden();
+  await page.locator("#rows input").first().fill("0");
+  await expect(page.locator("#fixed")).toBeHidden();
+  await page.locator("#evaluate").click();
+  await expect(page.locator("#feedback")).toContainText("positive");
+  await page.locator("#reset").click();
+  await page.locator("#rows input").first().fill("15");
+  await page.locator("#evaluate").click();
+  await expect(page.locator("#lines")).toContainText("Correct 15 to 60");
+  await page.locator("#duplicate").click();
+  await page.locator("#evaluate").click();
+  await expect(page.locator("#lines")).toContainText("Remove repeat");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("second journal and reproducible comparison",async({page})=>{
+  await page.goto(base+"evidence.html#repairs");
+  await expect(page.locator("#second-store strong")).toHaveText(["160 USDC","120 USDC","60 USDC"]);
+  await page.locator("#rerun").click();
+  await expect(page.locator("#repair-scores tr")).toHaveCount(3);
+  await expect(page.locator("#repair-scores tr").last().locator("td")).toHaveText(["SSA","60","0","36","18"]);
+  const download=page.waitForEvent("download");
+  await page.locator("#download-repairs").click();
+  const data=JSON.parse((await import("node:fs")).readFileSync(await (await download).path(),"utf8"));
+  expect(data.details).toHaveLength(180);
+  await page.getByRole("link",{name:"Check WC-38 on Testnet"}).click();
+  await expect(page.locator("#order")).toHaveValue("WC-38");
+  await expect(page.locator("#due")).toHaveValue("60");
+  await page.locator("#rows").fill("include unknown");
+  await page.locator("#submit").click();
+  await expect(page.locator("#progress")).toContainText("Unsupported");
+  await expect(page.locator("#result")).toBeHidden();
 });

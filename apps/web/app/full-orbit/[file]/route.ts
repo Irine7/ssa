@@ -5,8 +5,9 @@ import { basename, resolve } from "node:path";
 // Serve the same recorded example as the standalone jury site, without a second build.
 const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
 const assets = new Map([
+  ["books-second.json", "application/json"], ["repair-plan.mjs","text/javascript"], ["repairs.mjs","text/javascript"],
   ["books.json", "application/json"], ["mainnet-v2.json", "application/json"], ["woo-v2.json", "application/json"],
-  ["case.html", "text/html"], ["books.mjs", "text/javascript"], ["case.mjs", "text/javascript"],
+  ["audit.html", "text/html"], ["case.html", "text/html"], ["books.mjs", "text/javascript"], ["case.mjs", "text/javascript"],
   ["evidence.html", "text/html"], ["evidence.mjs", "text/javascript"], ["automatic-v13.json", "application/json"],
   ["woo-load.json", "application/json"], ["mainnet-study.json", "application/json"],
   ["chaos.mjs", "text/javascript"], ["desk.html", "text/html"], ["index.html", "text/html"], ["style.css", "text/css"], ["judge.mjs", "text/javascript"],
@@ -26,6 +27,6 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   const type = assets.get(file);
   if (!type) return new Response(null, { status: 404 });
   const dir = file.endsWith(".json") || file.endsWith(".gz") ? "fixtures/recorded/jury-shop" : "tools/jury-demo";
-  const data = await readFile(resolve(root, dir, file));
+  const data = await readFile(resolve(root, dir, file === "case.html" ? "index.html" : file));
   return new Response(new Uint8Array(data), { headers: { "Content-Type": type } });
 }

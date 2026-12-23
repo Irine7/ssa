@@ -56,68 +56,78 @@ if (process.env.SSA_WOO_PLUGIN_TEST === "1") {
 if(mode==="--auto" || mode==="--direct"){
   const direct=mode==="--direct";
   const {testShop}=await import("../testnet-demo/src/probe.ts");
-  const id=shop("create").id;
-  const root="https://horizon-testnet.stellar.org/";
-  const responses:Record<string,unknown>={};
-  async function get(path:string){
-    const res=await fetch(root+path,{redirect:"error",signal:AbortSignal.timeout(12000)});
-    if(!res.ok)throw Error("HORIZON_UNAVAILABLE");
-    const data=await res.json();
-    responses[root+path]=data;
-    return data;
-  }
-  let from=0,recipient="",memo="";
-  const snapshots:unknown[]=[];
-  const observed:string[]=[];
-  const verify=()=>{
-    const result=shop<{status:string;csv:string;operationCsv:string;summary:{result:string;received:string;to:number}}>("auto",{id,responses:direct?undefined:responses});
-    assert.equal(result.status,"pending");
-    assert(result.csv.includes(result.summary.result));
-    return result;
-  };
-  await testShop(async account=>{
-    recipient=account;
-    if(!direct){await get("");await get("accounts/"+account);}
-    const setup=shop<{memo:string;from:number;link:boolean;cron:boolean}>("enroll",{id,account,responses:direct?undefined:responses});
-    assert(setup.link && setup.cron);
-    from=setup.from;memo=setup.memo;
-    return setup.memo;
-  },async hash=>{
-    const path="accounts/"+recipient+"/transactions?order=asc&cursor="+(BigInt(from)<<32n)+"&limit=30";
-    for(let i=0;i<15;i++){
-      const latest=await get("");
-      const txs=await get(path);
-      if(txs._embedded.records.some((r:{hash:string;ledger:number})=>r.hash===hash && r.ledger<=latest.history_latest_ledger))break;
-      await new Promise(resolve=>setTimeout(resolve,1500));
+  for(const second of direct&&process.env.SSA_HLEDGER_CONTAINER?[false,true]:[false]){
+    const id=shop("create",{second}).id;
+    const due=String(parseAmount(shop("read",{id}).total));
+    const root="https://horizon-testnet.stellar.org/";
+    const responses:Record<string,unknown>={};
+    async function get(path:string){
+      const res=await fetch(root+path,{redirect:"error",signal:AbortSignal.timeout(12000)});
+      if(!res.ok)throw Error("HORIZON_UNAVAILABLE");
+      const data=await res.json();
+      responses[root+path]=data;
+      return data;
     }
-    if(!direct)await get("transactions/"+hash+"/operations?order=asc&limit=100");
-    const snapshot=verify();
-    observed.push(snapshot.summary.result);
-    snapshots.push(snapshot.summary);
-    console.log("Automatic order",id,snapshot.summary.result,snapshot.summary.received);
-  });
-  assert.deepEqual(observed,["PARTIAL","EXACT","OVERPAYMENT"]);
-  const last=verify();
-  assert.equal(last.summary.received,"120.0000000");
-  if(direct && process.env.SSA_HLEDGER_CONTAINER){
-    const pre=join(output,"case-input.json"), file=join(output,"books.json");
-    await writeFile(pre,JSON.stringify({format:"ssa-books/v1",network:"TESTNET",source:"WORDPRESS_DIRECT_HORIZON",id,
-      scope:{account:recipient,memo,from,to:last.summary.to},due:expectedUnits,operationCsv:last.operationCsv,snapshots}));
-    execFileSync(process.execPath,["tools/woocommerce/books.mjs","capture",pre,file],{stdio:"inherit",timeout:120000});
-    const capture=JSON.parse(await readFile(file,"utf8"));
-    const note="SSA Testnet · WC-"+id+" · hledger counted 100 USDC. Verified 120 USDC. One repeated 20 and one missing 40. Review the 20 USDC excess before fulfillment.";
-    const order=shop("read",{id});
-    const review={id,before:order.rows,total:order.total,note};
-    assert.equal(shop("review",review).decision,"FLAGGED");
-    assert.equal(shop("review",review).decision,"ALREADY_FLAGGED");
-    const final=shop("read",{id});
-    assert.equal(final.note,note);
-    assert.equal(final.status,"pending");
-    assert.equal(final.paid,false);
-    await writeFile(file,JSON.stringify({...capture,store:{version:final.version,note:final.note,status:final.status,paid:final.paid}},null,2)+"\n");
+    let from=0,recipient="",memo="";
+    const snapshots:unknown[]=[];
+    const observed:string[]=[];
+    const verify=()=>{
+      const result=shop<{status:string;csv:string;operationCsv:string;summary:{result:string;received:string;to:number}}>("auto",{id,responses:direct?undefined:responses});
+      assert.equal(result.status,"pending");
+      assert(result.csv.includes(result.summary.result));
+      return result;
+    };
+    await testShop(async account=>{
+      recipient=account;
+      if(!direct){await get("");await get("accounts/"+account);}
+      const setup=shop<{memo:string;from:number;link:boolean;cron:boolean}>("enroll",{id,account,responses:direct?undefined:responses});
+      assert(setup.link && setup.cron);
+      from=setup.from;memo=setup.memo;
+      return setup.memo;
+    },async hash=>{
+      const path="accounts/"+recipient+"/transactions?order=asc&cursor="+(BigInt(from)<<32n)+"&limit=30";
+      for(let i=0;i<15;i++){
+        const latest=await get("");
+        const txs=await get(path);
+        if(txs._embedded.records.some((r:{hash:string;ledger:number})=>r.hash===hash && r.ledger<=latest.history_latest_ledger))break;
+        await new Promise(resolve=>setTimeout(resolve,1500));
+      }
+      if(!direct)await get("transactions/"+hash+"/operations?order=asc&limit=100");
+      const snapshot=verify();
+      observed.push(snapshot.summary.result);
+      snapshots.push(snapshot.summary);
+      console.log("Automatic order",id,snapshot.summary.result,snapshot.summary.received);
+    },second);
+    assert.deepEqual(observed,["PARTIAL","EXACT","OVERPAYMENT"]);
+    const last=verify();
+    assert.equal(last.summary.received,"120.0000000");
+    if(direct && process.env.SSA_HLEDGER_CONTAINER){
+      const pre=join(output,"case-input.json"), file=join(output,second?"books-second.json":"books.json");
+      const operationCsv=last.operationCsv.trim().split("\n").filter((line,i)=>!i||line.startsWith("WC-"+id+",")).join("\n")+"\n";
+      await writeFile(pre,JSON.stringify({format:"ssa-books/v1",network:"TESTNET",source:"WORDPRESS_DIRECT_HORIZON",id,
+        scope:{account:recipient,memo,from,to:last.summary.to},due,operationCsv,snapshots,independentFeed:true}));
+      execFileSync(process.execPath,["tools/woocommerce/books.mjs","capture",pre,file],{stdio:"inherit",timeout:120000});
+      const capture=JSON.parse(await readFile(file,"utf8"));
+      const review={id,text:capture.delayed.journal};
+      const recorded=shop<Order & {noteId:number}>("journal",review);
+      assert.equal(recorded.decision,"FLAGGED");
+      const again=shop<Order & {noteId:number}>("journal",review);
+      assert.equal(again.decision,"ALREADY_FLAGGED");
+      assert.equal(recorded.noteId,again.noteId);
+      const note=recorded.note;
+      assert(note?.includes("WC-"+id+" ") && note.includes("Duplicate "+capture.observed[2].txHash)
+        && note.includes("Missing "+capture.observed[1].txHash) && note.includes("Review excess "+formatAmount(1200000000n-BigInt(due))));
+      const final=shop("read",{id});
+      assert.equal(final.status,"pending");
+      assert.equal(final.paid,false);
+      await writeFile(file,JSON.stringify({...capture,store:{version:final.version,note,status:final.status,paid:final.paid,
+        noteId:recorded.noteId,repeatNoteId:again.noteId}},null,2)+"\n");
+      console.log("Verified private note on WC-"+id,recorded.noteId,again.decision);
+    }
+    if(second)continue;
+    if(!direct){delete responses[root];assert.equal(verify().summary.result,"INCONCLUSIVE");}
+    await writeFile(join(output,"automatic.json"),JSON.stringify({network:"TESTNET",source:direct?"WORDPRESS_DIRECT_HORIZON":"HORIZON_RESPONSES_REPLAYED_IN_WORDPRESS",recipient,id,snapshots},null,2)+"\n");
   }
-  if(!direct){delete responses[root];assert.equal(verify().summary.result,"INCONCLUSIVE");}
-  await writeFile(join(output,"automatic.json"),JSON.stringify({network:"TESTNET",source:direct?"WORDPRESS_DIRECT_HORIZON":"HORIZON_RESPONSES_REPLAYED_IN_WORDPRESS",recipient,id,snapshots},null,2)+"\n");
 }
 const createdAt = new Date().toISOString();
 if (mode === "--fresh") {

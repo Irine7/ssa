@@ -51,3 +51,32 @@ render("load","woo-v2.json",data=>{
   return [fact(get("separate").calls.pages.toLocaleString("en-US"),"Pages requested separately"),
     fact(get("batch").calls.pages,"Pages in one batch"),fact(get("gap").inconclusive+" / 20","Orders held during the gap")];
 });
+
+import {repairs} from "./repairs.mjs";
+import {reviewStatement} from "./reconcile-window.mjs";
+function compareRepairs(){
+  const record=repairs(reviewStatement);
+  el("repair-scores").replaceChildren(...record.scores.map(s=>{
+    const row=document.createElement("tr");
+    for(const n of [s.name,s.correct,s.falseMatch,s.repaired,s.manualRows])row.insertCell().textContent=n;
+    return row;
+  }));
+  const counts=["wrongCopy","missedExcess","unstable"].map(k=>record.scores.reduce((n,r)=>n+r[k],0));
+  el("repair-summary").textContent="Across the methods · "+counts[0]+" incorrect repairs · "+counts[1]+" missed overpayments · "+counts[2]+" unstable rechecks";
+  el("download-repairs").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));
+    a.download="ssa-synthetic-repairs.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+}
+el("rerun").onclick=compareRepairs;
+compareRepairs();
+
+import {readCase} from "./books.mjs";
+import {units} from "./report.mjs";
+render("second-store","books-second.json",data=>{
+  const result=readCase(data,reviewStatement);
+  if(data.id!==38||data.store.noteId!==data.store.repeatNoteId||data.store.paid!==false)throw Error();
+  return [fact(units(result.result.reportedUnits)+" USDC","Journal"),fact(units(result.result.observedUnits)+" USDC","Stellar"),
+    fact(units(result.orderDifference)+" USDC","Excess under review")];
+});

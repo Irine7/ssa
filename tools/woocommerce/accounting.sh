@@ -14,6 +14,7 @@ docker exec "$container" sh -ec 'apt-get update -qq && DEBIAN_FRONTEND=nonintera
 docker network disconnect bridge "$container"
 if [ "$1" = replay ]; then
   node tools/woocommerce/books.mjs replay fixtures/recorded/jury-shop/books.json
+  node tools/woocommerce/books.mjs replay fixtures/recorded/jury-shop/books-second.json
 else
   pnpm test:woo-plugin "$2" --direct
 fi

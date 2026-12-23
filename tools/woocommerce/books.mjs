@@ -29,7 +29,8 @@ if(mode==="capture"){
   data.date=dates[0];
 }else assert.equal(mode,"replay");
 const rules="fields date,description,amount\naccount1 assets:stellar\naccount2 income:store\ncurrency USDC\n";
-const csv=data.operationCsv.trim().split("\n").slice(1).map(line=>{
+// For new runs, independently fetch the accounting feed from Horizon, without taking amounts from the plugin.
+const csv=data.independentFeed?data.observed.map(o=>data.date+","+order+"_"+o.txHash+"_"+o.opIndex+","+(BigInt(o.units)/10000000n)+"."+String(BigInt(o.units)%10000000n).padStart(7,"0")+"\n"):data.operationCsv.trim().split("\n").slice(1).map(line=>{
   const [id,,,hash,index,value]=line.split(",");
   return data.date+","+id+"_"+hash+"_"+index+","+value+"\n";
 });

@@ -414,3 +414,31 @@ body { font-size: 1rem; }
   .store-case .panel { gap: .95rem; }
   .store-case td, .store-case th { white-space: normal; padding: .5rem .3rem; font-size: .79rem; }
 }
+
+.store-case { font-size:1rem; }
+.store-case .facts strong { overflow-wrap:anywhere; }
+.store-case details[open] > * + * { margin-top:.85rem; }
+.store-case #rows > div { display:grid; grid-template-columns:1.6fr 1fr auto; gap:.45rem; margin:.5rem 0; }
+.store-case :is(select,input) { width:100%; min-width:0; color:var(--ink); background:var(--inset); border:1px solid var(--border); padding:.65rem; border-radius:.6rem; }
+.store-case #rows button { padding:.5rem; }
+.store-case :is(#editor,#timeline) summary { font-size:1.1rem; }
+.store-case #feedback { color:var(--fine); }
+@media(max-width:580px){
+  .store-case #rows > div { grid-template-columns:1fr auto; }
+  .store-case #rows select { grid-column:1/-1; }
+  .store-case #rows button { width:auto; }
+}
+
+.store-case #periods button[aria-pressed=true] { border-color:var(--link); color:var(--link); background:var(--soft); }
+.store-case #period-result { font-size:1.35rem; }
+.store-case :is(#coverage,#period-scope) { color:var(--fine); }
+
+.pilot .samples button { width:auto; flex:auto; }
+.store-case #sums strong { font-family:DM,system-ui,sans-serif; font-size:clamp(1rem,2.1vw,1.55rem); }
+.store-case #source, .store-case #coverage { font-size:.94rem; }
+.store-case #rows input { font-size:1rem; }
+.store-case #lines td { overflow-wrap:anywhere; }
+@media(max-width:580px){
+  .store-case .facts > * { font-size:.88rem; }
+  .store-case #rows button { font-size:.95rem; }
+}

@@ -1,4 +1,5 @@
-import { columns, parseClassic, units, decimal, download, classicPayments } from "./report.mjs";
+import {statement} from "./books.mjs";
+import { columns, units, decimal, download, classicPayments } from "./report.mjs";
 import { reviewStatement, reconcileWindow } from "./reconcile-window.mjs";
 
 const el = id => document.getElementById(id);
@@ -17,6 +18,22 @@ function reset() {
 }
 form.oninput = reset;
 el("columns").textContent = source.value = columns;
+const read=()=>statement(source.value,el("order").value.trim(),el("from").value.trim(),el("to").value.trim());
+for(const [id,path] of [["sample","books.json"],["second","books-second.json"]]){
+  el(id).onclick=async()=>{
+    reset();
+    const version=revision;
+    try{
+      const data=await (await fetch("./"+path)).json();
+      if(version!==revision)return;
+      for(const field of ["account","memo","from","to"])el(field).value=data.scope[field];
+      el("due").value=units(data.due);
+      el("order").value="WC-"+data.id;
+      source.value=data.delayed.journal;
+      info.textContent="Recorded store journal loaded. Check it against Horizon Testnet.";
+    }catch{if(version===revision)info.textContent="Journal unavailable.";}
+  };
+}
 el("fill").onclick = async () => {
   reset();
   const version = revision;
@@ -27,6 +44,8 @@ el("fill").onclick = async () => {
     el("account").value = scope.terms.account;
     el("memo").value = scope.terms.memo;
     el("due").value = units(scope.terms.expectedUnits);
+    el("order").value=scope.terms.orderId;
+    el("from").value=scope.fromLedger.sequence;el("to").value=scope.toLedger.sequence;
     el("file").value = "";
     const line = [scope.terms.orderId, scope.fromLedger.sequence, scope.toLedger.sequence, observed[0].txHash, 0, units(observed[0].units)].join(",");
     source.value = [columns,line,line].join("\n");
@@ -51,7 +70,7 @@ function save({order,from,to}, rows, suffix) {
 }
 el("save").onclick = () => {
   try {
-    const data = parseClassic(source.value);
+    const data = read();
     save(data,data.report,"report");
   } catch (e) { info.textContent = e.message; }
 };
@@ -60,7 +79,7 @@ form.onsubmit = async event => {
   reset();
   const version = revision;
   try {
-    const data = parseClassic(source.value);
+    const data = read();
     const expected = decimal(el("due").value);
     if (!expected) throw Error("Enter a positive amount with up to 7 decimal places.");
     const account = el("account").value;
@@ -69,7 +88,8 @@ form.onsubmit = async event => {
     const observed = await classicPayments({...data, account, memo:el("memo").value});
     if (revision !== version) return;
     const {result, changes, orderDifference, copy} = reviewStatement(data.report, observed, true, expected);
-    el("outcome").textContent = result.outcome === "MATCH" ? "Report matches" : "Report needs review";
+    el("outcome").textContent = result.outcome === "MATCH" ? (data.unbound?"Rows match the CSV window only":"Report matches the store window") : "Report needs review";
+    el("interval").textContent=data.unbound?"Order window unconfirmed. Keep open until the store interval is checked.":data.rangeChanged?"CSV range differs. Checked the full store interval instead.":"Verified within the specified store interval. Later receipts require another scan.";
     el("totals").textContent = data.order + " · Reported " + units(result.reportedUnits) + " USDC · Found " + units(result.observedUnits) + " USDC in scope.";
     el("balance").textContent = BigInt(orderDifference) > 0n ? "Review the excess of " + units(orderDifference) + " USDC."
       : orderDifference === "0" ? "Classic receipts match the order amount." : "Classic receipts fall short by " + units(-BigInt(orderDifference)) + " USDC.";
@@ -108,3 +128,5 @@ form.onsubmit = async event => {
     if (revision === version) info.textContent = "Check unavailable. " + (e.constructor === Error ? e.message : "Could not read Horizon. Retry or use the recorded demo.");
   } finally { if (revision === version) el("submit").disabled = false; }
 };
+
+if(new URLSearchParams(location.search).get("order")==="38")el("second").click();

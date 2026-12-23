@@ -13,7 +13,7 @@ type Services = {
 };
 
 export async function runMixedAuditDemo({ fund, loadAccount, submitOnce, confirmed, output }: Services, paired = false, shift = false,
-  shop?: {before:(account:string)=>Promise<string>; after:(hash:string)=>Promise<void>}) {
+  shop?: {second:boolean; before:(account:string)=>Promise<string>; after:(hash:string)=>Promise<void>}) {
   const payer = Keypair.random();
   const merchant = Keypair.random();
   const payerAddress = payer.publicKey();
@@ -67,7 +67,7 @@ export async function runMixedAuditDemo({ fund, loadAccount, submitOnce, confirm
   if (shop) {
     const reference=await shop.before(account);
     if(!/^[a-f0-9]{24}$/.test(reference))throw Error("INVALID_STORE_REFERENCE");
-    for(const amount of ["60","40","20"]){
+    for(const amount of shop.second?["40","20","60"]:["60","40","20"]){
       const tx=new TransactionBuilder(await loadAccount(payerAddress),options).addMemo(Memo.text(reference))
         .addOperation(Operation.payment({destination:account,asset,amount})).setTimeout(90).build();
       const receipt=await send(tx,"store-"+amount,payer);

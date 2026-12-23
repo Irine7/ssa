@@ -401,12 +401,12 @@ async function main() {
   return verify(await sendPayment(), passphrase);
 }
 
-export async function testShop(before:(account:string)=>Promise<string>,after:(hash:string)=>Promise<void>) {
+export async function testShop(before:(account:string)=>Promise<string>,after:(hash:string)=>Promise<void>,second=false) {
   if(!/^ssa-woo-[a-f0-9]{12}$/.test(process.env.COMPOSE_PROJECT_NAME??""))throw Error("DISPOSABLE_SHOP_REQUIRED");
   const network=await rpc<{passphrase:string}>("getNetwork");
   requireTestnet(network.passphrase,(await request<{network_passphrase:string}>(horizon)).network_passphrase);
   const {runMixedAuditDemo}=await import("./mixed-audit-demo.ts");
-  return runMixedAuditDemo({fund,loadAccount,submitOnce,confirmed,output:composeOutput},false,false,{before,after});
+  return runMixedAuditDemo({fund,loadAccount,submitOnce,confirmed,output:composeOutput},false,false,{before,after,second});
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) main().catch(error => {

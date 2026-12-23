@@ -1,4 +1,4 @@
-SSA for WooCommerce 1.4.0
+SSA for WooCommerce 1.5.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -37,3 +37,10 @@ Download operations CSV exports one row per confirmed receipt for monitored orde
 Filter by WC order ID before using the single-order SSA checker. Missing history,
 conflicts and orders with no accepted operations have no rows. See the summary
 for these orders. The file is not a fulfillment instruction.
+
+On a monitored order paste an hledger journal in Stellar Settlement. Each dated
+description must be WC-ID_hash_opIndex using the full lowercase hash. Provide
+two opposite USDC postings, positive first. Limit 32 KiB and 30 entries per
+selected order. A fresh Testnet scan is required. Review the private note.
+A repeat of the same rows against unchanged receipts reuses the last note.
+No journal or order status is overwritten.

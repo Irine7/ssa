@@ -40,7 +40,7 @@ if ($ssa_action === 'create') {
     $product = new WC_Product_Simple();
     $product->set_name('Monthly membership');
     $product->set_virtual(true);
-    $product->set_regular_price('100.00');
+    $product->set_regular_price(!empty($ssa_input['second'])?'60.00':'100.00');
     $product->set_status('private');
     $product->save();
     $order = wc_create_order(['created_via'=>'ssa-testnet']);
@@ -55,6 +55,15 @@ if ($ssa_action === 'create') {
 $order = wc_get_order($ssa_input['id']);
 if (!$order || $order->get_created_via() !== 'ssa-testnet' || $order->get_currency() !== 'USDC' ||
     $order->get_meta('_ssa_testnet_reference') !== $ssa_input['reference']) throw new Exception('Order scope mismatch');
+if ($ssa_action==='journal' && getenv('SSA_DIRECT_HORIZON')==='1'){
+    wp_set_current_user(1);
+    $answer=SSA_Settlement::review_journal($order,$ssa_input['text']);
+    $current=wc_get_order($order->get_id());
+    $record=$current->get_meta('_ssa_journal_review');
+    $note=wc_get_order_note($record['id']);
+    if(!$note || $note->customer_note || $note->content!==$answer['note'])throw new Exception('Private note mismatch');
+    reply($answer+['noteId'=>$record['id']]);
+}
 if (in_array($ssa_action,['enroll','auto'],true)) {
     wp_set_current_user(1);
     $responses=$ssa_input['responses']??null;

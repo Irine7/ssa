@@ -35,16 +35,25 @@ if (automatic.source !== "WORDPRESS_DIRECT_HORIZON" || automatic.network !== "TE
       Object.keys(item.operations).length !== index+1 || Object.keys(item.operations).some(key=>!/^[0-9a-f]{64}#0$/.test(key)))) {
   throw Error("STALE_PLUGIN_CAPTURE");
 }
+const second=JSON.parse(await readFile(join(evidence,"books-second.json"),"utf8"));
+for(const record of [automatic,second]){
+  if(!record.independentFeed || record.store.status!=="pending" || record.store.paid!==false ||
+    !record.store.noteId || record.store.noteId!==record.store.repeatNoteId ||
+    !record.store.note.includes("Missing "+record.observed[1].txHash) ||
+    !record.store.note.includes("Duplicate "+record.observed[2].txHash))throw Error("INVALID_JOURNAL_NOTE");
+}
+if(second.id!==38 || second.due!=="600000000" || second.scope.account===automatic.scope.account)throw Error("INVALID_SECOND_ORDER");
 const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });
 await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), join(target, "design"), { recursive: true });
-for (const name of ["case.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
+for (const name of ["repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));
 }
-for (const name of ["books.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
+for (const name of ["books.json", "books-second.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
   await copyFile(join(evidence, name), join(target, name));
 }
+await copyFile(join(target,"index.html"),join(target,"case.html"));
 const source = await readFile(new URL("../../packages/domain/src/reconcile-window.ts", import.meta.url), "utf8");
 await writeFile(join(target, "reconcile-window.mjs"), stripTypeScriptTypes(source));
 execFileSync(process.execPath,[fileURLToPath(new URL("build.mjs",import.meta.url)),target],{stdio:"inherit"});

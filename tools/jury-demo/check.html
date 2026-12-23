@@ -18,15 +18,22 @@
   </header>
     <main class="pilot">
     <a href="./index.html">Back to the recorded demo</a>
-    <h1>Check your own CSV</h1>
-    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your CSV and memo stay in this tab. The public account and ledger range go to Stellar Horizon.</p>
+    <h1>Check a CSV or hledger journal</h1>
+    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your file and memo stay in this tab. The public account and ledger range go to Stellar Horizon.</p>
     <form class="panel" id="live">
       <h2>Order details</h2>
-      <button type="button" class="secondary" id="fill">Load a two-payment example</button>
+      <div class="actions samples"><button type="button" class="secondary" id="fill">Try CSV</button><button type="button" class="secondary" id="sample">Load WC-36 journal</button><button type="button" class="secondary" id="second">Load WC-38 journal</button></div>
       <label>Merchant public account<input required id="account" maxlength="56" pattern="G[A-Z2-7]{55}" placeholder="G…" autocomplete="off"></label>
       <label>Exact text memo<input id="memo" required maxlength="28" autocomplete="off"></label>
       <label>Order amount in USDC<input required id="due" inputmode="decimal" maxlength="20"></label>
-      <label>Report CSV <input type="file" id="file" accept=".csv,text/csv"></label>
+      <p>Use the order’s own scan interval. All three fields are required for journals. Without them a CSV can only verify its own range.</p>
+      <label>Store order ID<input id="order" maxlength="60" autocomplete="off"></label>
+      <label>First ledger<input id="from" inputmode="numeric" maxlength="9"></label>
+      <label>Last ledger<input id="to" inputmode="numeric" maxlength="9"></label>
+      <details><summary>hledger format</summary>
+        <p>Use dated entries with ORDER_hash_index as the description. Use the full transaction hash and zero-based operation number. Each entry needs two opposite USDC postings, positive posting first. Both USDC60 and 60 USDC are accepted. Other orders are filtered after validation. Split entries and directives are unsupported.</p>
+      </details>
+      <label>CSV or journal <input type="file" id="file" accept=".csv,.journal,.hledger,.txt,text/csv,text/plain"></label>
       <label>Or paste the report here<textarea id="rows" required maxlength="32768" spellcheck="false" rows="5"></textarea></label>
       <details><summary>CSV format and limits</summary>
         <p>Use the header below. Every row must share the same order ID and inclusive ledger range. Operation numbers start at 0. Use a decimal point and up to 7 decimal places. No quoted cells.</p>
@@ -40,7 +47,7 @@
     <section class="panel" id="result" hidden>
       <h2 id="outcome" tabindex="-1"></h2>
       <p id="totals"></p>
-      <p id="balance"></p>
+      <p id="interval"></p><p id="balance"></p>
       <ul id="findings"></ul>
       <button type="button" id="copy" hidden>Recheck proposed copy</button>
       <p id="verified" role="status"></p>
