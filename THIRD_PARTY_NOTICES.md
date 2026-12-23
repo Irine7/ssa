@@ -29,6 +29,10 @@ Package names, versions, and SPDX identifiers come from the installed dependenci
 | Node.js base image | `node:24.19.0-bookworm-slim` | Node.js and included components have their own notices | [Node.js license](https://github.com/nodejs/node/blob/v24.19.0/LICENSE), [Docker image](https://hub.docker.com/_/node/) |
 | PostgreSQL image | `postgres:16` | PostgreSQL License and terms for included OS packages | [PostgreSQL license](https://www.postgresql.org/about/licence/), [Docker image](https://hub.docker.com/_/postgres) |
 
+## Judge demo assets
+
+[DM Sans](apps/web/public/full-orbit/design/dm.txt) and [Barlow](apps/web/public/full-orbit/design/barlow.txt) include their SIL Open Font License notices. The WooCommerce sandbox downloads WordPress, MariaDB and WooCommerce separately. The plugin ZIP contains only the SSA plugin and its instructions.
+
 ## Distribution notes
 
 - For any distribution that includes third-party files or binaries, retain the applicable upstream license texts, copyright notices, and required notice files. The installed TypeScript and Playwright packages include `NOTICE` files. The Stellar SDK's `LICENSE` includes third-party notices. Review the exact files and target image before distribution. [Apache-2.0 terms](https://www.apache.org/licenses/LICENSE-2.0).

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA | Check your own report</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./design/brand.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./check.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./index.html"><svg width="35" aria-hidden="true" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path fill="#7735fa" d="M1 15 15 2h24L25 15zM1 22l6-5h32l-6 5zM1 37l14-13h24L25 37z"/></svg> SSA</a>
+    <span class="testnet"><span aria-hidden="true"></span> Stellar Testnet</span>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+    <main class="pilot">
+    <a href="./index.html">Back to the recorded demo</a>
+    <h1>Check your own CSV</h1>
+    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your CSV and memo stay in this tab. The public account and ledger range go to Stellar Horizon.</p>
+    <form class="panel" id="live">
+      <h2>Order details</h2>
+      <button type="button" class="secondary" id="fill">Load a two-payment example</button>
+      <label>Merchant public account<input required id="account" maxlength="56" pattern="G[A-Z2-7]{55}" placeholder="G…" autocomplete="off"></label>
+      <label>Exact text memo<input id="memo" required maxlength="28" autocomplete="off"></label>
+      <label>Order amount in USDC<input required id="due" inputmode="decimal" maxlength="20"></label>
+      <label>Report CSV <input type="file" id="file" accept=".csv,text/csv"></label>
+      <label>Or paste the report here<textarea id="rows" required maxlength="32768" spellcheck="false" rows="5"></textarea></label>
+      <details><summary>CSV format and limits</summary>
+        <p>Use the header below. Every row must share the same order ID and inclusive ledger range. Operation numbers start at 0. Use a decimal point and up to 7 decimal places. No quoted cells.</p>
+        <code id="columns"></code>
+        <p>Up to 30 rows, 32 KiB and 30 successful account transactions over 100 ledgers. Only direct Classic payments in Circle Testnet USDC to an unmuxed account with a text memo. Soroban and refunds are outside this check.</p>
+      </details>
+      <button id="submit">Check against Testnet</button>
+      <button class="secondary" id="save" type="button">Save input CSV</button>
+      <p role="status" id="progress"></p>
+    </form>
+    <section class="panel" id="result" hidden>
+      <h2 id="outcome" tabindex="-1"></h2>
+      <p id="totals"></p>
+      <p id="balance"></p>
+      <ul id="findings"></ul>
+      <button type="button" id="copy" hidden>Recheck proposed copy</button>
+      <p id="verified" role="status"></p>
+      <button type="button" id="export" hidden>Download corrected CSV</button>
+      <details><summary>Receipts and scope</summary><p id="scope"></p><ul id="ops"></ul></details>
+    </section>
+  </main>
+</body></html>

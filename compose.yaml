@@ -38,6 +38,9 @@ x-app: &app
 services:
   db:
     <<: *postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${SSA_DB_PORT:-}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - db-password:/run/ssa-db

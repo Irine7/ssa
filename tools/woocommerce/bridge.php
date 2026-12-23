@@ -1,0 +1,120 @@
+<?php
+// CLI only, outside the document root. One disposable test store with no published ports.
+if (PHP_SAPI !== 'cli' || getenv('SSA_WOO_SANDBOX') !== '1') exit(1);
+chdir('/var/www/html');
+$_SERVER['HTTP_HOST'] = 'shop.local';
+$_SERVER['SERVER_PROTOCOL'] = 'HTTP/1.1';
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$_SERVER['REQUEST_URI'] = '/';
+define('WP_USE_THEMES', false);
+$ssa_input = json_decode(stream_get_contents(STDIN), true, 16, JSON_THROW_ON_ERROR);
+$ssa_action = $ssa_input['action'];
+if ($ssa_action === 'install') define('WP_INSTALLING', true);
+require 'wp-load.php';
+if (wp_get_environment_type() !== 'local') exit(1);
+add_filter('pre_wp_mail', '__return_true');
+function reply($data) {
+    echo "\nSSA_RESULT " . wp_json_encode($data) . "\n";
+    exit;
+}
+if ($ssa_action === 'install') {
+    require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+    if (is_blog_installed()) throw new Exception('Expected empty shop');
+    wp_install('SSA Testnet', 'operator', 'test@example.invalid', false, '', wp_generate_password(40));
+    reply(['installed'=>true]);
+}
+if ($ssa_action === 'activate') {
+    require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    $result = activate_plugin('woocommerce/woocommerce.php');
+    if (is_wp_error($result)) throw new Exception($result->get_error_message());
+    reply(['active'=>is_plugin_active('woocommerce/woocommerce.php')]);
+}
+if (!function_exists('wc_get_order')) throw new Exception('WooCommerce not available');
+if ($ssa_action === 'plugin') {
+    require_once ABSPATH . 'wp-admin/includes/plugin.php';
+    $result = activate_plugin('ssa-settlement/ssa-settlement.php');
+    if (is_wp_error($result)) throw new Exception($result->get_error_message());
+    reply(['active'=>is_plugin_active('ssa-settlement/ssa-settlement.php')]);
+}
+if ($ssa_action === 'create') {
+    $product = new WC_Product_Simple();
+    $product->set_name('Monthly membership');
+    $product->set_virtual(true);
+    $product->set_regular_price('100.00');
+    $product->set_status('private');
+    $product->save();
+    $order = wc_create_order(['created_via'=>'ssa-testnet']);
+    $order->set_currency('USDC');
+    $order->add_product($product, 1);
+    $order->update_meta_data('_ssa_testnet_reference', $ssa_input['reference']);
+    $order->update_meta_data('_ssa_testnet_rows', []);
+    $order->calculate_totals(false);
+    $order->save();
+    reply(['id'=>$order->get_id()]);
+}
+$order = wc_get_order($ssa_input['id']);
+if (!$order || $order->get_created_via() !== 'ssa-testnet' || $order->get_currency() !== 'USDC' ||
+    $order->get_meta('_ssa_testnet_reference') !== $ssa_input['reference']) throw new Exception('Order scope mismatch');
+if ($ssa_action === 'test-plugin') {
+    require_once ABSPATH . "wp-admin/includes/admin.php";
+    $id = $order->get_id();
+    if (SSA_Settlement::allowed($id)) throw new Exception('Guest access');
+    wp_set_current_user(1);
+    $mock = $ssa_input['mock'];
+    add_filter('pre_http_request', static function ($pre,$args,$url) use (&$mock) {
+        $base = 'https://horizon-testnet.stellar.org/transactions/'.$mock['hash'];
+        if ($url!==$base && $url!==$base.'/operations?order=asc&limit=100') throw new Exception('Bad URL');
+        return ['response'=>['code'=>200],'body'=>wp_json_encode($mock[$url===$base?'tx':'ops'])];
+    },10,3);
+    $check = static function () use ($order,&$mock) {
+        return SSA_Settlement::check($order,$mock['account'],$mock['memo'],$mock['hash'],'0');
+    };
+    $results = [$check()];
+    $mock['ops']['_embedded']['records'][0]['amount'] = '120.0000000';
+    $results[] = $check();
+    $mock['ops']['_embedded']['records'][0]['asset_issuer'] = 'other';
+    $results[] = $check();
+    $mock['ops']['_embedded']['records'] = [];
+    $results[] = $check();
+    $file = fopen('php://temp','w+');
+    SSA_Settlement::csv(wc_get_order($id),$file);
+    rewind($file);
+    $csv = stream_get_contents($file);
+    $_GET['order_id'] = $id;
+    ob_start();
+    SSA_Settlement::page();
+    $page = ob_get_clean();
+    reply(['results'=>$results,'csvLines'=>substr_count($csv,"\n"),
+        'ui'=>str_contains($page,'Export history CSV') && str_contains($page,'OVERPAYMENT')]);
+}
+$rows = $order->get_meta('_ssa_testnet_rows');
+$decision = 'READ';
+if ($ssa_action === 'receipt') {
+    $op = $ssa_input['receipt'];
+    $key = $op['txHash'] . ':' . $op['opIndex'];
+    if (isset($rows[$key])) {
+        if ($rows[$key] !== $op) throw new Exception('Conflicting receipt');
+        $decision = 'DUPLICATE_IGNORED';
+    } else {
+        $rows[$key] = $op;
+        $order->update_meta_data('_ssa_testnet_rows', $rows);
+        $order->save();
+        $decision = 'RECORDED';
+    }
+} elseif ($ssa_action === 'review') {
+    if (array_values($rows) !== $ssa_input['before'] || $order->get_total() !== $ssa_input['total']) throw new Exception('Stale snapshot');
+    if (!$order->get_meta('_ssa_testnet_review')) {
+        $note = $order->add_order_note($ssa_input['note'], false);
+        if (!$note) throw new Exception('Order note failed');
+        $order->update_meta_data('_ssa_testnet_review', $note);
+        $order->save();
+        $decision = 'FLAGGED';
+    } else $decision = 'ALREADY_FLAGGED';
+} elseif ($ssa_action !== 'read') throw new Exception('Invalid command');
+$items = $order->get_items();
+$noteId = $order->get_meta('_ssa_testnet_review');
+$note = $noteId ? wc_get_order_note($noteId) : null;
+reply(['decision'=>$decision, 'id'=>$order->get_id(), 'version'=>WC_VERSION,
+       'reference'=>$order->get_meta('_ssa_testnet_reference'), 'product'=>reset($items)->get_name(),
+       'total'=>$order->get_total(), 'status'=>$order->get_status(), 'paid'=>$order->is_paid(),
+       'rows'=>array_values($rows), 'note'=>$note && !$note->customer_note ? $note->content : null]);

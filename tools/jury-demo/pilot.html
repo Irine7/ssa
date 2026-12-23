@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA | Operator walkthrough</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./design/brand.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./pilot.mjs"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./index.html"><svg width="35" aria-hidden="true" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path fill="#7735fa" d="M1 15 15 2h24L25 15zM1 22l6-5h32l-6 5zM1 37l14-13h24L25 37z"/></svg> SSA</a>
+    <span class="testnet"><span aria-hidden="true"></span> Stellar Testnet</span>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="pilot">
+    <section class="intro"><h1>Operator walkthrough</h1>
+      <p>Check two reports, one per tool. Finish each attempt here. No names or wallet connection needed.</p>
+      <label>Your role<select id="role"><option value="external">Independent reviewer</option><option value="team">Team member</option><option value="qa">Software test</option></select></label></section>
+    <section class="panel" aria-labelledby="task-title">
+      <h2 id="task-title">Review a store report</h2>
+      <p id="context">Loading the merchant report&hellip;</p>
+      <div id="task-sources" hidden>
+        <p><a id="classic-receipt" target="_blank" rel="noopener noreferrer">Report line 1</a> · <a id="sac-receipt" target="_blank" rel="noopener noreferrer">Report line 2</a></p>
+        <details><summary>Merchant reference details</summary><dl id="references"></dl></details>
+      </div>
+      <p>The timer starts when you choose a method. Results stay in this tab until you download a copy.</p>
+      <button id="start-explorer" disabled>Start with Stellar Expert</button>
+      <button id="start-ssa" disabled>Start with SSA</button>
+      <p id="attempt-status" role="status">Choose a method to start.</p>
+      <p id="attempt-links" hidden><a href="#answers">Go to result form</a> · <a id="reopen-tool" target="_blank" rel="noopener noreferrer">Reopen tool</a></p>
+    </section>
+    <form class="panel" id="answers" hidden>
+      <h2 id="method">Your result</h2>
+      <label>What did you find?
+        <span class="field-help">Write what you could find or where you got stuck. You can answer in your own language.</span>
+        <textarea name="interpretation" required maxlength="500"></textarea></label>
+      <button class="secondary" id="mark-understood" type="button" aria-describedby="timing-help">I can explain my result</button>
+      <span class="field-help" id="timing-help">Optional. This records how long it took to understand the result.</span>
+      <label>How much USDC belongs to this order?
+        <span class="field-help">The account balance can include payments for other orders.</span>
+        <input name="observed" inputmode="decimal" required maxlength="16" pattern="[0-9]+([.][0-9]{1,7})?"></label>
+      <label>Missing transaction hash (optional)
+        <span class="field-help">Enter the full transaction hash if you found one.</span>
+        <input name="omitted" maxlength="64" pattern="[0-9A-Fa-f]{64}"></label>
+      <label>Is the original report accurate? <select name="decision" required><option value="">Choose a decision</option><option>Yes</option><option>No</option><option>Insufficient evidence</option></select></label>
+      <label>Does the customer need an overpayment review?<select name="excess" required><option value="">Choose an answer</option><option>Yes</option><option>No</option><option>Unsure</option></select></label>
+      <label>Did you get help?<select name="help" required><option value="">Choose an answer</option><option>No</option><option>Yes</option></select></label>
+      <label>What slowed you down? <textarea name="friction" maxlength="500"></textarea></label>
+      <button>Record result</button>
+      <button class="secondary" id="record-incomplete" type="button">Finish without an answer</button>
+    </form>
+    <section class="panel" id="results" hidden>
+      <h2>Recorded attempts</h2>
+      <ul id="attempts"></ul>
+      <button id="download-pilot">Save my test results</button>
+      <p>This file contains your answers and timings. Share it with the person who invited you if you agree to provide feedback.</p>
+    </section>
+  </main>
+</body>
+</html>

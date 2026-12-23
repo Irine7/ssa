@@ -1,0 +1,23 @@
+SSA for WooCommerce 1.0.0
+Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
+
+Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
+Open a USDC test order > Check Stellar receipt, or WooCommerce > Stellar Settlement.
+Enter your independently recorded G recipient and exact text memo. Enter a Testnet
+transaction hash and zero-based operation index. The first accepted operation locks
+the order reference and recipient. Each check reads Horizon Testnet and records
+a history entry. Rechecking does not credit funds. Export up to 50 entries per order.
+Only users with WooCommerce management and order edit access may check or export.
+
+Try on an empty test order worth 100 USDC with this recorded training transfer:
+GBBROMJNTLVTAMUJYKDXFCD7OKNEZEKW75IX3SQQ2XGHX2FZW6NHO3YX
+2423554ec09a6360225bcebd
+6dd444ffbf6e2ebb8dd7dbd46203bec6c90bbfee0d686d734c11bb9ee7ce916b
+0
+
+Horizon must still serve the receipt. An unavailable or unsupported record stays
+inconclusive. Direct Classic Circle USDC only. Neither a full-history audit nor
+proof that the receipt is exclusive to this order. A match never marks an order
+paid. No keys, refunds, signing, or checkout gateway. A request sends the public
+hash to horizon-testnet.stellar.org. The store saves the reference, public
+account and audit history. Deactivation does not delete order metadata.

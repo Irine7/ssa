@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: shop
+      MARIADB_PASSWORD: ${SHOP_PASSWORD:?use the sandbox runner}
+    tmpfs:
+      - /var/lib/mysql
+    networks: [sandbox]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 45
+  shop:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: shop
+      WORDPRESS_DB_PASSWORD: ${SHOP_PASSWORD:?use the sandbox runner}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('WP_ENVIRONMENT_TYPE', 'local');
+        define('WP_HTTP_BLOCK_EXTERNAL', true);
+        define('DISABLE_WP_CRON', true);
+        define('AUTOMATIC_UPDATER_DISABLED', true);
+      SSA_WOO_SANDBOX: "1"
+    networks: [sandbox]
+    volumes:
+      - ./bridge.php:/opt/ssa/bridge.php:ro
+      - ${SHOP_PLUGIN:?use the sandbox runner}:/opt/ssa/woocommerce:ro
+networks:
+  sandbox:
+    internal: true

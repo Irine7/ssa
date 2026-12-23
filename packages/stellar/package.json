@@ -5,7 +5,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./decoder": "./src/decoder.ts",
-    "./ledger-audit": "./src/ledger-audit.ts"
+    "./ledger-audit": "./src/ledger-audit.ts",
+    "./sac-transfers": "./src/sac-transfers.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0"

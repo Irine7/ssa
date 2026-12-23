@@ -8,5 +8,10 @@ export const metadata: Metadata = {
 };
 
 export default function Layout({ children }: { children: ReactNode }) {
-  return <html lang="en"><body><a className="skip" href="#main">Skip to content</a>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning>
+    <head>
+      <link rel="stylesheet" href="/full-orbit/design/brand.css" />
+      <script dangerouslySetInnerHTML={{ __html: "try { if (localStorage.getItem('ssa-theme') === 'light') document.documentElement.dataset.theme = 'light' } catch {}" }} />
+    </head>
+    <body><a className="skip" href="#main">Skip to content</a>{children}</body></html>;
 }

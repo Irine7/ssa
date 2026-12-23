@@ -6,6 +6,7 @@ import { archiveAvailability, replayAdvanced, replayImported, replayOverview } f
 import { prefix } from "@ssa/contracts/v1";
 import { href, message, post, runPath, timestamp } from "./api.ts";
 import { useResource } from "./resource.ts";
+import { Amount } from "./settlement.tsx";
 import { Copy, ErrorState, Loading, State, TransactionReference } from "./shared.tsx";
 
 const steps = [
@@ -39,57 +40,72 @@ export function Demo({ run, liveRun, example }: {
     finally { setBusy(false); }
   }
   return <>
-    <header className="page-heading"><div><h1>Settlement demo</h1>
-      <p>Follow a 100 SSAUSD order through two payments and a repeated transaction check.</p></div></header>
-    <section className="panel detail-panel demo-session"><div className="section-heading demo-heading"><div>
-      <p className="eyebrow">Recorded Testnet</p><h2>Replay order SALE-1042</h2>
-      <p className="muted">Uses captured Testnet operations. Works offline after setup.</p></div>
+    <header className="page-heading"><div><p className="eyebrow">Recorded Testnet</p><h1>Settlement demo</h1>
+      <p>Follow order SALE-1042 from the first payment to settlement.</p></div>
       <button className={"button " + (run ? "secondary" : "primary")} disabled={busy} onClick={start}>
-        {busy ? "Starting replay…" : run ? "Start a new replay" : "Start replay"}</button></div>
-      {error && <ErrorState text={error} retry={start} />}
-      {run && <ReplaySession key={run} run={run} />}
-    </section>
-    <section id="wrong-issuer" className="panel detail-panel"><p className="eyebrow">Recorded Testnet · rule verification</p>
-      <h2>Wrong issuer on SALE-1043</h2>
-      <p className="muted">The network confirmed {example.amount} SSAUSD. The rule credited {example.received} SSAUSD to the example order.</p>
-      <dl className="facts">
-        <div><dt>Expected SSAUSD issuer</dt><dd><code>{example.expectedIssuer}</code></dd></div>
-        <div><dt>Observed SSAUSD issuer</dt><dd><code>{example.observedIssuer}</code></dd></div>
-        <div><dt>Testnet ledger {example.ledger} / operation 0</dt><dd><TransactionReference hash={example.hash} mode="RECORDED_TESTNET" /></dd></div>
-      </dl>
-    </section>
-    <section className="panel detail-panel">
-      <div className="section-heading"><h2>Archived receipt availability</h2>
+        {busy ? "Starting replay…" : run ? "Start a new replay" : "Start replay"}</button>
+    </header>
+    {error && <ErrorState text={error} retry={start} />}
+    {run ? <ReplaySession key={run} run={run} /> : <section className="panel detail-panel replay-panel">
+      <div className="between"><h2>Replay steps</h2><strong className="audit-asset">100 SSAUSD</strong></div>
+      <ol className="replay-timeline">
+        {steps.map(step => <li key={step.title}><strong>{step.title}</strong><p className="muted">{step.explanation}</p></li>)}
+      </ol>
+    </section>}
+    <div className="detail-grid replay-tools">
+      <section id="wrong-issuer" className="panel detail-panel replay-panel">
+        <h2>Wrong issuer on SALE-1043</h2>
+        <dl className="audit-amount-grid">
+          <div><dt>Observed</dt><dd><Amount value={example.amount} /> <small>SSAUSD</small></dd></div>
+          <div><dt>Credited</dt><dd><Amount value={example.received} /> <small>SSAUSD</small></dd></div>
+        </dl>
+        <details className="audit-disclosure">
+          <summary>Issuer and transaction details</summary>
+          <dl className="facts">
+            <div><dt>Expected SSAUSD issuer</dt><dd><code>{example.expectedIssuer}</code></dd></div>
+            <div><dt>Observed SSAUSD issuer</dt><dd><code>{example.observedIssuer}</code></dd></div>
+            <div><dt>Testnet ledger {example.ledger} / operation 0</dt><dd><TransactionReference hash={example.hash} mode="RECORDED_TESTNET" /></dd></div>
+          </dl>
+        </details>
+      </section>
+      <section className="panel detail-panel replay-panel">
+        <h2>Archived receipt availability</h2>
+        <p className="muted">Check whether Testnet still has the receipts used in the replay.</p>
         <button className="button secondary" disabled={checkArchive && !archive.value && !archive.failure} onClick={() => {
           if (checkArchive) archive.retry();
           else setCheckArchive(true);
         }}>Check Testnet receipts</button>
-      </div>
-      <p className="muted">Checks current Testnet RPC availability for the bundled receipts. Replay keeps its recorded result.</p>
-      {checkArchive && !archive.value && !archive.failure && <p role="status">Checking Testnet…</p>}
-      {archive.failure && <ErrorState text={archive.failure} retry={archive.retry} />}
-      {archive.value && <>
-        <p className="cell-caption">Checked {timestamp(archive.value.checkedAt)}</p>
-        <ul>{archive.value.receipts.map(({ hash, status }) => <li key={hash}>
-          <TransactionReference hash={hash} mode="RECORDED_TESTNET" />{" "}
-          {{ CONFIRMED: "Confirmed on Testnet", NOT_FOUND: "Receipt unavailable in current RPC history",
-            MISMATCH: "Receipt differs from capture", UNAVAILABLE: "Testnet RPC unavailable" }[status]}
-        </li>)}</ul>
-      </>}
-    </section>
-    <section className="panel detail-panel"><p className="eyebrow">Recorded Testnet</p>
-      <h2>Find a missing payment</h2>
-      <p className="muted">Two included receipts confirm 100 SSAUSD. Audit the same ledger range to find the third payment.</p>
-      <div className="copy-line demo-command"><Link className="button primary" href="/verify?case=omitted">
-        Open Verification Desk</Link></div>
-    </section>
-    <section className="panel detail-panel"><h2>Live Testnet</h2>
-      <p className="muted">Send fresh payments from disposable Testnet accounts using the local CLI.</p>
-      <div className="copy-line demo-command"><code>docker compose run --build --rm testnet-demo --step</code>
-        <Copy name="live demo command" value="docker compose run --build --rm testnet-demo --step" /></div>
-      {liveRun && <Link href={href("/", liveRun)}>Open latest live run</Link>}
-      <div className="copy-line demo-command"><Link href="/verify?mode=live">Run a live ledger audit locally</Link></div>
-    </section>
+        {checkArchive && !archive.value && !archive.failure && <p role="status">Checking Testnet…</p>}
+        {archive.failure && <ErrorState text={archive.failure} retry={archive.retry} />}
+        {archive.value && <>
+          <p className="cell-caption">Checked {timestamp(archive.value.checkedAt)}</p>
+          <ul className="timeline replay-receipts">{archive.value.receipts.map(({ hash, status }) => <li key={hash}>
+            <TransactionReference hash={hash} mode="RECORDED_TESTNET" />
+            <span className={"pill " + (status === "CONFIRMED" ? "state-exact" : "state-partial")}>
+              {{ CONFIRMED: "Confirmed on Testnet", NOT_FOUND: "Receipt unavailable in current RPC history",
+                MISMATCH: "Receipt differs from capture", UNAVAILABLE: "Testnet RPC unavailable" }[status]}
+            </span>
+          </li>)}</ul>
+        </>}
+      </section>
+      <section className="panel detail-panel replay-panel">
+        <h2>Find a missing payment</h2>
+        <p className="muted">Two included receipts confirm 100 SSAUSD. Audit the same ledger range to find the third payment.</p>
+        <Link className="button secondary" href="/verify?case=omitted">Open Verification Desk</Link>
+      </section>
+      <section className="panel detail-panel replay-panel">
+        <h2>Live Testnet</h2>
+        <div className="copy-line">
+          {liveRun && <Link className="button secondary" href={href("/", liveRun)}>Open latest live run</Link>}
+          <Link className="button secondary" href="/verify?mode=live">Run a live ledger audit locally</Link>
+        </div>
+        <details className="audit-disclosure">
+          <summary>Send Testnet payments with the CLI</summary>
+          <div className="copy-line audit-command"><code>docker compose run --build --rm testnet-demo --step</code>
+            <Copy name="live demo command" value="docker compose run --build --rm testnet-demo --step" /></div>
+        </details>
+      </section>
+    </div>
   </>;
 }
 
@@ -119,30 +135,40 @@ function ReplaySession({ run }: { run: string }) {
     } catch (failure) { setError(message(failure)); result.retry(); }
     finally { setBusy(false); }
   }
-  return <div className="demo-progress">
-    <dl className="demo-totals" aria-label="Current settlement">
-      <div><dt>Received</dt><dd data-testid="replay-received">{latest?.received ?? "0.0000000"} <small>SSAUSD</small></dd></div>
-      <div><dt>Outstanding</dt><dd data-testid="replay-outstanding">{latest?.outstanding ?? replay.expected} <small>SSAUSD</small></dd></div>
-      <div><dt>Credited operations</dt><dd data-testid="replay-operations">{latest?.allocations ?? 0}</dd></div>
-      <div><dt>Payment status</dt><dd><State value={latest?.amountState ?? "UNPAID"} /></dd></div>
-    </dl>
-    <p className="cell-caption" role="status">{history.length} of {replay.totalSteps} steps · As of {timestamp(latest?.asOf ?? replay.asOf)}</p>
-    <ol className="demo-steps">{steps.map((step, index) => {
-      const observed = history[index];
-      return <li key={step.title} aria-current={index === history.length ? "step" : undefined}>
-        <div><strong>{step.title}</strong>{observed && <p className="muted">{step.explanation}</p>}</div>
-        {observed && <div><strong>{observed.received} SSAUSD received</strong>
-          <TransactionReference hash={observed.txHash} mode="RECORDED_TESTNET" /></div>}
-      </li>;
-    })}</ol>
-    {result.failure && <ErrorState text={result.failure} retry={result.retry} />}
-    {error && <ErrorState text={error} />}
-    <div className="copy-line">
-      {next && <button className="button primary" onClick={apply} disabled={busy || awaitingHistory}>{busy ? "Applying…" : next.action}</button>}
-      <Link href={href("/orders/" + replay.intentId, run)}>Open order</Link>
-      <a href={runPath(run) + "/intents/" + replay.intentId + "/evidence"} download={replay.externalId + "-evidence.json"}>Download evidence</a>
-    </div>
-    {!next && <p className="cell-caption">Check the downloaded file with <code>pnpm verify --file &lt;path&gt;</code>.
-      Add <code>--online</code> to check its receipts on Testnet.</p>}
-  </div>;
+  return <>
+    <section className="panel detail-panel replay-panel">
+      <div className="between"><h2>Current settlement</h2><strong className="audit-asset">SSAUSD</strong></div>
+      <dl className="audit-amount-grid" aria-label="Current settlement">
+        <div className="audit-amount-accent"><dt>Received</dt><dd data-testid="replay-received">
+          <Amount value={latest?.received ?? "0.0000000"} /></dd></div>
+        <div><dt>Outstanding</dt><dd data-testid="replay-outstanding"><Amount value={latest?.outstanding ?? replay.expected} /></dd></div>
+        <div><dt>Credited operations</dt><dd data-testid="replay-operations">{latest?.allocations ?? 0}</dd></div>
+        <div><dt>Payment status</dt><dd><State value={latest?.amountState ?? "UNPAID"} /></dd></div>
+      </dl>
+      <p className="cell-caption" role="status">{history.length} of {replay.totalSteps} steps · As of {timestamp(latest?.asOf ?? replay.asOf)}</p>
+      {result.failure && <ErrorState text={result.failure} retry={result.retry} />}
+      {error && <ErrorState text={error} />}
+      <div className="copy-line replay-actions-row">
+        {next && <button className="button primary" onClick={apply} disabled={busy || awaitingHistory}>{busy ? "Applying…" : next.action}</button>}
+        <Link className="button secondary" href={href("/orders/" + replay.intentId, run)}>Open order</Link>
+        <a className="button secondary" href={runPath(run) + "/intents/" + replay.intentId + "/evidence"} download={replay.externalId + "-evidence.json"}>Download evidence</a>
+      </div>
+      {!next && <p className="cell-caption">Check the downloaded file with <code>pnpm verify --file &lt;path&gt;</code>.
+        Add <code>--online</code> to check its receipts on Testnet.</p>}
+    </section>
+    <section className="panel detail-panel replay-panel">
+      <h2>Replay steps</h2>
+      <ol className="replay-timeline">{steps.map((step, index) => {
+        const observed = history[index];
+        return <li key={step.title} aria-current={index === history.length ? "step" : undefined}>
+          <div className="between"><strong>{step.title}</strong><span className={"pill " + (observed ? "state-exact" : "state-unpaid")}>
+            {observed ? "Completed" : index === history.length ? "Next" : "Pending"}
+          </span></div>
+          {observed && <><p className="muted">{step.explanation}</p>
+            <div className="copy-line"><strong><Amount value={observed.received} /> SSAUSD received</strong>
+              <TransactionReference hash={observed.txHash} mode="RECORDED_TESTNET" /></div></>}
+        </li>;
+      })}</ol>
+    </section>
+  </>;
 }

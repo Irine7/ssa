@@ -11,7 +11,7 @@ if [ "$action" = sample ] && [ "${1:-}" = --temporary ]; then
   shift
 fi
 case "$action" in
-  migrate|sample|worker)
+  migrate|sample|worker|web)
     service=db
     database=ssa
     ;;
@@ -35,6 +35,15 @@ case "$endpoint" in
 esac
 password=$(docker compose exec -T "$service" cat /var/lib/postgresql/data/local-password)
 export DATABASE_URL="postgresql://ssa:$password@$endpoint/$database"
+unset password
+if [ "$action" = web ]; then
+  port=${SSA_DEV_PORT:-43903}
+  export SSA_ORIGIN="http://127.0.0.1:$port"
+  SSA_LOCAL_SECRET=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")
+  export SSA_LOCAL_SECRET
+  cd apps/web
+  exec node node_modules/next/dist/bin/next dev -H 127.0.0.1 -p "$port" "$@"
+fi
 pnpm --filter @ssa/db migrate
 pnpm db:generate
 node packages/db/verify.ts

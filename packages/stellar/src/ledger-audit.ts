@@ -136,10 +136,12 @@ function metadata(value: unknown) {
   require(header.hash.toString() === hash && digest(header.header.toXdr()) === hash &&
     header.header.ledgerSeq === sequence && header.header.scpValue.closeTime === BigInt(timestamp) &&
     meta.value.ledgerHeader.toXdr("base64") === headerXdr);
-  const pairs = meta.value.txProcessing.map(item => item.result);
+  const processing = meta.value.txProcessing;
+  const pairs = processing.map(item => item.result);
   const resultSet = new xdr.TransactionResultSet({ results: pairs });
   require(digest(resultSet.toXdr()) === header.header.txSetResultHash.toString());
-  const ordered = pairs.map(pair => ({ hash: pair.transactionHash.toString(), result: pair.result }));
+  const ordered = processing.map(item => ({ hash: item.result.transactionHash.toString(), result: item.result.result,
+    meta: item.txApplyProcessing }));
   require(new Set(ordered.map(item => item.hash)).size === ordered.length);
   return { sequence, hash, timestamp, previous: header.header.previousLedgerHash.toString(), ordered };
 }
@@ -165,10 +167,10 @@ function pageArgs(from: number, cursor: string | undefined, limit: number) {
 
 export type LedgerAuditTransaction = {
   txHash: string; ledger: number; applicationOrder: number; createdAt: number;
-  status: "SUCCESS" | "FAILED"; feeBump: boolean; envelopeXdr: string
+  status: "SUCCESS" | "FAILED"; feeBump: boolean; envelopeXdr: string; metaXdr?: string
 };
 
-function readTransaction(row: Record<string, unknown>, owner: Metadata): LedgerAuditTransaction {
+function readTransaction(row: Record<string, unknown>, owner: Metadata, includeMeta: boolean): LedgerAuditTransaction {
   const { txHash, applicationOrder, status, feeBump, resultXdr } = row;
   require(isHash(txHash) && uint(applicationOrder) && (status === "SUCCESS" || status === "FAILED") &&
     typeof feeBump === "boolean");
@@ -182,7 +184,19 @@ function readTransaction(row: Record<string, unknown>, owner: Metadata): LedgerA
   const envelopeXdr = base64(row.envelopeXdr);
   const decoded = readAuditEnvelope(envelopeXdr);
   require(decoded.hash === txHash && decoded.feeBump === feeBump, "TRANSACTION_CONFLICT");
-  return { txHash, ledger: owner.sequence, applicationOrder, createdAt, status, feeBump, envelopeXdr };
+  const tx: LedgerAuditTransaction = { txHash, ledger: owner.sequence, applicationOrder, createdAt, status, feeBump, envelopeXdr };
+  if (!includeMeta) return tx;
+  const metaXdr = base64(row.resultMetaXdr);
+  const supplied = xdr.TransactionMeta.fromXdr(metaXdr, "base64");
+  // RPC may normalize state changes. The audit consumes the ordered operation events.
+  require(expected.meta.type === "v4" && supplied.type === "v4", "CONTRACT_UNVERIFIED");
+  const operations = supplied.value.operations;
+  require(expected.meta.value.operations.length === operations.length && expected.meta.value.operations.every((op, index) => {
+    const theirs = operations[index]?.events;
+    return theirs?.length === op.events.length && op.events.every((event, position) =>
+      event.toXdr("base64") === theirs[position]?.toXdr("base64"));
+  }), "TRANSACTION_CONFLICT");
+  return { ...tx, metaXdr };
 }
 
 export function readAuditEnvelope(envelopeXdr: string) {
@@ -192,7 +206,7 @@ export function readAuditEnvelope(envelopeXdr: string) {
   return { hash: Buffer.from(tx.hash()).toString("hex"), feeBump, transaction: feeBump ? tx.innerTransaction : tx };
 }
 
-export async function scanLedgerWindow(rpc: AuditRpc, scope: Window, limits: Limits) {
+export async function scanLedgerWindow(rpc: AuditRpc, scope: Window, limits: Limits, includeMeta = false) {
   const { fromLedger: from, toLedger: to } = scope;
   const ledgers = new Map<number, Metadata>();
   const transactions = new Map<string, LedgerAuditTransaction>();
@@ -252,7 +266,7 @@ export async function scanLedgerWindow(rpc: AuditRpc, scope: Window, limits: Lim
         }
         const owner = ledgers.get(row.ledger);
         require(owner, "TRANSACTION_CONFLICT");
-        const tx = readTransaction(row, owner);
+        const tx = readTransaction(row, owner, includeMeta);
         const previous = transactions.get(tx.txHash);
         require(!previous || (previous.ledger === tx.ledger && previous.applicationOrder === tx.applicationOrder &&
           previous.envelopeXdr === tx.envelopeXdr), "TRANSACTION_CONFLICT");

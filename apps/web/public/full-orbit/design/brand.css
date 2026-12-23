@@ -1,0 +1,29 @@
+@font-face { font-family: DM; src: url(sans.woff2); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Barlow; src: url(medium.woff2); font-weight: 500; font-display: swap; }
+@font-face { font-family: Barlow; src: url(semibold.woff2); font-weight: 600 800; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --canvas: #101015; --paper: #1b1b23; --inset: #25252f; --ink: #f7f7ff; --muted: #acacbe;
+  --line: #303039; --accent: #7735fa; --accent-dark: #bca2ff; --accent-wash: #35255b;
+  --success: #5ce2c0; --success-wash: #173a35; --amber: #ffce75; --amber-wash: #40321f;
+  --danger: #ffa4af; --danger-wash: #40272e;
+  --radius: clamp(16px,1.4vw,25px); --pad: clamp(20px,1.95vw,36px); --gap: clamp(16px,1.4vw,26px);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f3f4f7; --paper: white; --inset: #f5f5f8; --ink: #1c1b22; --muted: #666675;
+  --line: #e6e5ec; --accent: #6b20fa; --accent-dark: #5e19df; --accent-wash: #f1ebff;
+  --success: #06745e; --success-wash: #def9f1; --amber: #70470d; --amber-wash: #fff1d9;
+  --danger: #8c3235; --danger-wash: #fae9e9;
+}
+h1,h2,h3 { font-family: Barlow, sans-serif; font-weight: 500; text-transform: uppercase; line-height: 1.07; letter-spacing: -.025em; }
+h1 { font-size: clamp(40px,3.9vw,70px); }
+h2 { font-size: clamp(23px,1.8vw,32px); }
+h3 { font-size: 20px; }
+.asset-card {
+  isolation: isolate; position: relative; overflow: hidden; color: white; border-radius: var(--radius);
+  background: radial-gradient(ellipse at 105% 30%,#115f9d,transparent 36%),radial-gradient(ellipse at 65% 0%,#6429ce,transparent 56%),radial-gradient(ellipse at 100% 98%,#201d55,transparent 48%),#13131f;
+}
+.asset-card::before, .asset-card::after { content: ""; position: absolute; inset: 0; z-index: -1; }
+.asset-card::before { background: url(waves.webp) center / 100% 100%; mask-image: linear-gradient(100deg,#0002,#0004 35%,#000 72%); }
+.asset-card::after { background: linear-gradient(95deg,#0b0c1a8c,transparent 72%),linear-gradient(0deg,#0d0e1e9c,transparent 32%); }

@@ -13,7 +13,7 @@ import { loadCapture } from "../../../../src/capture.ts";
 import { archiveStatus } from "../../../../src/archive-availability.ts";
 import { exportEvidence } from "../../../../src/evidence.ts";
 import { readExceptions } from "../../../../src/exceptions.ts";
-import { describeRun, listRuns, readActivity, readOrders, readSummary } from "../../../../src/queries.ts";
+import { describeRun, listRuns, readActivity, readOrders, readDashboard, readSummary } from "../../../../src/queries.ts";
 import { authorize, browserSession, localAccess, readBody, reject } from "../../../../src/security.ts";
 
 export const runtime = "nodejs";
@@ -205,6 +205,9 @@ async function handle(request: Request) {
     }
     if (route?.[2] === "summary") {
       if (route[3]) reject(404, "NOT_FOUND");
+      if (url.searchParams.size === 1 && url.searchParams.get("daily") === "14") {
+        return json(await db.$transaction(tx => readDashboard(tx, runId), readOptions));
+      }
       if (url.searchParams.size) reject(422, "INVALID_INPUT");
       return json(await db.$transaction(tx => readSummary(tx, runId), readOptions));
     }

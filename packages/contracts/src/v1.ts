@@ -49,6 +49,9 @@ const identity = { ...paymentTarget, mode, id, runId: id, externalId, dueAt: ins
 export const instruction = z.strictObject({ ...identity, amount, amountState: z.literal("UNPAID") });
 const totals = { expected: amount, received: amount, outstanding: amount, excess: amount };
 export const summary = z.strictObject({ ...scope, runId: id, ...totals, openCases: z.int().nonnegative() });
+export const dashboard = summary.extend({
+  daily: z.array(z.strictObject({ day: z.iso.date(), amount })).length(14)
+});
 const order = z.strictObject({
   ...identity, ...totals, createdAt: instant, updatedAt: instant, amountState: state, coverage,
   reviewRequired: z.boolean(), overdue: z.boolean(), lateReceipt: z.boolean(),

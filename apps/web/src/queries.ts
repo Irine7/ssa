@@ -54,6 +54,27 @@ export async function readSummary(tx: Tx, runId: string) {
   });
 }
 
+// Use the run clock so recorded payments stay on their original UTC ledger dates.
+export async function readDashboard(tx: Tx, runId: string) {
+  const totals = await readSummary(tx, runId);
+  const dayMs = 86400000;
+  const start = Date.parse(totals.asOf.slice(0, 10)) - 13 * dayMs;
+  const rows = await tx.$queryRaw<{ day: string; units: string }[]>`
+    SELECT to_char(c.closed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, SUM(o.units)::text AS units
+    FROM allocations a
+    JOIN observations o ON o.run_id = a.run_id AND o.id = a.observation_id
+    JOIN tx_checks c ON c.run_id = o.run_id AND c.hash = o.tx_hash
+    WHERE a.run_id = ${runId}::uuid AND c.closed_at >= ${new Date(start)}
+      AND c.closed_at < ${new Date(start + 14 * dayMs)}
+    GROUP BY 1`;
+  const values = new Map(rows.map(row => [row.day, row.units]));
+  const daily = Array.from({ length: 14 }, (_, i) => {
+    const day = new Date(start + i * dayMs).toISOString().slice(0, 10);
+    return { day, amount: formatAmount(BigInt(values.get(day) ?? "0")) };
+  });
+  return v1.dashboard.parse({ ...totals, daily });
+}
+
 export async function readActivity(tx: Tx, runId: string, query: v1.ActivityQuery) {
   const run = await scope(tx, runId);
   const { limit, cursor, memo, txHash, opIndex, intentId } = query;

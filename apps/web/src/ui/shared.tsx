@@ -1,7 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
-import { label, stateLabel, type Order, type Summary, type OrderDetail, type Run } from "./api.ts";
+import { label, stateLabel, type Order, type Run } from "./api.ts";
 
 export function State({ value }: { value: Order["amountState"] }) {
   return <span className={"pill state-" + value.toLowerCase()}>{stateLabel[value]}</span>;
@@ -38,22 +37,6 @@ export function ErrorState({ text, retry }: { text: string; retry?: () => void }
 
 export function Loading({ text }: { text: string }) {
   return <div className="notice" role="status" aria-busy="true">{text}</div>;
-}
-
-export function Metrics({ totals, title = "Settlement amounts", balanceLinks }: {
-  totals: Pick<Summary | OrderDetail, "expected" | "received" | "outstanding" | "excess">; title?: string;
-  balanceLinks?: { outstanding: string; excess: string };
-}) {
-  const rows = [
-    ["Expected", totals.expected], ["Received", totals.received],
-    ["Outstanding", totals.outstanding, balanceLinks?.outstanding], ["Excess", totals.excess, balanceLinks?.excess]
-  ] as const;
-  return <dl className="metrics" aria-label={title}>
-    {rows.map(([name, value, target]) => <div key={name}>
-      <dt>{target ? <Link className="metric-link" href={target}>{name}</Link> : name}</dt>
-      <dd data-testid={"amount-" + name.toLowerCase()}>{value}</dd><span>SSAUSD</span>
-    </div>)}
-  </dl>;
 }
 
 export function Copy({ value, name }: { value: string; name: string }) {

@@ -1,0 +1,49 @@
+{
+  "format": "ssa-woocommerce/v1",
+  "source": "LOCAL_WOOCOMMERCE",
+  "mode": "RECORDED_TESTNET",
+  "checkedOnline": true,
+  "capturedAt": "2026-12-23T14:23:41.592Z",
+  "id": 11,
+  "version": "11.4.1",
+  "product": "Monthly membership",
+  "reference": "SALE-1042",
+  "expectedUnits": "1000000000",
+  "before": [
+    {
+      "txHash": "b7812245fc8449cf6063d312baf73570901f00362f19a962c4b5994d8bf0c0e2",
+      "opIndex": 0,
+      "units": "600000000"
+    },
+    {
+      "txHash": "e1cb3d7317ea2a0e973455285c4c43d63bb9403b681ac45cbf1dc6abb15261fa",
+      "opIndex": 0,
+      "units": "400000000"
+    }
+  ],
+  "reportedUnits": "1000000000",
+  "receivedUnits": "1200000000",
+  "excessUnits": "200000000",
+  "delayed": "RECORDED",
+  "repeat": "DUPLICATE_IGNORED",
+  "finalUnits": "1200000000",
+  "after": [
+    {
+      "txHash": "b7812245fc8449cf6063d312baf73570901f00362f19a962c4b5994d8bf0c0e2",
+      "opIndex": 0,
+      "units": "600000000"
+    },
+    {
+      "txHash": "e1cb3d7317ea2a0e973455285c4c43d63bb9403b681ac45cbf1dc6abb15261fa",
+      "opIndex": 0,
+      "units": "400000000"
+    },
+    {
+      "txHash": "2d10973b41ea06feabc635e35183c77e5e5ade35bf4acd187bec36e69c562652",
+      "opIndex": 0,
+      "units": "200000000"
+    }
+  ],
+  "status": "pending",
+  "note": "SSA Testnet · SALE-1042 · Review excess of 20.0000000 USDC. Missing receipt 2d10973b41ea06feabc635e35183c77e5e5ade35bf4acd187bec36e69c562652 #0. No refund or fulfillment."
+}

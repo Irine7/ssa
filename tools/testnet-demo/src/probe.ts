@@ -307,15 +307,18 @@ async function main() {
   const restart = args.length === 1 && args[0] === "--worker-restart";
   const wrongIssuer = args.length === 1 && args[0] === "--wrong-issuer";
   const ledgerAudit = args.length === 2 && args[0] === "--live-demo" && args[1] === "--audit";
+  const paired = args.length === 1 && args[0] === "--paired-audit";
+  const shift = args.length === 1 && args[0] === "--shift-audit";
+  const mixedAudit = shift || paired || (args.length === 1 && args[0] === "--mixed-audit");
   const pilotChecks = args[0] === "--pilot-checks" &&
     (args.length === 1 || args.length === 2 && args[1] === "--portfolio-only");
   const circle = args.length === 2 && args[0] === "--live-demo" && args[1] === "--circle-usdc";
   const demoFlags = args.slice(1);
   const demo = args[0] === "--live-demo" && demoFlags.every(flag => ["--step", "--serve", "--wrong-issuer"].includes(flag)) &&
     new Set(demoFlags).size === demoFlags.length;
-  if (!demo && !restart && !wrongIssuer && !ledgerAudit && !pilotChecks && !circle && args.length &&
+  if (!demo && !restart && !wrongIssuer && !ledgerAudit && !mixedAudit && !pilotChecks && !circle && args.length &&
       (args.length !== 2 || args[0] !== "--verify" || !hash || !/^[0-9a-f]{64}$/.test(hash))) {
-    throw new ProbeError("Expected --verify <hash>, --worker-restart, --wrong-issuer, --pilot-checks, or --live-demo with optional --step, --serve, --wrong-issuer, --audit or --circle-usdc");
+    throw new ProbeError("Expected --verify <hash>, --worker-restart, --wrong-issuer, --pilot-checks, --mixed-audit, --paired-audit, --shift-audit, or --live-demo with optional --step, --serve, --wrong-issuer, --audit or --circle-usdc");
   }
   stage = "local public reference";
   const expected = args[0] === "--verify" && hash ? await publicReference(hash) : undefined;
@@ -325,6 +328,11 @@ async function main() {
   const root = await request<{ network_passphrase: string }>(horizon);
   const passphrase = requireTestnet(network.passphrase, root.network_passphrase);
 
+  if (mixedAudit) {
+    stage = "Classic and SAC Circle USDC demo";
+    const { runMixedAuditDemo } = await import("./mixed-audit-demo.ts");
+    return runMixedAuditDemo({ fund, loadAccount, submitOnce, confirmed, output: composeOutput }, paired, shift);
+  }
   if (circle || pilotChecks) {
     stage = circle ? "Circle Testnet USDC" : "Testnet coverage and allocation checks";
     const { runCircleDemo, runPilotChecks } = await import("./pilot-live.ts");

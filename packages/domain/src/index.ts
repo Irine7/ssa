@@ -5,6 +5,7 @@ import { positiveUnits } from "./money.ts";
 
 export * from "./match.ts";
 export { parseAmount, formatAmount, MAX_UNITS } from "./money.ts";
+export { reconcileWindow, reviewStatement, merchantRegister, type ObservedEntry, type StatementEntry } from "./reconcile-window.ts";
 
 export type SnapshotInput = Readonly<{
   rulesVersion: "v1";

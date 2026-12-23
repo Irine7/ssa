@@ -1,0 +1,27 @@
+import { readFile } from "node:fs/promises";
+import { stripTypeScriptTypes } from "node:module";
+import { basename, resolve } from "node:path";
+
+// Serve the same recorded example as the standalone jury site, without a second build.
+const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
+const assets = new Map([
+  ["index.html", "text/html"], ["style.css", "text/css"], ["judge.mjs", "text/javascript"],
+  ["lab.html", "text/html"], ["lab.mjs", "text/javascript"], ["batch.mjs", "text/javascript"],
+  ["study.mjs", "text/javascript"], ["shift.json", "application/json"], ["shift.json.gz", "application/gzip"],
+  ["pilot.html", "text/html"], ["pilot.mjs", "text/javascript"],
+  ["check.html", "text/html"], ["check.mjs", "text/javascript"], ["report.mjs", "text/javascript"],
+  ["woocommerce.json", "application/json"], ["evidence-summary.json", "application/json"], ["ssa-full-orbit-evidence.json.gz", "application/gzip"]
+]);
+
+export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {
+  const { file } = await params;
+  if (file === "reconcile-window.mjs") {
+    const source = await readFile(resolve(root, "packages/domain/src/reconcile-window.ts"), "utf8");
+    return new Response(stripTypeScriptTypes(source), { headers: { "Content-Type": "text/javascript" } });
+  }
+  const type = assets.get(file);
+  if (!type) return new Response(null, { status: 404 });
+  const dir = file.endsWith(".json") || file.endsWith(".gz") ? "fixtures/recorded/jury-shop" : "tools/jury-demo";
+  const data = await readFile(resolve(root, dir, file));
+  return new Response(new Uint8Array(data), { headers: { "Content-Type": type } });
+}

@@ -7,6 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "dev": "sh packages/db/local.sh web",
     "db:generate": "pnpm --filter @ssa/db generate",
     "db:migrate": "sh packages/db/local.sh migrate",
     "test:integration": "sh packages/db/local.sh test",
@@ -27,6 +28,13 @@
     "testnet:probe": "node tools/testnet-demo/src/probe.ts",
     "verify": "node tools/testnet-demo/src/verify.ts",
     "audit:ledger": "node tools/testnet-demo/src/audit.ts",
+    "audit:jury": "node tools/testnet-demo/src/jury-evidence.ts",
+    "audit:shift": "node tools/testnet-demo/src/shift.ts",
+    "study": "node tools/jury-demo/benchmark.mjs",
+    "woo:package": "sh tools/woocommerce/package.sh",
+    "test:woo-plugin": "SSA_WOO_PLUGIN_TEST=1 sh tools/woocommerce/sandbox.sh",
+    "jury:stage": "node tools/jury-demo/stage.ts",
+    "woo:demo": "sh tools/woocommerce/sandbox.sh",
     "audit:portfolio": "node tools/testnet-demo/src/portfolio.ts",
     "audit:sign-context": "node tools/testnet-demo/src/sign-context.ts",
     "pilot": "node tools/testnet-demo/src/pilot.ts",

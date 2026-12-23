@@ -1,0 +1,31 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.."
+work=$(mktemp -d)
+export COMPOSE_PROJECT_NAME="ssa-woo-$(openssl rand -hex 6)"
+export SHOP_PASSWORD="$(openssl rand -hex 24)"
+export SHOP_PLUGIN="$work/woocommerce"
+export COMPOSE_FILE="$PWD/tools/woocommerce/compose.yaml"
+cleanup() {
+  docker compose down --volumes >/dev/null || echo "Check temporary stack $COMPOSE_PROJECT_NAME" >&2
+  rm -rf "$work"
+}
+trap cleanup EXIT
+curl -fsSL --retry 2 --max-time 120 https://downloads.wordpress.org/plugin/woocommerce.11.4.1.zip -o "$work/plugin.zip"
+unzip -q "$work/plugin.zip" -d "$work"
+test -f "$SHOP_PLUGIN/woocommerce.php"
+docker compose up -d --wait --wait-timeout 120
+docker compose exec -T shop sh -ec '
+  for i in $(seq 1 60); do
+    if test -s wp-config.php; then
+      cp -r /opt/ssa/woocommerce wp-content/plugins/
+      exit 0
+    fi
+    sleep 1
+  done
+  exit 1'
+sh tools/woocommerce/package.sh
+docker compose cp output/playwright/full8/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
+docker compose exec -T shop php -r '$zip = new ZipArchive(); if ($zip->open("/tmp/ssa-settlement.zip") !== true || !$zip->extractTo("wp-content/plugins")) exit(1);'
+docker compose exec -T shop php -l wp-content/plugins/ssa-settlement/ssa-settlement.php
+node tools/woocommerce/run.ts "$@"

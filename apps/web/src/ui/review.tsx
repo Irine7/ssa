@@ -1,13 +1,15 @@
 "use client";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { Fragment, useState, type FormEvent } from "react";
 import { reviewAction, reviewCases, reviewChanged, reviewCodes, reviewDetail, reviewStatuses } from "@ssa/contracts/review";
 import { ApiError, href, label, message, modeLabel, post, runPath, timestamp, type Run } from "./api.ts";
 import { useResource } from "./resource.ts";
 import { Copy, ErrorState, Loading, State } from "./shared.tsx";
+import { Amount } from "./settlement.tsx";
 
 export type ReviewFilters = { status?: string | undefined; code?: string | undefined; externalId?: string | undefined; cursor?: string | undefined };
 type Case = ReturnType<typeof reviewDetail.parse>;
+type CaseSummary = Omit<Case, "history">;
 const queuePath = "/exceptions";
 
 function badge(status: string) {
@@ -19,63 +21,135 @@ export function ReviewQueue({ run, filters }: { run: Run; filters: ReviewFilters
   const { status, code, externalId, cursor } = filters;
   const path = href(runPath(run.id) + queuePath, undefined, { status, code, externalId, cursor });
   const result = useResource(path, reviewCases, run.mode === "LIVE_TESTNET" ? 5000 : 0);
+  const page = result.value;
   return <>
     <div className="page-heading"><div><p className="eyebrow">{modeLabel[run.mode]}</p><h1>Review queue</h1></div></div>
-    <section className="panel orders-panel" aria-label="Review cases">
-      <form className="filters" action={queuePath} method="get" key={path}>
+    <div className="list-workspace review-workspace">
+      <form className="panel list-filters" aria-label="Review filters" action={queuePath} method="get" key={"filters:" + path}>
         <input type="hidden" name="run" value={run.id} />
-        <label><span id="review-status-label">Case status</span><select name="status" aria-labelledby="review-status-label" defaultValue={status ?? "ACTIVE"}>
-          <option value="ACTIVE">Open and acknowledged</option><option value="ALL">All cases</option>
-          {reviewStatuses.map(value => <option value={value} key={value}>{label(value)}</option>)}
-        </select></label>
+        <label className="list-id-filter">External ID<input name="externalId" defaultValue={externalId ?? ""} placeholder="SALE-1042" maxLength={64} /></label>
         <label><span id="review-code-label">Reason</span><select name="code" aria-labelledby="review-code-label" defaultValue={code ?? ""}>
           <option value="">All reasons</option>
-          {reviewCodes.map(value => <option value={value} key={value}>{label(value)}</option>)}
+          {reviewCodes.map(value => <option key={value} value={value}>{label(value)}</option>)}
         </select></label>
-        <label>External ID<input name="externalId" defaultValue={externalId ?? ""} placeholder="SALE-1042" maxLength={64} /></label>
-        <button className="button secondary" type="submit">Apply filters</button>
-        {(status || code || externalId) && <Link className="reset" href={href(queuePath, run.id)}>Clear filters</Link>}
+        <label><span id="review-status-label">Case status</span><select name="status" aria-labelledby="review-status-label" defaultValue={status ?? "ACTIVE"}>
+          <option value="ACTIVE" title="Open and acknowledged cases">Active cases</option><option value="ALL">All cases</option>
+          {reviewStatuses.map(value => <option key={value} value={value}>{label(value)}</option>)}
+        </select></label>
+        <div className="list-filter-actions">
+          <button className="button primary" type="submit">Apply filters</button>
+          {(status || code || externalId) && <Link className="button secondary" href={href(queuePath, run.id)}>Clear filters</Link>}
+        </div>
       </form>
       {result.failure && <ErrorState text={result.failure} retry={result.retry} />}
-      {!result.value && !result.failure && <Loading text="Loading review cases" />}
-      {result.value && (result.value.items.length ? <>
-        <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable review queue">
-          <table aria-label="Payment exceptions"><thead><tr>
-            <th scope="col">Reason</th><th scope="col">Order</th><th scope="col">Case status</th>
-            <th scope="col">Opened</th>
-          </tr></thead><tbody>
-            {result.value.items.map(item => <tr key={item.id}>
-              <th scope="row"><Link href={href(queuePath + "/" + item.id, run.id)}>{label(item.code)}</Link></th>
-              <td>{item.order ? <Link href={href("/orders/" + item.order.id, run.id)}>{item.order.externalId}</Link>
-                : <span className="muted">Unassigned</span>}</td>
-              <td>{badge(item.status)}</td><td className="nowrap">{timestamp(item.openedAt)}</td>
-            </tr>)}
-          </tbody></table>
-        </div>
-        {(cursor || result.value.nextCursor) && <div className="pagination">
-          {cursor && <Link href={href(queuePath, run.id, { status, code, externalId })}>First page</Link>}
-          {result.value.nextCursor && <Link href={href(queuePath, run.id, {
-            status, code, externalId, cursor: result.value.nextCursor
-          })}>Next page</Link>}
-        </div>}
-      </> : <div className="empty table-empty" role="status"><h3>No matching cases</h3>
-        <p>Try changing the status, reason, or order filter.</p></div>)}
-    </section>
+      {!page && !result.failure && <Loading text="Loading review cases" />}
+      {page && <ReviewCaseList key={path} run={run} cases={page.items} filters={filters} nextCursor={page.nextCursor} />}
+    </div>
   </>;
+}
+
+const openedDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+function ReviewCaseList({ run, cases, filters, nextCursor }: {
+  run: Run; cases: CaseSummary[]; filters: ReviewFilters; nextCursor: string | null;
+}) {
+  const [selected, setSelected] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const active = cases.find(item => item.id === selected) ?? cases[0];
+  const { cursor, ...current } = filters;
+  return <div className="review-layout">
+    <section className="panel orders-panel list-panel" aria-label="Review cases">
+      <div className="section-heading">
+        <div><h2>Cases</h2><span className="cell-caption">{cases.length} {cases.length === 1 ? "case" : "cases"} on this page</span></div>
+      </div>
+      {cases.length > 0 ? <div className="table-scroll" tabIndex={0} role="region" aria-label="Scrollable review queue">
+        <table className="list-table review-table" aria-label="Payment exceptions">
+          <thead><tr>
+            <th scope="col">Reason</th><th scope="col" className="review-wide">Order</th>
+            <th scope="col" className="review-status">Status</th><th scope="col" className="review-wide">Opened</th>
+            <th scope="col" className="review-wide"><span className="sr-only">Preview</span></th>
+            <th scope="col" className="list-toggle"><span className="sr-only">Details</span></th>
+          </tr></thead>
+          <tbody>{cases.map(item => {
+            const reason = label(item.code);
+            const caseHref = href(queuePath + "/" + item.id, run.id);
+            const itemLabel = reason + (item.order ? " · " + item.order.externalId : "");
+            const open = expanded === item.id;
+            const detailsId = "review-details-" + item.id;
+            return <Fragment key={item.id}>
+              <tr className={item.id === active?.id ? "review-active" : undefined}>
+                <th scope="row"><Link href={caseHref}>{reason}</Link>
+                  <span className="cell-caption review-compact-order">{item.order?.externalId ?? "Unassigned"}</span>
+                </th>
+                <td className="review-wide">{item.order ? <Link href={href("/orders/" + item.order.id, run.id)}>{item.order.externalId}</Link>
+                  : <span className="muted">Unassigned</span>}</td>
+                <td>{badge(item.status)}</td>
+                <td className="review-wide"><time dateTime={item.openedAt} title={timestamp(item.openedAt)}>
+                  {openedDate.format(new Date(item.openedAt))}</time></td>
+                <td className="review-wide"><button className="button small secondary review-preview-button" type="button"
+                  aria-label={"Preview " + itemLabel} aria-pressed={item.id === active?.id} onClick={() => setSelected(item.id)}>Preview</button></td>
+                <td className="list-toggle">
+                  <button type="button" aria-label={"Details for " + itemLabel} aria-expanded={open}
+                    aria-controls={open ? detailsId : undefined} onClick={() => {
+                      setSelected(item.id);
+                      setExpanded(open ? null : item.id);
+                    }}><span aria-hidden="true" /></button>
+                </td>
+              </tr>
+              {open && <tr className="list-expanded"><td colSpan={3} id={detailsId}>
+                <div className="review-inline">
+                  <ReviewCaseFacts item={item} run={run} />
+                  <Link className="button primary" href={caseHref}>Open case</Link>
+                </div>
+              </td></tr>}
+            </Fragment>;
+          })}</tbody>
+        </table>
+      </div> : <div className="empty table-empty" role="status"><h3>No matching cases</h3>
+        <p>Try changing the status, reason, or order filter.</p></div>}
+      {(cursor || nextCursor) && <div className="pagination">
+        {cursor && <Link className="button secondary small" href={href(queuePath, run.id, current)}>First page</Link>}
+        {nextCursor && <Link className="button secondary small" href={href(queuePath, run.id, { ...current, cursor: nextCursor })}>Next page</Link>}
+      </div>}
+    </section>
+    {active && <aside className="panel detail-panel review-preview" aria-label="Case preview">
+      <h2>Case preview</h2>
+      <div className="review-preview-heading"><h3>{label(active.code)}</h3>{badge(active.status)}</div>
+      <ReviewCaseFacts item={active} run={run} />
+      <Link className="button primary" href={href(queuePath + "/" + active.id, run.id)}>Open case</Link>
+    </aside>}
+  </div>;
+}
+
+function ReviewCaseFacts({ item, run }: { item: CaseSummary; run: Run }) {
+  return <dl className="list-row-facts review-facts">
+    <div><dt>Order</dt><dd>{item.order
+      ? <Link href={href("/orders/" + item.order.id, run.id)}>{item.order.externalId}</Link> : "Unassigned"}</dd></div>
+    <div><dt>Opened (UTC)</dt><dd><time dateTime={item.openedAt}>{timestamp(item.openedAt)}</time></dd></div>
+    {item.order && <>
+      <div><dt>Expected</dt><dd><Amount value={item.order.expected} /> {run.asset.code}</dd></div>
+      <div><dt>Received</dt><dd><Amount value={item.order.received} /> {run.asset.code}</dd></div>
+    </>}
+    {item.payment && <div><dt>Observed amount</dt><dd><Amount value={item.payment.amount} /> {item.payment.asset.code}</dd></div>}
+    {item.resolvedAt && <div><dt>Closed (UTC)</dt><dd><time dateTime={item.resolvedAt}>{timestamp(item.resolvedAt)}</time></dd></div>}
+  </dl>;
 }
 
 export function ReviewDetails({ run, id }: { run: Run; id: string }) {
   const path = runPath(run.id) + queuePath + "/" + encodeURIComponent(id);
   const result = useResource(path, reviewDetail, run.mode === "LIVE_TESTNET" ? 5000 : 0);
   const item = result.value;
+  const back = <Link className="button secondary" href={href(queuePath, run.id)}>Back to review queue</Link>;
   return <>
-    <Link className="back-link" href={href(queuePath, run.id)}>Back to review queue</Link>
+    {!item && <div>{back}</div>}
     {result.failure && <ErrorState text={result.failure} retry={result.retry} />}
     {!item && !result.failure && <Loading text="Loading review case" />}
     {item && <>
       <div className="page-heading"><div><p className="eyebrow">{modeLabel[run.mode]}</p>
         <div className="headline-status"><h1>{label(item.code)}</h1>{badge(item.status)}</div>
-        <p>Opened {timestamp(item.openedAt)} · Version {item.version}</p></div></div>
+        <p>Opened {timestamp(item.openedAt)} · Version {item.version}</p></div>
+        {back}
+      </div>
       <div className="detail-grid">
         <section className="panel detail-panel">
           <h2>Case details</h2>

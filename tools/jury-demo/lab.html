@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check a merchant report against Classic and Soroban payments on Stellar Testnet.">
+  <title>SSA | Settlement lab</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./design/brand.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./lab.mjs"></script>
+</head>
+<body class="audit-page">
+  <header class="top">
+    <a class="brand" href="./index.html"><svg width="35" aria-hidden="true" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path fill="#7735fa" d="M1 15 15 2h24L25 15zM1 22l6-5h32l-6 5zM1 37l14-13h24L25 37z"/></svg> SSA</a>
+    <span class="testnet"><span aria-hidden="true"></span> Stellar Testnet</span>
+    <nav class="lab-nav" aria-label="More checks"><a href="./lab.html">Daily close</a><a href="./lab.html?view=challenge">Challenge</a><a href="./lab.html?view=study">Study</a></nav>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="lab">
+    <a href="./index.html">Back to order audit</a>
+    <p id="error" role="alert"></p>
+    <section id="shift" hidden>
+      <h1>Can the store close today?</h1>
+      <p class="lead" id="source"></p>
+      <section class="panel shift-focus">
+        <h2 id="decision"></h2>
+        <dl class="amounts"><div><dt>Store reports</dt><dd id="claimed"></dd><span>USDC</span></div>
+        <div><dt>Unique receipts</dt><dd id="unique"></dd><span>USDC</span></div>
+        <div><dt>Disputed</dt><dd id="overlap"></dd><span>USDC</span></div></dl>
+        <p id="conflict" role="status"></p>
+        <div class="actions"><button id="repair">Recheck corrected copy</button><button id="reset" class="secondary">Reset example</button></div>
+      </section>
+      <section class="panel">
+        <div class="heading"><h2>Order review</h2><label><input id="filter" type="checkbox"> Only exceptions</label></div>
+        <div id="queue"></div>
+        <div class="actions">
+          <button id="export" class="secondary">Download corrected CSV</button>
+          <button id="audit" class="secondary">Export review queue</button>
+          <button id="outage" class="secondary">Simulate history gap</button>
+        </div>
+      </section>
+      <details class="panel"><summary>Check a batch against Horizon Testnet</summary>
+        <p>Use a trusted order manifest. One G account, one range, up to 10 orders and 30 rows. Direct Classic Circle USDC only. Use a unique text memo of letters, digits or underscores for each order. Leave the last three cells empty for an order without claims.</p>
+        <p>Horizon receives the public account, cursor and receipt lookups. The CSV stays in this tab. The account and invoice references you supply are assumed correct.</p>
+        <div class="actions"><button id="sample" class="secondary">Download sample batch</button><label>Choose batch CSV <input id="batch" type="file" accept=".csv"></label></div>
+        <p id="loading" role="status"></p>
+      </details>
+      <details class="panel"><summary>How to verify the example</summary>
+        <p id="scope"></p><p>The second claim to the same payment is a training error. Disputed value measures shared claims, not money lost. The example covers a short ledger window, not 24 hours.</p>
+        <a href="./shift.json.gz" download>Download the RPC archive</a> · <a href="./shift.json" download>Order references and rows</a>
+      </details>
+    </section>
+    <section id="challenge" hidden>
+      <h1>Settlement challenge</h1>
+      <p class="lead">Change a practice report and predict how SSA will respond. No transactions are sent.</p>
+      <section class="panel">
+        <div class="heading"><strong id="score"></strong><button class="secondary" id="restart">Start over</button></div>
+        <progress max="7" value="0" id="progress"></progress>
+        <div id="choices" class="actions"></div>
+        <h2 id="title"></h2><p id="task"></p>
+        <div class="comparison"><div><h3>Before</h3><p id="before"></p></div><div><h3>After your change</h3><p id="after"></p></div></div>
+        <p id="ask">What should SSA do?</p><div class="actions" id="answers"></div>
+        <div id="feedback" aria-live="polite"></div>
+        <button id="next" hidden>Next case</button>
+        <button class="secondary" id="save-score" hidden>Download my results</button>
+      </section>
+    </section>
+    <section id="study" hidden>
+      <h1>Which checks miss errors?</h1>
+      <p class="lead">1,000 synthetic reports. Four rules. The same inputs for each. Run the study in this tab without a network request.</p>
+      <section class="panel"><div class="heading"><h2>Decisions</h2><button id="run">Run again</button></div>
+        <div id="bars"></div>
+        <div class="table-wrap"><table><thead><tr><th>Rule</th><th>Correct</th><th>Missed errors</th><th>False alarms</th><th>Gaps cleared</th><th>Unknown</th><th>Time, ms</th></tr></thead><tbody id="scores"></tbody></table></div>
+        <p>300 valid reports, 600 errors and 100 history gaps. For a gap, only “unknown” counts as correct. Timing covers one local run and varies by device.</p>
+        <div class="actions"><button id="study-csv" class="secondary">Download 1,000 decisions</button><a href="https://github.com/Irine7/ssa/blob/main/tools/jury-demo/study.mjs">View generator</a></div>
+      </section>
+      <section class="panel"><h2>Method and limits</h2>
+        <p>Amount compares the two sums. Hash compares sets of transaction IDs. Memo sums payments tagged for the order. SSA checks issuer, reference, coverage and individual operations. These are isolated rules, not competing products.</p>
+        <p>Seed 1042 varies amounts within ten fixed patterns. Each pattern occurs 100 times. This checks expected behavior on designed cases. It cannot estimate real-world accuracy, demand or time saved.</p>
+        <div class="table-wrap"><table><thead><tr><th>Pattern</th><th>Expected</th><th>Amount</th><th>Hash</th><th>Memo</th><th>SSA</th></tr></thead><tbody id="patterns"></tbody></table></div>
+      </section>
+    </section>
+  </main>
+</body></html>

@@ -1,0 +1,189 @@
+{
+  "format": "ssa-full-orbit-evidence/v2",
+  "capturedAt": "2026-12-23T13:49:08.404Z",
+  "report": [
+    {
+      "txHash": "b7812245fc8449cf6063d312baf73570901f00362f19a962c4b5994d8bf0c0e2",
+      "opIndex": 0,
+      "units": "600000000"
+    },
+    {
+      "txHash": "e1cb3d7317ea2a0e973455285c4c43d63bb9403b681ac45cbf1dc6abb15261fa",
+      "opIndex": 0,
+      "units": "400000000"
+    }
+  ],
+  "terms": {
+    "orderId": "SALE-1042",
+    "account": "GDXILZTJWQNNGQB3IVY25G5OGVXLBQQTCLDHSFCIATSZWK55IHP4JCHO",
+    "memo": "78e9c0f7b48adb09efb1a3cd",
+    "sacDestination": "MDXILZTJWQNNGQB3IVY25G5OGVXLBQQTCLDHSFCIATSZWK55IHP4IAAAAAAAAAAECIGOU",
+    "expectedUnits": "1000000000"
+  },
+  "early": {
+    "scope": {
+      "scope": "testnet-circle-usdc-classic-sac-direct/v1",
+      "terms": {
+        "orderId": "SALE-1042",
+        "account": "GDXILZTJWQNNGQB3IVY25G5OGVXLBQQTCLDHSFCIATSZWK55IHP4JCHO",
+        "memo": "78e9c0f7b48adb09efb1a3cd",
+        "sacDestination": "MDXILZTJWQNNGQB3IVY25G5OGVXLBQQTCLDHSFCIATSZWK55IHP4IAAAAAAAAAAECIGOU",
+        "expectedUnits": "1000000000"
+      },
+      "fromLedger": {
+        "sequence": 6387293,
+        "hash": "c78128a3753b8d6f8cf0d5ed2e96e2d92e95c2198bebd68ba650129f09fc0dfe",
+        "closedAt": "2026-12-22T17:22:02Z"
+      },
+      "toLedger": {
+        "sequence": 6387294,
+        "hash": "e6720583e329bf331e3a67c1c218216f3e60315a63ab781aac5e79b82cbf7ff8",
+        "closedAt": "2026-12-22T17:22:07Z"
+      }
+    },
+    "observed": [
+      {
+        "txHash": "b7812245fc8449cf6063d312baf73570901f00362f19a962c4b5994d8bf0c0e2",
+        "ledger": 6387293,
+        "opIndex": 0,
+        "rail": "classic",
+        "units": "600000000",
+        "disposition": "ACCEPTED"
+      },
+      {
+        "txHash": "e1cb3d7317ea2a0e973455285c4c43d63bb9403b681ac45cbf1dc6abb15261fa",
+        "ledger": 6387294,
+        "opIndex": 0,
+        "rail": "sac",
+        "units": "400000000",
+        "disposition": "ACCEPTED"
+      }
+    ],
+    "progress": {
+      "ledgers": 2,
+      "expectedTransactions": 92,
+      "observedTransactions": 92,
+      "pages": 2,
+      "providerRange": {
+        "oldestLedger": 6281058,
+        "latestLedger": 6402017
+      }
+    }
+  },
+  "late": {
+    "scope": {
+      "scope": "testnet-circle-usdc-classic-sac-direct/v1",
+      "terms": {
+        "orderId": "SALE-1042",
+        "account": "GDXILZTJWQNNGQB3IVY25G5OGVXLBQQTCLDHSFCIATSZWK55IHP4JCHO",
+        "memo": "78e9c0f7b48adb09efb1a3cd",
+        "sacDestination": "MDXILZTJWQNNGQB3IVY25G5OGVXLBQQTCLDHSFCIATSZWK55IHP4IAAAAAAAAAAECIGOU",
+        "expectedUnits": "1000000000"
+      },
+      "fromLedger": {
+        "sequence": 6387293,
+        "hash": "c78128a3753b8d6f8cf0d5ed2e96e2d92e95c2198bebd68ba650129f09fc0dfe",
+        "closedAt": "2026-12-22T17:22:02Z"
+      },
+      "toLedger": {
+        "sequence": 6387296,
+        "hash": "d2250a35c8ea67621b42c255a1f272a2b57ba56feb0cdb4d792a2b112ab9d0ee",
+        "closedAt": "2026-12-22T17:22:17Z"
+      }
+    },
+    "observed": [
+      {
+        "txHash": "b7812245fc8449cf6063d312baf73570901f00362f19a962c4b5994d8bf0c0e2",
+        "ledger": 6387293,
+        "opIndex": 0,
+        "rail": "classic",
+        "units": "600000000",
+        "disposition": "ACCEPTED"
+      },
+      {
+        "txHash": "e1cb3d7317ea2a0e973455285c4c43d63bb9403b681ac45cbf1dc6abb15261fa",
+        "ledger": 6387294,
+        "opIndex": 0,
+        "rail": "sac",
+        "units": "400000000",
+        "disposition": "ACCEPTED"
+      },
+      {
+        "txHash": "2d10973b41ea06feabc635e35183c77e5e5ade35bf4acd187bec36e69c562652",
+        "ledger": 6387295,
+        "opIndex": 0,
+        "rail": "sac",
+        "units": "200000000",
+        "disposition": "ACCEPTED"
+      },
+      {
+        "txHash": "c7507bf21476bfbc96882ae975c8a178854909f4c94fe44b9b881e7ed325575a",
+        "ledger": 6387296,
+        "opIndex": 0,
+        "rail": "sac",
+        "units": "10000000",
+        "disposition": "WRONG_REFERENCE"
+      }
+    ],
+    "progress": {
+      "ledgers": 4,
+      "expectedTransactions": 179,
+      "observedTransactions": 179,
+      "pages": 3,
+      "providerRange": {
+        "oldestLedger": 6281058,
+        "latestLedger": 6402017
+      }
+    }
+  },
+  "paired": {
+    "scope": {
+      "scope": "testnet-circle-usdc-classic-sac-direct/v1",
+      "terms": {
+        "orderId": "SALE-2042",
+        "account": "GCWUBL3LINMVLZ6CCJO7LT6XRDJTLKTK2QEGG4RQAUWFLTVCNJDDHMKC",
+        "memo": "9adab00fbef9babacb40bf37",
+        "sacDestination": "MCWUBL3LINMVLZ6CCJO7LT6XRDJTLKTK2QEGG4RQAUWFLTVCNJDDGAAAAAAAAAAECIJQ6",
+        "expectedUnits": "200000000"
+      },
+      "fromLedger": {
+        "sequence": 6401996,
+        "hash": "def496c633e404aa04d3873f682f492ae43e28844b8e7c0a1bb03517bf87f80d",
+        "closedAt": "2026-12-23T13:47:18Z"
+      },
+      "toLedger": {
+        "sequence": 6401996,
+        "hash": "def496c633e404aa04d3873f682f492ae43e28844b8e7c0a1bb03517bf87f80d",
+        "closedAt": "2026-12-23T13:47:18Z"
+      }
+    },
+    "observed": [
+      {
+        "txHash": "0d013041782a95ee93110e28e02c3baa43b9a237586d8e59e36df173f13bbeda",
+        "ledger": 6401996,
+        "opIndex": 0,
+        "rail": "classic",
+        "units": "100000000",
+        "disposition": "ACCEPTED"
+      },
+      {
+        "txHash": "0d013041782a95ee93110e28e02c3baa43b9a237586d8e59e36df173f13bbeda",
+        "ledger": 6401996,
+        "opIndex": 1,
+        "rail": "classic",
+        "units": "100000000",
+        "disposition": "ACCEPTED"
+      }
+    ],
+    "progress": {
+      "ledgers": 1,
+      "expectedTransactions": 58,
+      "observedTransactions": 58,
+      "pages": 2,
+      "providerRange": {
+        "oldestLedger": 6281058,
+        "latestLedger": 6402017
+      }
+    }
+  }
+}

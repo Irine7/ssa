@@ -16,6 +16,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - run: pnpm jury:stage fixtures/recorded/jury-shop output/jury
+      - run: pnpm study
+      - run: pnpm woo:package
       - run: pnpm test:integration
       - run: pnpm test:http
       - run: pnpm exec playwright install --with-deps chromium

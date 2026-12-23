@@ -1,8 +1,102 @@
 # Stablecoin Settlement Assurance
 
-SSA checks incoming Stellar Classic payments against a merchant's order. The local API creates orders and reads settlement records from PostgreSQL. An isolated CLI can also probe Stellar Testnet. SSAUSD is a Testnet demo asset with no backing or monetary value. A positive suggestion never triggers fulfillment.
+[Judge demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Daily close](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=shift) · [7 challenges](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=challenge) · [Study](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=study) · [WooCommerce ZIP](https://github.com/Irine7/ssa/releases/download/v1.0.0-hackathon/ssa-settlement.zip) · [CI runs](https://github.com/Irine7/ssa/actions/workflows/ci.yml)
+
+SSA helps merchants and payment operations teams reconcile payment reports against Stellar. It identifies duplicate and missing payments even when totals agree. An operator can recheck a corrected copy and review an overpayment separately. The local API creates orders and reads settlement records from PostgreSQL. An isolated CLI can also probe Stellar Testnet. SSAUSD is a Testnet demo asset with no backing or monetary value. A positive suggestion never triggers fulfillment.
 
 The original SSA source is proprietary. See the [copyright notice](COPYRIGHT.md) and [third-party notices and credits](THIRD_PARTY_NOTICES.md).
+
+## Full Orbit judge demo
+
+[Open the judge demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/). The merchant report and Stellar both show 120 USDC on a 100 USDC order. Are the rows correct?
+
+The demo matches direct Classic and Stellar Asset Contract (SAC) USDC payments by transaction hash and operation index within a defined ledger range. The SALE-1042 Testnet capture and WooCommerce sandbox run are dated December 23, 2026, during the Full Orbit submission window. The matching-totals report is a practice fixture built from those receipts. [Evidence summary](fixtures/recorded/jury-shop/evidence-summary.json) · [WooCommerce capture](fixtures/recorded/jury-shop/woocommerce.json).
+
+1. Select **Check this order**. The practice report counts 60 twice and omits 40 and 20. **Preview corrections** and **Recheck copy** reconcile the rows. The order still has a 20 USDC overpayment to review. Download the line changes or the corrected CSV.
+2. Open the [WooCommerce test order](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/?case=woo). The store register lists 60 + 40. Select **Check this order** to find [the missing 20 USDC](https://stellar.expert/explorer/testnet/tx/eaccbe2f5aba880c4820719bc513f03301b50d2e97f884eb390ee93be4342da7). A payment of 1 USDC to another muxed ID is excluded. Read the store note and download the recorded run. The matching-totals practice report is a separate exercise using the same receipts.
+3. **Edit report** changes only practice rows in the current tab. Remove or duplicate a row, change an amount or add the transfer with a different reference. The CSV editor accepts the exported unquoted six-column format for the same order, range and recorded operations. It supports positive amounts with up to seven decimals, 30 data rows and 32 KiB. No report is uploaded.
+4. **Check both operations** opens SALE-2042. [One Classic transaction](https://stellar.expert/explorer/testnet/tx/0d013041782a95ee93110e28e02c3baa43b9a237586d8e59e36df173f13bbeda) contains two payments of 10 USDC. Try substituting operation #0 for #1. The amount stays at 20, but SSA detects a duplicate and an omission.
+5. **Simulate a missed notification** recovers both operations in a local register. A delayed order snapshot and its replay leave the total at 20. The browser simulates delivery. The optional CLI drill sends signed pilot snapshots to an in-memory loopback HTTP receiver, simulates a 503, recovers from verified receipts and retries the same event. No external provider failure or live store is claimed.
+
+### Daily close and interactive checks
+
+Start with **Daily close**. Five orders claim 221 USDC. The [four-ledger Testnet capture](fixtures/recorded/jury-shop/shift.json) contains 121 USDC in unique receipts. SHOP-305 intentionally reuses [SHOP-301's receipt](https://stellar.expert/explorer/testnet/tx/6dd444ffbf6e2ebb8dd7dbd46203bec6c90bbfee0d686d734c11bb9ee7ce916b). This is a practice dispute worth 100 USDC, not a financial loss. Rechecking the corrected copy clears the overlap. Three orders still need review for outstanding or excess funds. A simulated history gap disables correction. The example uses a short range. For your own CSV, supply trusted invoice terms with unique text memos for one G account and up to 100 ledgers. Horizon lookups support direct Classic Circle USDC, up to 10 orders and 30 rows.
+
+**Challenge** uses the actual reconciliation functions with controlled changes, including simulated wrong issuer and incomplete history. The score and downloadable answers stay in the browser.
+
+**Study** repeats ten designed patterns 100 times each with seed 1042. The public [generator and comparison](tools/jury-demo/study.mjs) use 300 valid reports, 600 erroneous reports and 100 history gaps. Only an unknown result is correct for a gap. Times are local to each run. These rules are independent baselines. No competitor, adoption or production accuracy was measured.
+
+| Rule | Correct / 1000 | Errors missed / 600 | False alarms / 300 | Gaps incorrectly cleared / 100 |
+|---|---:|---:|---:|---:|
+| Sum only | 500 | 400 | 0 | 100 |
+| Transaction hash set | 400 | 500 | 0 | 100 |
+| Memo-filtered sum | 600 | 300 | 0 | 100 |
+| SSA | 1000 | 0 | 0 | 0 |
+
+```mermaid
+flowchart LR
+  A[Stellar Testnet RPC] --> B[Archive and replay]
+  B --> C[Normalized operations]
+  D[Invoice terms and report] --> E[Reconcile by hash and operation index]
+  C --> E
+  E --> F[Order exceptions and corrected copy]
+  E --> G[Cross-order conflicts]
+  H[Horizon Testnet] --> I[Classic batch import]
+  I --> E
+  H --> J[WooCommerce single receipt check]
+```
+
+### How to run
+
+Open the public demo above without installation. For local verification, use Node 24 and pnpm 10.12.4. Run `pnpm install --frozen-lockfile` from the repository root, then replay the v2 evidence. The replay requires no environment variables, credentials, database or network access after setup.
+
+```sh
+pnpm audit:jury --verify fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz
+pnpm audit:shift --verify fixtures/recorded/jury-shop/shift.json.gz
+pnpm study
+pnpm --silent study --json > study.json
+```
+
+The expected result is `late.outcome: MISMATCH` for the WooCommerce register with a missing receipt, `corrected.outcome: MATCH` for the repaired practice report, and `duplicate.outcome: MISMATCH` when operation #0 is substituted for operation #1 in SALE-2042. SALE-1042 still has a 20 USDC overpayment after reconciliation.
+
+Optional network check, local delivery drill and browser preview:
+
+```sh
+pnpm audit:jury --verify fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz --online
+pnpm audit:jury --delivery fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz
+pnpm jury:stage fixtures/recorded/jury-shop output/playwright/jury-demo/dist
+python3 -m http.server 43819 --bind 127.0.0.1 --directory output/playwright/jury-demo/dist
+```
+
+[Local preview](http://127.0.0.1:43819/) · [Optional operator usability test](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot)
+
+**How SSA checked this** shows cutoffs, coverage and the evidence package. The browser uses normalized recorded observations. Staging compares those observations with a replay of the archived RPC responses. The CLI cross-checks the operation events against the ledger metadata. The online option reads the same ranges while RPC history remains available. A simulated outage disables correction. Claims apply to direct Classic and SAC payments in the stated windows. The merchant register comes from a temporary WooCommerce test order. The duplicate report and delivery failures are controlled tests. This read-only audit is separate from the Classic allocation worker.
+
+For a second network check append `--online` to the shift verification command. A separate optional `pnpm testnet:probe --shift-audit` creates fresh Testnet payments with disposable accounts. Use `pnpm audit:shift --record output/testnet/shift-audit/<run-id>/run.json <empty-directory>` to capture them.
+
+### WooCommerce plugin
+
+[Download the release ZIP](https://github.com/Irine7/ssa/releases/download/v1.0.0-hackathon/ssa-settlement.zip) or run `pnpm woo:package` with zip installed. Upload `output/playwright/full8/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. It does not reconcile split payments, guarantee exclusive receipt ownership across orders, or change fulfillment. Use Daily close for multi-order conflicts.
+
+Run `pnpm test:woo-plugin output/testnet/plugin-check` in a fresh directory with the sandbox dependencies below and zip installed. This installs the ZIP and tests the UI, authorization, history and CSV using recorded Horizon responses and controlled variants. The separate store example below uses a CLI bridge.
+
+### WooCommerce sandbox
+
+Run `pnpm woo:demo output/testnet/my-store` with Docker Compose, curl, unzip and OpenSSL. Use a new directory each time. This downloads WooCommerce 11.4.1 from WordPress.org, starts WordPress and MariaDB on a private Docker network without exposed ports, and removes only its disposable stack on exit. The default replays recorded receipts. The shop command uses WooCommerce order CRUD and a private receipt register in order metadata. It adds a private note once and checks the delayed receipt and its repeat. The order stays pending. No shipping, payment completion, customer email or refund is triggered. This single-writer CLI bridge is a sandbox integration, with no public production endpoint.
+
+Optional `--online` verifies the same receipts with Testnet RPC. Optional `--fresh` creates the order first and submits new Testnet transfers from disposable accounts, using a capped test exchange. The separate paired example reuses its own existing Testnet receipt. Both network modes require the referenced ledgers to remain available. No Mainnet assets are involved. [Captured run](fixtures/recorded/jury-shop/woocommerce.json) · [Bridge](tools/woocommerce/bridge.php) · [Assertions](tools/woocommerce/run.ts).
+
+### Check a separate Classic report
+
+[Check your own CSV](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/check) reads a public account on Horizon Testnet and compares direct Classic Circle USDC payments with an exact text memo. Load the sample or enter a G address, memo, expected amount and the following unquoted CSV header with 1 to 30 rows.
+
+```csv
+order,from_ledger,to_ledger,transaction_hash,operation_index,amount_usdc
+```
+
+Use one order and one inclusive range of up to 100 ledgers. The checker allows 30 successful account transactions, 30 payments and 32 KiB. It uses Horizon history and operation order. It does not independently replay RPC metadata or cover contract transfers. Unsupported or incomplete data blocks automatic correction. CSV and entered memo are processed locally. The account and cursor are sent to Horizon. No wallet access is required.
+
+The optional [operator test A](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?order=a) starts with Stellar Expert. [Test B](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?order=b) reverses the order. Results are local JSON downloads. Team and software checks do not count as external validation.
 
 ## Start the Compose demo
 
@@ -81,7 +175,9 @@ docker compose ps
 pnpm test:integration
 ```
 
-`pnpm db:migrate` starts the local `db` service, waits for readiness, applies pending Prisma migrations and compares every snapshot with its allocations. A discrepancy marks the affected run as NEEDS_RESYNC, writes an audit event and fails the command. No reset or seed is performed. The database uses a named volume with a generated local password and a dynamic port bound to 127.0.0.1. No .env file is required. Use `docker compose stop db` to stop it and `pnpm db:migrate` to resume with the same data.
+`pnpm db:migrate` starts the local `db` service, waits for readiness, applies pending Prisma migrations and compares every snapshot with its allocations. A discrepancy marks the affected run as NEEDS_RESYNC, writes an audit event and fails the command. No reset or seed is performed. The database uses a named volume with a generated local password. Set `SSA_DB_PORT` in the local `.env` to keep its loopback port stable across Docker restarts. Keep the existing Compose project name to reuse its volume. The development database restarts with Docker unless it was explicitly stopped.
+
+After the database has been initialized, run `pnpm dev` to open the local workspace at `http://127.0.0.1:43903`. This command waits for the selected Compose database and connects to its published port. Use `SSA_DEV_PORT` to choose another web port.
 
 `pnpm test:integration` creates a disposable Compose project with its own PostgreSQL database on tmpfs. It ignores any inherited DATABASE_URL and removes the test container on exit. Use `pnpm test:integration -t T15` for the writer races and rollback test alone. T17 checks the storage boundary and composite foreign keys. T18 keeps each order's outstanding balance and excess separate before aggregation. All inputs are synthetic.
 

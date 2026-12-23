@@ -1,0 +1,100 @@
+import { execFileSync } from "node:child_process";
+import { readFile, mkdir, readdir, writeFile } from "node:fs/promises";
+import { resolve, join, dirname } from "node:path";
+import assert from "node:assert/strict";
+import { parseAmount, formatAmount } from "../../packages/domain/src/money.ts";
+import { reviewStatement, reconcileWindow, type StatementEntry } from "../../packages/domain/src/reconcile-window.ts";
+import { readJuryBundle, verifyJuryEvidence, jurySummary } from "../testnet-demo/src/jury-evidence.ts";
+
+type Order = {
+  id: number; reference: string; version: string; product: string; status: string;
+  total: string; paid: boolean; rows: StatementEntry[]; note: string | null; decision: string;
+};
+const [output, mode] = process.argv.slice(2);
+if (!output || (mode && !["--online","--fresh"].includes(mode)) || !/^ssa-woo-[a-f0-9]{12}$/.test(process.env.COMPOSE_PROJECT_NAME ?? "")) {
+  throw Error("Run via pnpm woo:demo <output-directory> [--online or --fresh]");
+}
+let bundle = await readJuryBundle("fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz");
+const {terms} = jurySummary(bundle, await verifyJuryEvidence(bundle));
+await mkdir(dirname(output), {recursive:true});
+await mkdir(output);
+const reference = terms.orderId;
+function shop<T = Order>(action: string, fields: Record<string, unknown> = {}) {
+  const raw = execFileSync("docker", ["compose","exec","-T","shop","php","-d","memory_limit=512M","/opt/ssa/bridge.php"], {
+    encoding:"utf8", timeout:90000, input: JSON.stringify({ action, reference, ...fields })
+  });
+  const result = raw.split("\n").find(line => line.startsWith("SSA_RESULT "));
+  if (!result) throw new Error("Missing WooCommerce response");
+  return JSON.parse(result.slice(11)) as T;
+}
+assert.equal(shop<{installed:boolean}>("install").installed, true);
+assert.equal(shop<{active:boolean}>("activate").active, true);
+assert.equal(shop<{active:boolean}>("plugin").active,true);
+const {id} = shop<{id:number}>("create");
+assert(Number.isSafeInteger(id) && id > 0);
+const beforePayment = shop("read", {id});
+const expectedUnits = String(parseAmount(beforePayment.total));
+assert.equal(expectedUnits, terms.expectedUnits);
+assert.equal(beforePayment.reference, reference);
+assert.deepEqual(beforePayment.rows, []);
+if (process.env.SSA_WOO_PLUGIN_TEST === "1") {
+  const mock = JSON.parse(await readFile("tools/woocommerce/horizon-test.json","utf8"));
+  const test = shop("test-plugin",{id,mock});
+  assert.deepEqual(test,{results:["RECEIPT_MATCH","OVERPAYMENT","REJECTED","INCONCLUSIVE"],csvLines:5,ui:true});
+  console.log("Plugin ZIP, access, history, UI and CSV passed on replayed HTTP data");
+}
+const createdAt = new Date().toISOString();
+if (mode === "--fresh") {
+  const temp = resolve(output, "probe");
+  const pairFile = join(temp,"pair.json");
+  await mkdir(temp);
+  await writeFile(pairFile, JSON.stringify({terms:bundle.paired.request.terms,
+    pair:{txHash:bundle.paired.hash,ledger:bundle.paired.request.fromLedger.sequence}}), {flag:"wx"});
+  execFileSync(process.execPath, ["tools/testnet-demo/src/probe.ts","--mixed-audit"], {
+    stdio:"inherit", env:{...process.env, SSA_CAPTURE_DIR:temp}, timeout:240000
+  });
+  const [memo] = await readdir(join(temp,"mixed-audit"));
+  assert(memo && /^[0-9a-f]{24}$/.test(memo));
+  execFileSync(process.execPath, ["tools/testnet-demo/src/jury-evidence.ts","--record",
+    join(temp,"mixed-audit",memo,"run.json"), pairFile, output], {stdio:"inherit",timeout:120000});
+  bundle = await readJuryBundle(join(output,"ssa-full-orbit-evidence.json.gz"));
+  assert(Date.parse(bundle.late.request.fromLedger.closedAt) >= Date.parse(createdAt));
+}
+const {report,late} = jurySummary(bundle,await verifyJuryEvidence(bundle));
+assert.equal(late.scope.terms.orderId,reference);
+assert.equal(late.scope.terms.expectedUnits,expectedUnits);
+// Deliver the first two receipts only. The store has not received the third one.
+for (const receipt of report) assert.equal(shop("receipt",{id,receipt}).decision, "RECORDED");
+const initial = shop("read",{id});
+assert.deepEqual(initial.rows, report);
+const verified = mode ? jurySummary(bundle, await verifyJuryEvidence(bundle,true)).late : late;
+assert.deepEqual(verified.observed, late.observed);
+const {result, copy, orderDifference} = reviewStatement(initial.rows, verified.observed, true, expectedUnits);
+assert(copy && orderDifference === "200000000" && result.missing.length === 1);
+assert.equal(result.reportedUnits, expectedUnits);
+assert.equal(reconcileWindow(copy,verified.observed,true).outcome, "MATCH");
+const missed = result.missing[0]!;
+const receipt = {txHash:missed.txHash, opIndex:missed.opIndex, units:missed.units};
+const note = `SSA Testnet · ${reference} · Review excess of ${formatAmount(BigInt(orderDifference))} USDC. Missing receipt ${receipt.txHash} #${receipt.opIndex}. No refund or fulfillment.`;
+const review = {id, before:initial.rows, total:initial.total, note};
+assert.equal(shop("review",review).decision,"FLAGGED");
+assert.equal(shop("review",review).decision,"ALREADY_FLAGGED");
+assert.equal(shop("read",{id}).note,note);
+const delayed = shop("receipt",{id,receipt}).decision;
+const repeat = shop("receipt",{id,receipt}).decision;
+assert.equal(delayed,"RECORDED");
+assert.equal(repeat,"DUPLICATE_IGNORED");
+const final = shop("read",{id});
+assert.deepEqual(final.rows,copy);
+assert.equal(final.total,initial.total);
+assert.equal(final.status,beforePayment.status);
+assert.equal(final.paid,false);
+assert.equal(final.note,note);
+const checked = reconcileWindow(final.rows,verified.observed,true);
+assert.equal(checked.outcome,"MATCH");
+const capture = {format:"ssa-woocommerce/v1", source:"LOCAL_WOOCOMMERCE", mode:"RECORDED_TESTNET",
+  checkedOnline:!!mode, fresh:mode === "--fresh", createdAt, capturedAt:new Date().toISOString(), id, version:final.version, product:final.product,
+  reference, expectedUnits, before:initial.rows, reportedUnits:result.reportedUnits, receivedUnits:result.observedUnits,
+  excessUnits:orderDifference, delayed, repeat, finalUnits:checked.reportedUnits, after:final.rows, status:final.status, note:final.note};
+await writeFile(join(output,"woocommerce.json"), JSON.stringify(capture,null,2)+"\n", {flag:"wx"});
+console.log("WooCommerce", capture.version, "order", id, "review and replay passed", output);
