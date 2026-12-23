@@ -77,9 +77,11 @@ test("T01 creates an unpaid order through the form, shows its instructions and h
   await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
   await page.getByRole("link", { name: "Create order" }).click();
   async function fill() {
-    await page.getByLabel("External ID").fill("SALE-1042");
-    await page.getByLabel("Expected amount").fill("100.0000000");
-    await page.getByRole("button", { name: "Create order" }).click();
+    // The outgoing list has its own External ID filter during client navigation.
+    const form = page.getByRole("form", { name: "Create order" });
+    await form.getByLabel("External ID").fill("SALE-1042");
+    await form.getByLabel("Expected amount").fill("100.0000000");
+    await form.getByRole("button", { name: "Create order" }).click();
   }
   await fill();
   await expect(page.getByRole("heading", { name: "SALE-1042" })).toBeVisible();
