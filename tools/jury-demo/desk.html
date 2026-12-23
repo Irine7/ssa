@@ -123,11 +123,11 @@
       <h1>Wallet audit</h1>
       <p class="lead">Read direct Classic Circle USDC payments with a text memo on Stellar Testnet. No transaction or signature request.</p>
       <div class="panel">
-        <div class="actions"><button id="connect">Connect Freighter / Varial</button><button class="secondary" id="wallet-sample">Use sample account</button></div>
-        <p id="connection" role="status"></p>
-        <p>Or enter a public G address. Horizon receives the address and public lookup parameters. Your report stays in this tab. The selected address is a snapshot. Reconnect after changing wallets.</p>
         <form id="wallet-form">
-          <label>Testnet recipient<input id="wallet-account" autocomplete="off" required maxlength="56"></label>
+          <label>Testnet recipient<input id="wallet-account" placeholder="Paste a public G address" autocomplete="off" required maxlength="56"></label>
+          <small>No wallet required. Horizon receives the address and lookup parameters. Your report stays in this tab.</small>
+          <div class="actions"><button type="button" class="secondary" id="wallet-sample">Use sample account</button><button type="button" class="secondary" id="connect">Connect Freighter / Varial</button></div>
+          <p id="connection" role="status">Optional extension access reads your public address once. Reconnect after changing wallets.</p>
           <label>Exact text memo<input id="wallet-memo" required maxlength="28"></label>
           <label>Invoice amount in USDC<input id="wallet-amount" required inputmode="decimal"></label>
           <div class="comparison">

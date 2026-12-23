@@ -165,6 +165,11 @@ test("watching a historical example starts at current ledgers and cancels pollin
   });
   await page.goto(base+"desk.html?view=wallet");
   await page.locator("#wallet-sample").click();
+  const recipient=await page.locator("#wallet-account").inputValue();
+  await page.locator("#connect").click();
+  await expect(page.locator("#connection")).toContainText(/public Testnet G address/,{timeout:10000});
+  await expect(page.locator("#wallet-account")).toHaveValue(recipient);
+  await expect(page.locator("#wallet-file")).toContainText("repeated operation");
   await page.locator("#watch").click();
   await expect(page.locator("#wallet-status")).toContainText("Watching · 7999981 to 8000000");
   expect(calls.some(url=>url.includes("cursor="+String(7999981n<<32n)))).toBe(true);

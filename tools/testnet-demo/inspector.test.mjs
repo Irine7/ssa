@@ -1,4 +1,4 @@
-import {test,expect} from "vitest";
+import {test,expect,vi} from "vitest";
 import {readFileSync} from "node:fs";
 import {explain,decodeReceipt} from "../../packages/stellar/src/inspector.ts";
 import {reconcileWindow,reviewStatement} from "../../packages/domain/src/reconcile-window.ts";
@@ -55,6 +55,18 @@ test("wallet requests only a public account, rejects Mainnet and denied access",
   await expect(connectWallet({...mock,getNetwork:async()=>({networkPassphrase:"Public Global Stellar Network ; September 2015"})})).rejects.toThrow("Testnet");
   await expect(connectWallet({...mock,requestAccess:async()=>({error:true})})).rejects.toThrow("declined");
   await expect(walletAudit({account,memo:"test",from:1,to:101,expected:"1",csv:""})).rejects.toThrow("100 ledgers");
+});
+test("wallet distinguishes timeouts before accepting a Testnet address",async()=>{
+  vi.useFakeTimers();
+  try{
+    const api={isConnected:async()=>({isConnected:true}),requestAccess:async()=>({address:account}),
+      getNetwork:async()=>({networkPassphrase:"Test SDF Network ; September 2015"})};
+    for(const [method,message] of [["isConnected","extension response"],["requestAccess","request expired"],["getNetwork","confirm the network"]]){
+      const failed=expect(connectWallet({...api,[method]:()=>new Promise(()=>{})})).rejects.toThrow(message);
+      await vi.advanceTimersByTimeAsync(90001);
+      await failed;
+    }
+  }finally{vi.useRealTimers();}
 });
 import {xdr} from "@stellar/stellar-sdk";
 import {receiptEvidence} from "./src/browser-proof.ts";

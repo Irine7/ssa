@@ -262,15 +262,21 @@ function wallet(){
     csv=[columns,line.join(","),line.join(",")].join("\n");put("wallet-file","Practice CSV with a repeated operation");
   };
   el("connect").onclick=async()=>{
-    stop();clear();
-    for(const id of ["wallet-account","wallet-memo","wallet-amount","first","last"])el(id).value="";
+    stop();
     el("connect").disabled=true;
     const n=rev;
     try{
       put("connection","Waiting for wallet permission…");
       const api=await import("@stellar/freighter-api");
       const address=await connectWallet(api.default?.requestAccess?api.default:api);
-      if(n===rev){el("wallet-account").value=address;put("connection","Testnet address selected. Public address only. Enter the invoice memo and amount.");}
+      if(n===rev){
+        if(value("wallet-account")!==address){
+          clear();
+          for(const id of ["wallet-memo","wallet-amount","first","last"])el(id).value="";
+        }
+        el("wallet-account").value=address;
+        put("connection","Testnet address selected. Public address only. Check the invoice memo and amount.");
+      }
     }catch(error){if(n===rev)put("connection",error.message);}
     finally{el("connect").disabled=false;if(el("connection").textContent==="Waiting for wallet permission…")put("connection","Selection cancelled.");}
   };

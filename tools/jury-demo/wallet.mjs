@@ -2,20 +2,20 @@ import {network,route} from "../../packages/stellar/src/inspector.ts";
 import {reviewStatement} from "../../packages/domain/src/reconcile-window.ts";
 import {classicPayments,parseClassic} from "./report.mjs";
 
-async function timed(action,ms) {
+async function timed(action,ms,message) {
   let timer;
   try {
     return await Promise.race([action,new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(Error("Freighter timed out. Use a public Testnet G address or try again.")),ms);
+      timer=setTimeout(()=>reject(Error(message+" You can paste a public Testnet G address instead.")),ms);
     })]);
   } finally {clearTimeout(timer);}
 }
 export async function connectWallet(api){
-  const connected=await timed(api.isConnected(),3500);
+  const connected=await timed(api.isConnected(),6000,"No extension response. Check that the extension is enabled for this site.");
   if(!connected.isConnected || connected.error)throw Error("Freighter unavailable. Use a public Testnet G address instead.");
-  const access=await timed(api.requestAccess(),45000);
+  const access=await timed(api.requestAccess(),90000,"Address request expired. Unlock the extension and retry.");
   if(access.error || !access.address)throw Error("Wallet access declined.");
-  const settings=await timed(api.getNetwork(),3500);
+  const settings=await timed(api.getNetwork(),8000,"Could not confirm the network. Select Stellar Testnet and reconnect.");
   if(settings.error || settings.networkPassphrase!==network)throw Error("Switch the wallet to Stellar Testnet and reconnect.");
   const account=route(access.address).base;
   if(account!==access.address || !account.startsWith("G"))throw Error("Use a classic Testnet G address.");
