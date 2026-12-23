@@ -5,7 +5,8 @@
   --mint: #00c6a3; --cyan: #0cbff0;
   --width: 100rem; --gutter: clamp(1.25rem,3.2vw,3.5rem);
 }
-.embedded .top { display: none; }
+.embedded .top:not(:has(.lab-nav)), .embedded .top > :not(.lab-nav) { display: none; }
+.embedded .top:has(.lab-nav) { background: transparent; padding: 0 0 1rem; }
 .embedded body { min-height: 0; display: flow-root; }
 .embedded main { width: 100%; padding: 0; }
 .embedded h1 { font-size: clamp(40px,5vw,70px); }

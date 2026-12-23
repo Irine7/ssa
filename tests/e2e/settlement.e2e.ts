@@ -60,3 +60,13 @@ for (const width of [390, 1440]) test("judge routes at " + width, async ({ page 
   await expect(page.getByRole("link", {name:"Download WooCommerce plugin"})).toHaveAttribute("href", /ssa-settlement.zip$/);
   expect(errors).toEqual([]);
 });
+
+test("Full Orbit navigation inside the merchant workspace", async ({page}) => {
+  test.skip(!server, "Only the local Next app embeds the lab");
+  await page.goto(server!.origin + "/full-orbit");
+  const demo = page.frameLocator('iframe[title="Full Orbit"]');
+  await demo.getByRole("link", { name: "Daily close" }).click();
+  await expect(demo.locator("#unique")).toHaveText("121");
+  await demo.getByRole("link", { name: "Challenge" }).click();
+  await expect(demo.locator("#score")).toContainText("0 of 7");
+});

@@ -40,5 +40,8 @@ export async function readBatch(text,load=classicPayments) {
     const observed=await load({account,memo,from:+start,to:+end});
     rows.push({orderId,expectedUnits,observed,report,covered:true});
   }
+  if (rows.reduce((n,row)=>n+Math.max(1,row.observed.length),0)>30) {
+    throw Error("A corrected batch would exceed 30 rows. Narrow the ledger range.");
+  }
   return {terms,rows,from:+start,to:+end};
 }

@@ -26,6 +26,7 @@ test("CSV import preserves operation indices, validates memos before lookup and 
   expect(batchRows(parsed,parsed.rows)).toEqual(batchRows(data,rows));
   expect(reconcileShift(parsed.rows).disputedUnits).toBe("1000000000");
   await expect(readBatch(csv.replaceAll(data.terms[1].memo,data.terms[0].memo),read)).rejects.toThrow("unique memos");
+  await expect(readBatch(csv,()=>Array(7).fill(rows[0].observed[0]))).rejects.toThrow("exceed 30 rows");
   await expect(readBatch(csv,()=>{throw Error("offline");})).rejects.toThrow("offline");
 });
 test("fixed patterns and baselines separate missed errors from cleared history gaps",()=>{
