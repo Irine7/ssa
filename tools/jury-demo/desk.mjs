@@ -244,11 +244,12 @@ function wallet(){
   put("schema",columns);
   el("wallet-template").onclick=()=>download("practice.csv",columns,[line,line]);
   function stop(){
-    rev++;clearTimeout(timer);watching=false;put("watch","Watch from first ledger");
+    rev++;clearTimeout(timer);watching=false;put("watch","Watch recent payments");
     put("wallet-status","");el("wallet-report").hidden=true;
   }
   function clear(){csv="";put("wallet-file","");el("wallet-csv").value="";}
   el("wallet-form").oninput=stop;
+  el("wallet-account").oninput=()=>put("connection","");
   el("wallet-csv").onchange=async e=>{
     const f=e.target.files[0];clear();stop();const n=rev;
     if(!f || f.size>32768){put("wallet-status","Choose a CSV up to 32 KiB.");return;}
@@ -256,19 +257,22 @@ function wallet(){
     if(n===rev){csv=text;put("wallet-file",f.name);}
   };
   el("wallet-sample").onclick=()=>{
-    stop();clear();el("wallet-account").value=scope.terms.account;el("wallet-memo").value=scope.terms.memo;
+    stop();clear();put("connection","Historical example. Check this range to see the repeated payment. Watch uses the current network instead.");el("wallet-account").value=scope.terms.account;el("wallet-memo").value=scope.terms.memo;
     el("wallet-amount").value=units(scope.terms.expectedUnits);el("first").value=line[1];el("last").value=line[2];
     csv=[columns,line.join(","),line.join(",")].join("\n");put("wallet-file","Practice CSV with a repeated operation");
   };
   el("connect").onclick=async()=>{
-    stop();clear();el("wallet-account").value="";
+    stop();clear();
+    for(const id of ["wallet-account","wallet-memo","wallet-amount","first","last"])el(id).value="";
+    el("connect").disabled=true;
     const n=rev;
     try{
-      put("wallet-status","Waiting for wallet permission…");
+      put("connection","Waiting for wallet permission…");
       const api=await import("@stellar/freighter-api");
       const address=await connectWallet(api.default?.requestAccess?api.default:api);
-      if(n===rev){el("wallet-account").value=address;put("wallet-status","Testnet address selected.");}
-    }catch(error){if(n===rev)put("wallet-status",error.message);}
+      if(n===rev){el("wallet-account").value=address;put("connection","Testnet address selected. Public address only. Enter the invoice memo and amount.");}
+    }catch(error){if(n===rev)put("connection",error.message);}
+    finally{el("connect").disabled=false;if(el("connection").textContent==="Waiting for wallet permission…")put("connection","Selection cancelled.");}
   };
   async function latest(){
     const res=await fetch("https://horizon-testnet.stellar.org/",{cache:"no-store",credentials:"omit",redirect:"error",signal:AbortSignal.timeout(10000)});
@@ -281,10 +285,18 @@ function wallet(){
     try{const last=await latest();if(n===rev){el("first").value=last-19;el("last").value=last;}}
     catch(error){if(n===rev)put("wallet-status",error.message);}
   };
-  async function run(n){
+  async function run(n,start=false){
     put("wallet-status","Reading Horizon Testnet…");
     try{
-      if(watching){const end=await latest();if(n!==rev)return;el("last").value=end;}
+      if(watching){
+        const end=await latest();if(n!==rev)return;
+        if(start)el("first").value=Math.max(1,end-19);
+        if(end-Number(value("first"))>=100){
+          stop();put("wallet-status","Watch limit reached. The last range is still selected. Check it or start a new watch.");return;
+        }
+        if(!start && end<Number(value("last")))throw Error("Horizon moved behind the last checked ledger.");
+        el("last").value=end;
+      }
       const data=await walletAudit({account:value("wallet-account"),memo:el("wallet-memo").value,from:+value("first"),to:+value("last"),csv,expected:decimal(value("wallet-amount"))});
       if(n!==rev)return;
       const {result,orderDifference}=data.review;
@@ -304,12 +316,16 @@ function wallet(){
   el("wallet-form").onsubmit=e=>{e.preventDefault();stop();run(rev);};
   el("watch").onclick=()=>{
     if(watching){stop();put("wallet-status","Monitoring stopped.");return;}
-    stop();clear();watching=true;put("watch","Stop watching");run(rev);
+    if(!["wallet-account","wallet-memo","wallet-amount"].every(id=>el(id).reportValidity()))return;
+    stop();clear();watching=true;put("watch","Stop watching");run(rev,true);
   };
   window.addEventListener("pagehide",stop);
 }
+export {verifyProof};
+if(el("inspect")){
 const tools={inspect,proof:verify,chaos,monitor,wallet};
 put("notice","");
 const active=Object.hasOwn(tools,view)?view:"inspect";
 el(active).hidden=false;
 Promise.resolve().then(tools[active]).catch(e=>put("notice",e.message));
+}

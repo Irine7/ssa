@@ -117,11 +117,30 @@ trait SSA_Automatic {
         }
         return false;
     }
+    // Keep a fixed upper ledger even when new transactions arrive between pages.
+    private static function transactions($account,$from,$to,&$pages) {
+        $cursor=$from<<32;
+        do {
+            $page=self::horizon('accounts/'.$account.'/transactions?order=asc&cursor='.$cursor.'&limit=30');
+            $rows=$page['_embedded']['records']??null;
+            if(!is_array($rows) || !array_is_list($rows) || count($rows)>30)throw new RuntimeException();
+            $pages++;
+            foreach($rows as $tx){
+                $raw=$tx['paging_token']??'';
+                $token=(int)$raw;
+                if((string)$token!==$raw || $token<=$cursor || ($token>>32)!==($tx['ledger']??0))
+                    throw new RuntimeException();
+                if($tx['ledger']>$to)return;
+                $cursor=$token;
+                yield $tx;
+            }
+        }while(count($rows)===30);
+    }
     static function scan($order) {
         $id=$order->get_id();
         $route=$order->get_meta(self::ROUTE);
         $from=(int)$order->get_meta('_ssa_from');
-        $to=0;$sum=0;$found=[];$result='INCONCLUSIVE';
+        $to=0;$pages=0;$sum=0;$found=[];$result='INCONCLUSIVE';
         try{
             if(!$route || !$from || PHP_INT_SIZE<8 || $order->get_currency()!=='USDC')throw new RuntimeException();
             $due=self::units($order->get_total());
@@ -130,14 +149,7 @@ trait SSA_Automatic {
             if(($root['network_passphrase']??null)!=='Test SDF Network ; September 2015' ||
                 !is_int($to) || $to<$from || !is_int($root['history_elder_ledger']??null) ||
                 $root['history_elder_ledger']>$from || $from>2147483647) throw new RuntimeException();
-            $cursor=$from<<32;
-            $txs=self::horizon('accounts/'.$route['account'].'/transactions?order=asc&cursor='.$cursor.'&limit=31')['_embedded']['records']??null;
-            if(!is_array($txs) || count($txs)>30)throw new RuntimeException();
-            foreach($txs as $tx){
-                $token=(int)($tx['paging_token']??0);
-                if($token<=$cursor || ($token>>32)!==($tx['ledger']??0))throw new RuntimeException();
-                $cursor=$token;
-                if($tx['ledger']>$to)break;
+            foreach(self::transactions($route['account'],$from,$to,$pages) as $tx){
                 if(($tx['memo_type']??null)!=='text' || ($tx['memo']??null)!==$route['memo'])continue;
                 $hash=$tx['hash']??'';
                 if(!preg_match('/^[a-f0-9]{64}$/D',$hash) || ($tx['successful']??null)!==true ||
@@ -164,7 +176,7 @@ trait SSA_Automatic {
         $previous=$order->get_meta(self::SUMMARY);
         $amount=in_array($result,['SHARED_RECEIPT','INCONCLUSIVE'],true)?'':self::amount($sum);
         $row=['utc'=>gmdate('Y-m-d H:i:s'),'expected'=>$order->get_total(),'received'=>$amount,'result'=>$result,
-              'from'=>$from,'to'=>$to,'operations'=>$found];
+              'from'=>$from,'to'=>$to,'pages'=>$pages,'operations'=>$result==='INCONCLUSIVE'?[]:$found];
         $order->update_meta_data(self::SUMMARY,$row);
         $order->save_meta_data();
         if(($previous['result']??'')!==$result || ($previous['received']??'')!==$amount){

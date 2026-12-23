@@ -342,6 +342,14 @@ async function start(data) {
       link.href = "./index.html";
       link.textContent = "Matching totals case";
     }
+    const run=await (await fetch("./automatic.json")).json();
+    if(run.source!=="WORDPRESS_DIRECT_HORIZON" || run.id!==16)throw Error("Invalid plugin record");
+    for(const entry of run.snapshots){
+      const row=document.createElement("li"),link=document.createElement("a");
+      link.textContent=entry.result+" · "+entry.received.replace(/\.0+$/,"")+" USDC · Ledger "+entry.to;
+      link.href=explorer(Object.keys(entry.operations).at(-1).split("#")[0]);
+      link.target="_blank";link.rel="noopener noreferrer";row.append(link);get("automatic-steps").append(row);
+    }
     get("store-note").textContent = store.note;
     get("store-title").textContent = "WooCommerce order #" + store.id;
     get("store-info").textContent = "WooCommerce " + store.version + " · " + store.product + " · " + store.reference;
@@ -364,7 +372,19 @@ async function start(data) {
   }
   for (const step of steps) step.onclick = () => { if (step.hasAttribute("href")) setCurrentStep(step); };
 
+  let revision=0, verifyCurrent;
+  let archived;
+  async function evidence(online) {
+    const {verifyProof}=await import("./desk.js");
+    if(!archived){
+      const response=await fetch("./ssa-full-orbit-evidence.json.gz");
+      if(!response.ok)throw Error("Archive unavailable");
+      archived=new Uint8Array(await response.arrayBuffer());
+    }
+    return (await verifyProof(archived,online)).details;
+  }
   function render() {
+    revision++;
     const snapshot = paired ? data.paired : select.value === "early" ? data.early : data.late;
     const terms = snapshot.scope.terms;
     const available = select.value !== "unavailable" && complete(snapshot);
@@ -373,6 +393,39 @@ async function start(data) {
     const { result, changes, copy, orderDifference } = review;
     const [title, reason, action] = explainResult(review);
     const unavailable = result.outcome === "INCONCLUSIVE";
+    const scopeKey=paired?"paired":select.value==="early"?"early":"late";
+    const source=report===equal?"Matching totals exercise":report===data.report?"Store export":paired?"Two operations":"Edited report";
+    get("proof-panel").hidden=true;
+    get("verify-copy").hidden=true;
+    get("replay-order").disabled=unavailable;
+    verifyCurrent=async (corrected=false,online=false,jump=true)=>{
+      if(unavailable || (corrected && !copy))return false;
+      const attempt=++revision;
+      const caption=terms.orderId+" · "+source+(corrected?" · Corrected copy":" · Original");
+      const status=get("proof-status");
+      get("proof-panel").hidden=false;
+      get("proof-lines").textContent="";
+      get("proof-live").disabled=true;
+      get("proof-live").onclick=()=>verifyCurrent(corrected,true);
+      status.textContent=caption+(online?" · Checking Stellar RPC…":" · Replaying recorded Testnet XDR…");
+      if(jump)get("order-proof").scrollIntoView({block:"center"});
+      try {
+        const verified=(await evidence(online))[scopeKey];
+        if(attempt!==revision)return false;
+        if(!verified || !complete(verified) || JSON.stringify(verified.scope)!==JSON.stringify(snapshot.scope) ||
+          JSON.stringify(verified.observed)!==JSON.stringify(rows)) throw Error("Displayed receipts differ from archive");
+        const audit=reviewStatement(corrected?copy:report,verified.observed,true,verified.scope.terms.expectedUnits);
+        const summary=explainResult(audit);
+        status.textContent=caption+" · "+(online?"Testnet matched":"Archive verified")+" · "+summary[0];
+        get("proof-lines").textContent=[...audit.changes.map(describe),amount(audit.result.observedUnits)+" received",orderStatus].join(" · ");
+        return true;
+      }catch(error){
+        if(attempt===revision)status.textContent=caption+" · Not verified. "+error.message.slice(0,125);
+        return false;
+      }finally{if(attempt===revision)get("proof-live").disabled=false;}
+    };
+    get("replay-order").onclick=()=>verifyCurrent();
+    get("verify-copy").onclick=()=>verifyCurrent(true);
     get("editor").hidden = get("corrections").hidden = get("delivery").hidden = true;
     get("cutoff").hidden = paired;
     get("store").hidden = demo !== "woo" || paired || report !== data.report || select.value !== "late";
@@ -437,6 +490,7 @@ async function start(data) {
       get("editor").hidden = true;
       get("corrections").hidden = false;
       get("copy-result").hidden = get("copy-csv").hidden = true;
+      get("verify-copy").hidden=true;
       get("recheck").hidden = false;
       compareLines("original-lines", report, changes, false);
       compareLines("copy-lines", copy, changes, true);
@@ -463,6 +517,7 @@ async function start(data) {
         orderSummary.className = get("order-status").className;
         orderSummary.textContent = "Order " + terms.orderId + " · " + orderStatus;
         box.replaceChildren(reportSummary, orderSummary);
+        get("verify-copy").hidden=checked.outcome!=="MATCH";
         get("copy-csv").hidden = checked.outcome !== "MATCH";
         get("recheck").hidden = true;
         get("copy-csv").focus();
@@ -488,6 +543,71 @@ async function start(data) {
   select.onchange = () => { render(); get("verdict").focus(); };
   get("expected").textContent = units(paired ? data.paired.scope.terms.expectedUnits : data.terms.expectedUnits) + ".00";
   showReport(report, reconcileWindow(report, [], false).reportedUnits);
+  const tour=get("tour"),walk=get("walk");
+  tour.hidden=report!==equal;
+  tour.disabled=false;
+  let tourId=0,timer;
+  walk.onclose=()=>{tourId++;clearTimeout(timer);};
+  get("tour-close").onclick=()=>walk.close();
+  tour.onclick=()=>{
+    if(report!==equal || walk.open)return;
+    const id=++tourId;
+    let slide=0,paused=false,ready=false,failed=false;
+    const pause=get("tour-pause"),next=get("tour-next"),back=get("tour-back");
+    const steps=[
+      ["Would you close this report?","100 USDC due","The shop recorded 60 + 60. Compare the entries with the payments that reached this order."]
+    ];
+    function draw(){
+      clearTimeout(timer);
+      const waiting=!ready && !failed;
+      back.disabled=slide===0;
+      pause.hidden=failed || slide===4;
+      pause.textContent=paused?"Resume":"Pause";
+      next.disabled=waiting;
+      next.textContent=failed?"Close":slide===4?"Inspect this order":"Next";
+      get("tour-progress").value=slide+1;
+      const [title,figure,note]=steps[slide];
+      get("tour-title").textContent=title;
+      get("tour-figure").textContent=figure;
+      get("tour-note").textContent=note;
+      if(!paused && ready && slide<4)timer=setTimeout(()=>{slide++;draw();},6000);
+    }
+    back.onclick=()=>{if(slide>0){slide--;draw();}};
+    pause.onclick=()=>{paused=!paused;draw();};
+    next.onclick=()=>{
+      if(failed){walk.close();tour.textContent="Retry demo";return;}
+      if(slide<4){slide++;draw();return;}
+      walk.close();check.click();get("preview").click();get("recheck").click();
+      get("copy-result").scrollIntoView({block:"center"});
+    };
+    get("tour-check").textContent="Replaying the published Stellar archive in your browser…";
+    draw();walk.showModal();
+    evidence(false).then(({late})=>{
+      if(id!==tourId || !walk.open)return;
+      if(!complete(late) || JSON.stringify(late)!==JSON.stringify(data.late))throw Error();
+      const {result,changes,copy,orderDifference}=reviewStatement(equal,late.observed,true,late.scope.terms.expectedUnits);
+      if(!copy || result.differenceUnits!=="0" || changes.length!==3 ||
+        reconcileWindow(copy,late.observed,true).outcome!=="MATCH" || BigInt(orderDifference)<=0n)throw Error();
+      steps.push(
+        ["The totals agree",amount(result.observedUnits)+" on both sides","The payment amounts on Stellar are "+copy.map(o=>units(o.units)).join(" + ")+". The report lists the same 60 USDC payment twice."],
+        ["Follow the receipts","1 repeat · "+result.missing.length+" missing",changes.map(describe).join(". ")+". A separate 1 USDC transfer belongs to another reference."],
+        ["Recheck a copy",amount(result.observedUnits)+" reconciled","Every corrected line now matches a payment. The original report remains untouched."],
+        ["The order still needs review",amount(orderDifference)+" overpaid","The report is accurate. Flag the excess for the shop before fulfilling the order. No funds moved."]
+      );
+      ready=true;
+      get("tour-check").textContent="SALE-1042 · Recomputed from recorded Testnet XDR";
+      draw();
+    }).catch(()=>{
+      if(id!==tourId)return;
+      failed=true;get("tour-check").textContent="Archive unavailable or inconsistent. No result confirmed. Close and retry.";draw();
+    });
+  };
+  if(new URLSearchParams(location.search).get("tour")==="1" && !tour.hidden)tour.click();
+  get("open-order-proof").onclick=event=>{
+    event.preventDefault();
+    check.click();
+    verifyCurrent();
+  };
   check.disabled = false;
   check.onclick = () => {
     render();

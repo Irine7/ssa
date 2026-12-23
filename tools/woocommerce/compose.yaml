@@ -27,6 +27,7 @@ services:
       WORDPRESS_CONFIG_EXTRA: |
         define('WP_ENVIRONMENT_TYPE', 'local');
         define('WP_HTTP_BLOCK_EXTERNAL', true);
+        if (getenv('SSA_DIRECT_HORIZON') === '1') define('WP_ACCESSIBLE_HOSTS', 'horizon-testnet.stellar.org');
         define('DISABLE_WP_CRON', true);
         define('AUTOMATIC_UPDATER_DISABLED', true);
       SSA_WOO_SANDBOX: "1"

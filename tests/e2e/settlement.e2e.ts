@@ -120,3 +120,91 @@ test("recover a worker and detect late or shared claims", async ({page}) => {
   await expect(page.locator("#wallet-account")).toHaveValue(/^G[A-Z2-7]{55}$/);
   await expect(page.locator("#wallet-file")).toContainText("repeated operation");
 });
+
+test("the order, proof, corrected copy and walkthrough stay on the same ledger window", async ({page}) => {
+  test.setTimeout(80000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+"index.html");
+  await page.locator("#open-order-proof").click();
+  const status=page.locator("#proof-status");
+  await expect(status).toContainText("SALE-1042 · Matching totals exercise · Original · Archive verified",{timeout:20000});
+  const lines=page.locator("#proof-lines");
+  for(const s of ["Remove duplicate · 60","Add missing payment · 40","Add missing payment · 20"])await expect(lines).toContainText(s);
+  await page.locator("#preview").click();
+  await page.locator("#recheck").click();
+  await page.locator("#verify-copy").click();
+  await expect(status).toContainText("Corrected copy · Archive verified · Report matches",{timeout:20000});
+  await expect(lines).toContainText("Overpayment of 20");
+  await page.locator("#switch-report").click();
+  await expect(status).toBeHidden();
+  await page.locator("#replay-order").click();
+  await expect(status).toContainText("Store export · Original · Archive verified",{timeout:20000});
+  await expect(lines).toContainText("Add missing payment · 20");
+  await expect(lines).not.toContainText("Add missing payment · 40");
+  await page.locator(".proof summary").click();
+  await page.locator("#window").selectOption("unavailable");
+  await expect(status).toBeHidden();
+  await expect(page.locator("#replay-order")).toBeDisabled();
+  await page.goto(base+"index.html?tour=1");
+  await expect(page.locator("#tour-check")).toContainText("Recomputed",{timeout:20000});
+  await page.locator("#tour-pause").click();
+  for(let i=0;i<4;i++)await page.locator("#tour-next").click();
+  await expect(page.locator("#tour-figure")).toHaveText("20 USDC overpaid");
+  await page.locator("#tour-next").click();
+  await expect(page.locator("#copy-result")).toContainText("Copy matches");
+  await expect(page.locator("#copy-result")).toContainText("Overpayment of 20");
+});
+
+test("watching a historical example starts at current ledgers and cancels polling", async ({page}) => {
+  const calls:string[]=[];
+  await page.route("https://horizon-testnet.stellar.org/**",route=>{
+    const url=new URL(route.request().url());
+    calls.push(url.href);
+    return route.fulfill({json:url.pathname==="/"?{history_elder_ledger:100,history_latest_ledger:8000000,
+      network_passphrase:"Test SDF Network ; September 2015"}:{_embedded:{records:[]}}});
+  });
+  await page.goto(base+"desk.html?view=wallet");
+  await page.locator("#wallet-sample").click();
+  await page.locator("#watch").click();
+  await expect(page.locator("#wallet-status")).toContainText("Watching · 7999981 to 8000000");
+  expect(calls.some(url=>url.includes("cursor="+String(7999981n<<32n)))).toBe(true);
+  await expect(page.locator("#wallet-file")).toHaveText("");
+  await page.locator("#watch").click();
+  await expect(page.locator("#wallet-status")).toHaveText("Monitoring stopped.");
+});
+
+test("operator pilot records both arms, excludes internal runs and scores only unique files", async ({page}) => {
+  test.setTimeout(65000);
+  const files:{name:string;mimeType:string;buffer:Buffer}[]=[];
+  for(const arm of ["a","b"]){
+    await page.goto(base+"pilot.html?order="+arm);
+    await page.locator("#role").selectOption("qa");
+    const keys=[["fix","#1","#0","no"],["close","none","none","no"],["fix","#0","none","yes"],["wait","unknown","unknown","unknown"]];
+    let n=0;
+    for(const i of [0,1,3,2,2,3,1,0]){
+      await page.locator("#begin").click();
+      await expect(page.locator("#assistance")).toBeVisible({visible:(arm==="a")===(n++>=4)});
+      for(const [j,key] of ["decision","missing","duplicate","excess"].entries())
+        await page.locator('select[name="'+key+'"]').selectOption(keys[i]![j]!);
+      await page.locator("#help").selectOption("no");
+      await page.locator("#answers button:not(#skip)").click();
+    }
+    const download=page.waitForEvent("download");
+    await page.locator("#download-pilot").click();
+    const file=await (await download).path();
+    const data=JSON.parse((await import("node:fs")).readFileSync(file,"utf8"));
+    expect(data.role).toBe("qa");
+    expect(data.attempts).toHaveLength(8);
+    const fixture=()=>({name:"fixture-"+files.length+".json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(data))});
+    files.push(fixture());
+    // Simulate file imports in an isolated browser. No participant data leaves this test.
+    data.role="external";
+    files.push(fixture(),fixture());
+  }
+  await page.goto(base+"pilot.html");
+  await page.locator("#analysis summary").click();
+  await page.locator("#imports").setInputFiles(files);
+  await expect(page.locator("#sample")).toContainText("2 independent files · A 1 · B 1 · 4 repeats or internal runs");
+  await expect(page.locator("#metrics p")).toHaveCount(2);
+  for(const line of await page.locator("#metrics p").allTextContents())expect(line).toContain("All answers correct 8/8");
+});

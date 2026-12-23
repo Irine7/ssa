@@ -1,102 +1,159 @@
-const get = id => document.getElementById(id);
-const explorer = "https://stellar.expert/explorer/testnet";
-const form = get("answers");
-const buttons = [get("start-explorer"), get("start-ssa")];
-const methods = ["Stellar Expert", "SSA"];
-const attempts = [];
-let active;
-const reverse = new URLSearchParams(location.search).get("order") === "b";
-const sequence = reverse ? [1,0] : [0,1];
-function nextCase() {
-  const next = sequence[attempts.length];
-  buttons.forEach((button,index) => {
-    button.hidden = index !== next;
-    button.disabled = index !== next;
-  });
-  get("attempt-status").textContent = next === undefined ? "Both attempts saved. Download your results below." :
-    "Attempt " + (attempts.length + 1) + " of 2. Open " + methods[next] + " and return here to record your answer.";
+import {reviewStatement} from "./reconcile-window.mjs";
+import {download,units} from "./report.mjs";
+const get=id=>document.getElementById(id);
+const text=(id,value)=>get(id).textContent=value;
+const fmt="ssa-operator-study/v3";
+const blank="unknown";
+const order=new URL(location.href).searchParams.get("order");
+const arm=["a","b"].includes(order)?order:crypto.getRandomValues(new Uint8Array(1))[0]%2?"a":"b";
+const session={format:fmt,id:crypto.randomUUID(),arm,attempts:[]};
+const form=get("answers");
+const choices=["none","#0","#1",blank];
+const fields={decision:["close","fix","wait"],missing:choices,duplicate:choices,excess:["yes","no",blank]};
+for(const k of ["missing","duplicate","excess"]){
+  const el=form.elements.namedItem(k);
+  el.add(new Option("Choose one",""));
+  for(const s of fields[k])el.add(new Option(s===blank?"Cannot confirm":s,s));
 }
 
-function saveAttempt(state) {
-  if (!active) return;
-  const answers = Object.fromEntries(new FormData(form));
-  const result = { method: active.method, caseId: active.caseId, state, elapsedMs: Math.round(performance.now() - active.started),
-    understandingMs: active.understandingMs ?? null, ...answers };
-  attempts.push(result);
-  const row = document.createElement("li");
-  row.textContent = `${result.method} · ${(result.elapsedMs / 1000).toFixed(1)} seconds${state === "incomplete" ? " · unfinished review" : ""}`;
-  get("attempts").append(row);
-  get("results").hidden = false;
-  get("attempt-links").hidden = true;
-  form.hidden = true;
-  active = undefined;
-  nextCase();
-  get("task-sources").hidden = true;
-  get("context").textContent = attempts.length === 2 ? "Test complete." : "Your next report will appear when you start.";
+function trials(arm,sets){
+  // The key is fixed independently of the reconciliation engine.
+  const key=[
+    ["fix","#1","#0","no"],
+    ["close","none","none","no"],
+    ["fix","#0","none","yes"],
+    ["wait",blank,blank,blank]
+  ];
+  return [[0,1,3,2],[2,3,1,0]].flatMap((ids,block)=>{
+    const rows=sets[block], amount=BigInt(rows[0].units);
+    return ids.map(i=>{
+      const covered=i!==3;
+      const report=[[rows[0],rows[0]],rows,[rows[1]],rows][i];
+      return {id:(block?"B":"A")+(i+1),method:(arm==="a")===(block===0)?"manual":"SSA",
+        report,covered,rows:covered?rows:rows.slice(0,1),due:String(amount*2n-(i===2?10000000n:0n)),
+        expected:Object.fromEntries(Object.keys(fields).map((field,j)=>[field,key[i][j]]))};
+    });
+  });
 }
-
-try {
-  const response = await fetch("./evidence-summary.json");
-  if (!response.ok) throw new Error("Unavailable");
-  const { late, report, paired } = await response.json();
-  get("context").textContent = "The report appears when you start. You may finish without an answer.";
-  nextCase();
-  buttons.forEach((button,index) => {
-    button.onclick = () => {
-      if (active || index !== sequence[attempts.length]) return;
-      const second = attempts.length === 1;
-      const {terms, fromLedger, toLedger} = (second ? paired : late).scope;
-      const lines = second ? [paired.observed[0], paired.observed[0]] : report;
-      get("role").disabled = true;
-      buttons.forEach(item => {item.hidden = true;});
-      active = {method:methods[index], caseId:terms.orderId, started:performance.now()};
-      get("context").textContent = terms.orderId + (second ?
-        " · Order 20 USDC. Store report lists 10 USDC at #0 and 10 USDC at #0." :
-        " · Order 100 USDC. Store report lists 60 USDC and 40 USDC.") +
-        " Check payments in ledgers " + fromLedger.sequence + " to " + toLedger.sequence + ".";
-      get("classic-receipt").href = explorer + "/tx/" + lines[0].txHash;
-      get("sac-receipt").href = explorer + "/tx/" + lines[1].txHash;
-      get("references").replaceChildren();
-      for (const [label,value] of [["Merchant account", terms.account], ["Classic memo", terms.memo], ["Soroban destination", terms.sacDestination]]) {
-        const term = document.createElement("dt");
-        const definition = document.createElement("dd");
-        term.textContent = label;
-        definition.textContent = value;
-        get("references").append(term, definition);
-      }
-      get("task-sources").hidden = false;
-      get("method").textContent = "Your result with " + active.method;
-      form.reset();
-      get("mark-understood").disabled = false;
-      get("mark-understood").textContent = "I can explain my result";
-      form.hidden = false;
-      const toolUrl = index === 0 ? explorer + "/account/" + terms.account : "./index.html?case=" + (second ? "duplicate" : "missing");
-      get("attempt-status").textContent = "Timer running. Complete the form or choose Finish without an answer.";
-      get("attempt-links").hidden = false;
-      get("reopen-tool").href = toolUrl;
-      window.open(toolUrl, "_blank", "noopener,noreferrer");
-    };
-  });
-  get("mark-understood").addEventListener("click", () => {
-    if (!active || !form.elements.interpretation.reportValidity()) return;
-    active.understandingMs = Math.round(performance.now() - active.started);
-    get("mark-understood").disabled = true;
-    get("mark-understood").textContent = "Understanding time recorded";
-  });
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    saveAttempt("completed");
-  });
-  get("record-incomplete").addEventListener("click", () => saveAttempt("incomplete"));
-  get("download-pilot").addEventListener("click", () => {
-    const result = { format: "ssa-operator-walkthrough/v2", order:reverse ? "b" : "a", role:get("role").value, attempts };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "ssa-walkthrough.json";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  });
-} catch {
-  get("context").textContent = "The case could not be loaded. Reload to try again.";
+function display(id,rows){
+  get(id).replaceChildren(...rows.map(o=>{
+    const item=document.createElement("li");
+    item.textContent="Operation #"+o.opIndex+" · "+units(o.units)+" USDC";
+    return item;
+  }));
 }
+function showTask(t,n){
+  text("title","Review "+(n+1)+" of 8 · "+t.method);
+  text("context","Invoice "+t.id+" · Due "+units(t.due)+" USDC. Both lists refer to one transaction. Operation numbers start at #0.");
+  text("coverage",t.covered?"The record is complete.":"History gap. Only part of the transfer record is available. Use the supplied record only.");
+  display("ledger",t.rows);display("register",t.report);
+  get("explorer").hidden=!t.covered;
+  get("explorer").href="https://stellar.expert/explorer/testnet/tx/"+t.rows[0].txHash;
+  get("sheet").href="data:text/csv;charset=utf-8,"+encodeURIComponent(["list,operation,amount_usdc,history",
+    ...["report","rows"].flatMap(k=>t[k].map(o=>[k,o.opIndex,units(o.units),t.covered?"complete":"gap"].join(",")))].join("\r\n"));
+  get("assistance").hidden=t.method!=="SSA";
+  if(t.method==="SSA"){
+    const {result,orderDifference}=reviewStatement(t.report,t.rows,t.covered,t.due);
+    const list=xs=>xs.join(", ")||"none";
+    text("assistance",result.outcome==="INCONCLUSIVE"?"SSA · Keep open. Missing rows, duplicates and overpayment cannot be confirmed.":
+      "SSA · "+(result.outcome==="MATCH"?"Rows match":"Correct the report")+
+      ". Missing "+list(result.missing.map(o=>"#"+o.opIndex))+". Repeated "+list(result.duplicateRows.map(k=>"#"+k.split(":")[1]))+
+      ". "+(BigInt(orderDifference)>0n?"Overpayment "+units(orderDifference)+" USDC.":"No overpayment."));
+  }
+  form.reset();
+  get("task").hidden=false;
+  get("title").focus();
+  get("task").scrollIntoView({block:"start"});
+}
+function score(doc,sets){
+  if(doc?.format!==fmt || !["a","b"].includes(doc.arm) || !/^[a-f0-9-]{36}$/.test(doc.id) ||
+      !Array.isArray(doc.attempts) || doc.attempts.length!==8 || !["external","qa","team"].includes(doc.role))throw Error();
+  return trials(doc.arm,sets).map((t,i)=>{
+    const a=doc.attempts[i];
+    if(a.id!==t.id || a.method!==t.method || !Number.isSafeInteger(a.elapsedMs)||a.elapsedMs<0 ||
+      typeof a.skipped!=="boolean" || !["yes","no","unknown"].includes(a.help)) throw Error();
+    const correct=Object.entries(t.expected).map(([field,answer])=>{
+      if(!a.skipped && !fields[field].includes(a.answers[field]))throw Error();
+      return !a.skipped && a.answers[field]===answer;
+    });
+    return [doc.id,doc.arm,t.id,t.method,a.elapsedMs,a.skipped,a.help,correct.every(Boolean),
+      !a.skipped && a.answers.decision==="close" && t.expected.decision!=="close",...correct];
+  });
+}
+function aggregate(files,sets){
+  const ids=new Set(),rows=[];
+  let rejected=0,excluded=0,a=0;
+  for(const file of files){
+    try{
+      const data=JSON.parse(file);
+      const scored=score(data,sets);
+      if(data.role!=="external" || ids.has(data.id)){excluded++;continue;}
+      ids.add(data.id);rows.push(...scored);if(data.arm==="a")a++;
+    }catch{rejected++;}
+  }
+  text("sample",ids.size+" independent files · A "+a+" · B "+(ids.size-a)+" · "+excluded+" repeats or internal runs · "+rejected+" invalid");
+  get("metrics").replaceChildren();
+  get("export").hidden=!ids.size;
+  if(!ids.size)return;
+  for(const method of ["manual","SSA"]){
+    const group=rows.filter(r=>r[3]===method);
+    const times=group.filter(r=>!r[5]).map(r=>r[4]).sort((a,b)=>a-b);
+    const n=times.length;
+    const time=n?((times[(n-1)>>1]+times[n>>1])/2000).toFixed(1)+" s":"unavailable";
+    const count=k=>group.filter(r=>r[k]===true).length;
+    const line=document.createElement("p");
+    line.textContent=method+" · Median completed time "+time+" · All answers correct "+count(7)+"/"+group.length+
+      " · False closes "+count(8)+" · Missing row answers correct "+count(10)+" · Duplicate answers correct "+count(11)+
+      " · Overpayment answers correct "+count(12)+" · Help "+group.filter(r=>r[6]==="yes").length+" · Unfinished "+count(5);
+    get("metrics").append(line);
+  }
+  get("export").onclick=()=>download("study.csv","session,arm,case,method,elapsed_ms,skipped,help,correct,false_close,decision_ok,missing_ok,duplicate_ok,excess_ok",rows);
+}
+try{
+  const [orders,shift]=await Promise.all(["evidence-summary","shift"].map(async n=>(await fetch("./"+n+".json")).json()));
+  const sets=[orders.paired,shift.rows[1]].map(r=>r.observed.filter(o=>o.disposition==="ACCEPTED"));
+  if(!sets.every(rows=>rows.length===2 && rows[0].units===rows[1].units && rows[0].txHash===rows[1].txHash &&
+    rows[0].opIndex===0 && rows[1].opIndex===1))throw Error();
+  const tasks=trials(arm,sets);
+  let started=null;
+  function ready(){
+    const n=session.attempts.length;
+    get("task").hidden=true;
+    get("ready").hidden=n===8;
+    get("finish").hidden=n!==8;
+    if(n===8)return get("download-pilot").focus();
+    text("progress","Review "+(n+1)+" of 8 · "+tasks[n].method);
+    get("begin").disabled=!get("role").value;
+    if(n)get("begin").focus();
+  }
+  get("role").onchange=ready;
+  get("begin").onclick=()=>{
+    if(started!==null || !get("role").value)return;
+    session.role=get("role").value;
+    get("role").disabled=true;
+    get("intro").hidden=get("ready").hidden=get("analysis").hidden=true;
+    showTask(tasks[session.attempts.length],session.attempts.length);
+    started=performance.now();
+  };
+  function complete(skipped){
+    if(started===null)return;
+    const {id,method}=tasks[session.attempts.length];
+    session.attempts.push({id,method,skipped,help:get("help").value||blank,elapsedMs:Math.round(performance.now()-started),
+      answers:skipped?null:Object.fromEntries(new FormData(form))});
+    started=null;
+    ready();
+  }
+  form.onsubmit=e=>{e.preventDefault();complete(false);};
+  get("skip").onclick=()=>complete(true);
+  get("download-pilot").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(session,null,2)],{type:"application/json"}));
+    a.download="ssa-study-"+session.id+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  get("imports").onchange=async e=>{
+    const list=Array.from(e.target.files);
+    if(list.length>50 || list.some(f=>f.size>32768)){aggregate([],sets);return text("sample","Use up to 50 files of 32 KiB each.");}
+    aggregate(await Promise.all(list.map(f=>f.text())),sets);
+  };
+  ready();
+}catch{text("error","Could not load the payment records. Reload to try again.");}

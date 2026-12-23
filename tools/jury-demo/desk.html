@@ -123,7 +123,8 @@
       <h1>Wallet audit</h1>
       <p class="lead">Read direct Classic Circle USDC payments with a text memo on Stellar Testnet. No transaction or signature request.</p>
       <div class="panel">
-        <div class="actions"><button id="connect">Connect Freighter</button><button class="secondary" id="wallet-sample">Use sample account</button></div>
+        <div class="actions"><button id="connect">Connect Freighter / Varial</button><button class="secondary" id="wallet-sample">Use sample account</button></div>
+        <p id="connection" role="status"></p>
         <p>Or enter a public G address. Horizon receives the address and public lookup parameters. Your report stays in this tab. The selected address is a snapshot. Reconnect after changing wallets.</p>
         <form id="wallet-form">
           <label>Testnet recipient<input id="wallet-account" autocomplete="off" required maxlength="56"></label>
@@ -137,10 +138,10 @@
           <label>Optional order CSV (up to 32 KiB)<input type="file" id="wallet-csv" accept=".csv"></label>
           <small id="wallet-file"></small>
           <details><summary>CSV format</summary><pre id="schema"></pre><button type="button" class="secondary" id="wallet-template">Download sample CSV</button></details>
-          <div class="actions"><button>Check this range</button><button type="button" class="secondary" id="watch">Watch from first ledger</button></div>
+          <div class="actions"><button>Check this range</button><button type="button" class="secondary" id="watch">Watch recent payments</button></div>
         </form>
         <p id="wallet-status" role="status"></p>
-        <p>Watch refreshes the end ledger every 15 seconds, up to 100 ledgers. A fixed CSV is cleared before watching. No background monitoring after leaving this page.</p>
+        <p>Watch starts with the latest 20 ledgers, clears the CSV and extends the range every 15 seconds. It stops before the range exceeds 100 ledgers. Use Check this range for a past report. No background monitoring after leaving this page.</p>
       </div>
       <div class="panel" id="wallet-report" hidden>
         <h2 id="wallet-outcome"></h2>

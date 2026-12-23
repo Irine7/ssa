@@ -1,4 +1,4 @@
-SSA for WooCommerce 1.1.0
+SSA for WooCommerce 1.2.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -13,7 +13,7 @@ For automatic review, use an empty USDC test order. Set the public recipient
 before payment. Monitoring starts at the next ledger. Share the generated invoice link only with the intended
 tester. Protect it like a bearer link. WP-Cron runs hourly when triggered by
 site visits. Up to 20 watched orders. Export the watch list as CSV.
-The scanner checks the first 30 account transactions after enrollment. Missing coverage
+The scanner follows the account cursor in pages of 30 to a fixed ledger. Missing coverage
 remains inconclusive. Split receipts are counted once by hash and operation.
 Reusing a receipt on another order in this store flags both for review.
 The store retains claims and settings after deactivation. Scans send the

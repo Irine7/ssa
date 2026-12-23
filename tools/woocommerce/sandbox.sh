@@ -6,6 +6,18 @@ export COMPOSE_PROJECT_NAME="ssa-woo-$(openssl rand -hex 6)"
 export SHOP_PASSWORD="$(openssl rand -hex 24)"
 export SHOP_PLUGIN="$work/woocommerce"
 export COMPOSE_FILE="$PWD/tools/woocommerce/compose.yaml"
+if [ "${2:-}" = "--direct" ]; then
+  cat > "$work/direct.yaml" <<'YAML'
+services:
+  shop:
+    networks: [horizon]
+    environment:
+      SSA_DIRECT_HORIZON: "1"
+networks:
+  horizon: {}
+YAML
+  export COMPOSE_FILE="$COMPOSE_FILE:$work/direct.yaml"
+fi
 cleanup() {
   docker compose down --volumes >/dev/null || echo "Check temporary stack $COMPOSE_PROJECT_NAME" >&2
   rm -rf "$work"
@@ -25,7 +37,7 @@ docker compose exec -T shop sh -ec '
   done
   exit 1'
 sh tools/woocommerce/package.sh
-docker compose cp output/playwright/full9/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
+docker compose cp output/playwright/full10/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
 docker compose exec -T shop php -r '$zip = new ZipArchive(); if ($zip->open("/tmp/ssa-settlement.zip") !== true || !$zip->extractTo("wp-content/plugins")) exit(1);'
 docker compose exec -T shop php -l wp-content/plugins/ssa-settlement/ssa-settlement.php
 node tools/woocommerce/run.ts "$@"

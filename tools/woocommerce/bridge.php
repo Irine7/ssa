@@ -57,8 +57,9 @@ if (!$order || $order->get_created_via() !== 'ssa-testnet' || $order->get_curren
     $order->get_meta('_ssa_testnet_reference') !== $ssa_input['reference']) throw new Exception('Order scope mismatch');
 if (in_array($ssa_action,['enroll','auto'],true)) {
     wp_set_current_user(1);
-    $responses=$ssa_input['responses'];
-    add_filter('pre_http_request',static function($pre,$args,$url)use($responses){
+    $responses=$ssa_input['responses']??null;
+    if($responses===null && getenv('SSA_DIRECT_HORIZON')!=='1')throw new Exception('Direct HTTP disabled');
+    if($responses!==null)add_filter('pre_http_request',static function($pre,$args,$url)use($responses){
         if(!isset($responses[$url]))throw new Exception('Missing Horizon response');
         return ['response'=>['code'=>200],'body'=>wp_json_encode($responses[$url])];
     },10,3);
@@ -73,6 +74,39 @@ if (in_array($ssa_action,['enroll','auto'],true)) {
     SSA_Settlement::store_csv($out);rewind($out);
     reply(['summary'=>$checked->get_meta(SSA_Settlement::SUMMARY),'status'=>$checked->get_status(),
         'csv'=>stream_get_contents($out)]);
+}
+if ($ssa_action === 'pagination') {
+    wp_set_current_user(1);
+    $test=$ssa_input['mock'];
+    $id=$order->get_id();
+    $order->update_meta_data(SSA_Settlement::ROUTE,['account'=>$test['account'],'memo'=>$test['memo']]);
+    $order->update_meta_data('_ssa_from',100);
+    $order->save_meta_data();
+    $mode='ok';
+    add_filter('pre_http_request',static function($pre,$args,$url)use($test,&$mode){
+        $base=SSA_Settlement::ROOT;
+        $first=100<<32;
+        $prefix=$base.'accounts/'.$test['account'].'/transactions?order=asc&cursor=';
+        if($url===$base)$data=['network_passphrase'=>'Test SDF Network ; September 2015','history_latest_ledger'=>101,'history_elder_ledger'=>99];
+        elseif($url===$prefix.$first.'&limit=30'){
+            $rows=[];
+            for($i=1;$i<=30;$i++)$rows[]=['ledger'=>100,'paging_token'=>(string)($first+$i),'memo_type'=>'none'];
+            $data=['_embedded'=>['records'=>$rows]];
+        }elseif($url===$prefix.($first+30).'&limit=30'){
+            if($mode==='gap')return new WP_Error('missing_page');
+            $data=['_embedded'=>['records'=>[
+                $test['tx']+['ledger'=>100,'paging_token'=>(string)($first+($mode==='repeat'?30:31))],
+                ['ledger'=>102,'paging_token'=>(string)((102<<32)+1)]]]];
+        }elseif($url===$base.'transactions/'.$test['hash'].'/operations?order=asc&limit=100')$data=$test['ops'];
+        else throw new Exception('Unexpected request');
+        return ['response'=>['code'=>200],'body'=>wp_json_encode($data)];
+    },10,3);
+    $results=[];
+    foreach(['ok','gap','repeat','ok'] as $mode) {
+        $check=SSA_Settlement::scan($order);
+        $results[]=[$check['result'],$check['received'],$check['pages']];
+    }
+    reply($results);
 }
 if ($ssa_action === 'test-plugin') {
     require_once ABSPATH . "wp-admin/includes/admin.php";

@@ -26,6 +26,14 @@ if (store.format !== "ssa-woocommerce/v1" || store.source !== "LOCAL_WOOCOMMERCE
     !isDeepStrictEqual(store.before, verified.report) || !isDeepStrictEqual(store.after, payments)) {
   throw new Error("STALE_STORE_CAPTURE");
 }
+const automatic = JSON.parse(await readFile(join(evidence, "automatic.json"), "utf8"));
+if (automatic.source !== "WORDPRESS_DIRECT_HORIZON" || automatic.network !== "TESTNET" || automatic.id !== 16 ||
+    !Array.isArray(automatic.snapshots) || automatic.snapshots.length !== 3 ||
+    automatic.snapshots.some((item: {result:string; received:string; operations:Record<string,string>}, index:number) =>
+      item.result !== ["PARTIAL","EXACT","OVERPAYMENT"][index] || item.received !== ["60.0000000","100.0000000","120.0000000"][index] ||
+      Object.keys(item.operations).length !== index+1 || Object.keys(item.operations).some(key=>!/^[0-9a-f]{64}#0$/.test(key)))) {
+  throw Error("STALE_PLUGIN_CAPTURE");
+}
 const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });

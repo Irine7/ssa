@@ -56,7 +56,8 @@
       <h2 id="question">The totals match. The report is still wrong.</h2>
       <p id="pitch">Both the store and Stellar show 120 USDC for a 100 USDC order. Check which payments the store counted twice or missed.</p>
       <button id="check-order" type="button" disabled>Check this order</button>
-      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a href="./desk.html?view=proof">Verify evidence</a></div>
+      <button id="tour" class="secondary" type="button" disabled>Play the 25-second demo</button>
+      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a id="open-order-proof" href="#order-proof">Verify evidence</a></div>
       <a id="load-fallback" href="./ssa-full-orbit-evidence.json.gz" download hidden>Download the evidence package</a>
     </section>
     <div id="results" hidden>
@@ -71,11 +72,20 @@
           <div><dt>Why</dt><dd class="stable-copy"><span id="reason" role="status"></span></dd></div>
           <div><dt>Next step</dt><dd class="stable-copy"><span id="next-action"></span></dd></div>
         </dl>
-        <p id="missing-receipt-row" class="stable-copy" hidden><a id="missing-receipt" target="_blank" rel="noopener noreferrer">See the missing payment on Stellar Expert</a></p>
-        <p id="order-status"></p>
         <div class="actions">
           <button id="preview" type="button">Preview corrections</button>
           <button id="edit" type="button" class="secondary">Edit report</button>
+        </div>
+        <p id="missing-receipt-row" class="stable-copy" hidden><a id="missing-receipt" target="_blank" rel="noopener noreferrer">See the missing payment on Stellar Expert</a></p>
+        <p id="order-status"></p>
+        <div id="order-proof" tabindex="-1">
+          <button type="button" class="secondary" id="replay-order">Verify this report</button>
+          <div id="proof-panel" hidden>
+            <p id="proof-status" role="status"></p>
+            <p id="proof-lines"></p>
+            <button type="button" id="proof-live" class="secondary">Compare with Testnet</button>
+            <a href="./ssa-full-orbit-evidence.json.gz" download>Download payment evidence</a>
+          </div>
         </div>
         <a id="store-jump" href="#store" hidden>See what changed in WooCommerce</a>
         <button id="switch-report" class="secondary" type="button"></button>
@@ -84,12 +94,13 @@
         <h2 id="store-title">WooCommerce test order</h2>
         <p id="store-info"></p><ol id="store-log"></ol>
         <details><summary>Read the WooCommerce order note</summary><p id="store-note"></p></details>
-        <details><summary>Automatic monitoring · Testnet order #13</summary>
-          <p>In a separate WordPress test, the plugin replayed Horizon responses for three Testnet payments. It found 60 USDC paid, then 100 in full, then 120 with a 20 USDC overpayment. Rechecking kept the total at 120. Missing history blocked confirmation.</p>
+        <details><summary>Automatic monitoring · Testnet order #16</summary>
+          <p>In a separate WordPress test, the plugin queried Horizon directly for three Testnet payments. It found 60 USDC paid, then 100 in full, then 120 with a 20 USDC overpayment. Rechecking kept the total at 120. A separate controlled test found a payment on page two and blocked confirmation when that page was unavailable.</p>
+          <ol id="automatic-steps"></ol>
           <a href="./automatic.json" download>Download the plugin results</a>
         </details>
         <p>Recorded local test store. The receipt delay was deliberate. This page cannot change an order or send a refund.</p>
-        <div class="other-tools"><a href="https://github.com/Irine7/ssa/releases/download/v1.1.0-hackathon/ssa-settlement.zip">Download WooCommerce plugin</a><a href="./woocommerce.json" download>Download the store run</a><a href="./index.html">Try the matching totals case</a></div>
+        <div class="other-tools"><a href="https://github.com/Irine7/ssa/releases/download/v1.2.0-hackathon/ssa-settlement.zip">Download WooCommerce plugin</a><a href="./woocommerce.json" download>Download the store run</a><a href="./index.html">Try the matching totals case</a></div>
       </section>
       <section id="editor" class="panel wide" aria-labelledby="edit-title" hidden>
         <h2 id="edit-title" tabindex="-1">Edit a practice report</h2>
@@ -125,6 +136,7 @@
         <div class="actions">
           <button id="recheck" type="button">Recheck copy</button>
           <button id="changes-csv" class="secondary" type="button">Download corrections CSV</button>
+          <button id="verify-copy" class="secondary" hidden>Verify corrected copy</button>
           <button id="copy-csv" class="secondary" type="button" hidden>Download corrected report</button>
           <button id="close-preview" class="secondary" type="button">Back to original</button>
         </div>
@@ -168,5 +180,20 @@
     </div>
     <footer id="pilot-link" class="other-tools" hidden><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a href="./pilot.html">Optional usability test</a></footer>
   </main>
+  <dialog id="walk" aria-labelledby="tour-title">
+    <div class="heading"><span id="tour-caption">Recorded Testnet · SALE-1042</span><button class="secondary" id="tour-close">Close</button></div>
+    <progress id="tour-progress" max="5" value="1" aria-label="Demo progress"></progress>
+    <div aria-live="polite">
+      <h2 id="tour-title"></h2>
+      <p id="tour-figure"></p>
+      <p id="tour-note"></p>
+    </div>
+    <div class="actions">
+      <button id="tour-back" class="secondary">Back</button>
+      <button id="tour-pause" class="secondary">Pause</button>
+      <button id="tour-next">Next</button>
+    </div>
+    <p id="tour-check" role="status"></p>
+  </dialog>
 </body>
 </html>
