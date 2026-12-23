@@ -292,7 +292,7 @@ test("T13 keeps exact funds visible but withholds the suggestion when coverage i
   const intent = await order(session);
   await payment(session, intent, "100", "a");
   await open(page, "/orders/" + intent.id, session.id);
-  await expect(page.getByText("Live Testnet", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Live Testnet · Due /)).toBeVisible();
   await amounts(page, "100.0000000", "0.0000000", "0.0000000");
   await expect(page.getByText("Exact", { exact: true })).toBeVisible();
   await expect(page.getByText("Coverage incomplete", { exact: true })).toBeVisible();
@@ -320,7 +320,7 @@ test("Operator follows outstanding and excess balances to scoped orders", async 
   await outstanding.focus();
   await page.keyboard.press("Enter");
   const rows = page.getByRole("table", { name: "Order settlements" }).locator("tbody tr");
-  await expect(page.getByLabel("Balance")).toHaveValue("OUTSTANDING");
+  await expect(page.getByRole("combobox", { name: "Balance", exact: true })).toHaveValue("OUTSTANDING");
   await expect(rows).toHaveCount(2);
   await expect(rows.filter({ hasText: "BALANCE-UNPAID" })).toHaveCount(1);
   await expect(rows.filter({ hasText: "BALANCE-PARTIAL" })).toHaveCount(1);
@@ -340,7 +340,7 @@ test("Operator follows outstanding and excess balances to scoped orders", async 
   await amount.scrollIntoViewIfNeeded();
   const tile = (await amount.boundingBox())!;
   await page.mouse.click(tile.x + tile.width / 2, tile.y + tile.height / 2);
-  await expect(page.getByLabel("Balance")).toHaveValue("EXCESS");
+  await expect(page.getByRole("combobox", { name: "Balance", exact: true })).toHaveValue("EXCESS");
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText("BALANCE-EXCESS");
   await expect(rows.first()).toContainText("40.0000000");
@@ -388,7 +388,7 @@ test("Operator follows review cases to the exact operation or order and sees why
   await page.getByRole("link", { name: "View payment in Activity" }).click();
   const rows = page.getByRole("table", { name: "Payment observations" }).locator("tbody tr");
   await expect(rows).toHaveCount(1);
-  await expect(rows.first()).toContainText("operation 0");
+  await expect(rows.first()).toContainText("Ledger 42 / Operation 0");
   await expect(rows.first()).toContainText("Wrong issuer");
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download this page as CSV" }).click();
