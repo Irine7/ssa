@@ -1,3 +1,5 @@
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import { verifyShift } from "../testnet-demo/src/shift.ts";
 import { cp, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -28,11 +30,12 @@ const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });
 await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), join(target, "design"), { recursive: true });
-for (const name of ["index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
+for (const name of ["chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));
 }
-for (const name of ["shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
+for (const name of ["automatic.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
   await copyFile(join(evidence, name), join(target, name));
 }
 const source = await readFile(new URL("../../packages/domain/src/reconcile-window.ts", import.meta.url), "utf8");
 await writeFile(join(target, "reconcile-window.mjs"), stripTypeScriptTypes(source));
+execFileSync(process.execPath,[fileURLToPath(new URL("build.mjs",import.meta.url)),target],{stdio:"inherit"});

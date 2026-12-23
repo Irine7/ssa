@@ -1,5 +1,4 @@
-import { createHash } from "node:crypto";
-import { FeeBumpTransaction, Networks, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
+import { hash as sha256, FeeBumpTransaction, Networks, TransactionBuilder, xdr } from "@stellar/stellar-sdk";
 
 const provider = "https://soroban-testnet.stellar.org";
 const hashPattern = /^[0-9a-f]{64}$/;
@@ -38,8 +37,12 @@ function isHash(value: unknown): value is string {
   return typeof value === "string" && hashPattern.test(value);
 }
 
+export function hex(bytes: Uint8Array) {
+  return Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+}
+
 function digest(bytes: Uint8Array) {
-  return createHash("sha256").update(bytes).digest("hex");
+  return hex(sha256(bytes));
 }
 
 function closeTime(value: unknown) {
@@ -122,7 +125,7 @@ export async function latestAuditAnchor(rpc: AuditRpc): Promise<Anchor> {
 }
 
 function base64(value: unknown): string {
-  require(typeof value === "string" && value.length > 0 && Buffer.from(value, "base64").toString("base64") === value);
+  require(typeof value === "string" && value.length > 0 && btoa(atob(value)) === value);
   return value;
 }
 
@@ -203,7 +206,7 @@ export function readAuditEnvelope(envelopeXdr: string) {
   const envelope = xdr.TransactionEnvelope.fromXdr(envelopeXdr, "base64");
   const tx = TransactionBuilder.fromXdr(envelope, Networks.TESTNET);
   const feeBump = tx instanceof FeeBumpTransaction;
-  return { hash: Buffer.from(tx.hash()).toString("hex"), feeBump, transaction: feeBump ? tx.innerTransaction : tx };
+  return { hash: hex(tx.hash()), feeBump, transaction: feeBump ? tx.innerTransaction : tx };
 }
 
 export async function scanLedgerWindow(rpc: AuditRpc, scope: Window, limits: Limits, includeMeta = false) {

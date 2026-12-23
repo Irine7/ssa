@@ -1,0 +1,44 @@
+{
+  "network": "TESTNET",
+  "source": "HORIZON_RESPONSES_REPLAYED_IN_WORDPRESS",
+  "recipient": "GBSVJHT5WQH65XC7J5QVRUMHVMVQPLJIPQ4QCZQTPJFXQXV4D7W7MNJI",
+  "id": 13,
+  "snapshots": [
+    {
+      "utc": "2026-12-23 17:03:42",
+      "expected": "100.00",
+      "received": "60.0000000",
+      "result": "PARTIAL",
+      "from": 6404352,
+      "to": 6404352,
+      "operations": {
+        "c603822378e1ee658a8e1d6d60439136ba764cd974f0fc6677fdc4f3063723dc#0": "60.0000000"
+      }
+    },
+    {
+      "utc": "2026-12-23 17:03:45",
+      "expected": "100.00",
+      "received": "100.0000000",
+      "result": "EXACT",
+      "from": 6404352,
+      "to": 6404353,
+      "operations": {
+        "c603822378e1ee658a8e1d6d60439136ba764cd974f0fc6677fdc4f3063723dc#0": "60.0000000",
+        "5a7531352c246c3f94a779eb1b318e5e3206b189a4a9f609e234f51e836732e5#0": "40.0000000"
+      }
+    },
+    {
+      "utc": "2026-12-23 17:03:51",
+      "expected": "100.00",
+      "received": "120.0000000",
+      "result": "OVERPAYMENT",
+      "from": 6404352,
+      "to": 6404354,
+      "operations": {
+        "c603822378e1ee658a8e1d6d60439136ba764cd974f0fc6677fdc4f3063723dc#0": "60.0000000",
+        "5a7531352c246c3f94a779eb1b318e5e3206b189a4a9f609e234f51e836732e5#0": "40.0000000",
+        "2c75d9b8e8ef4663b38f017086f38dc1ad28552793ab54adc1ef6d580e655e67#0": "20.0000000"
+      }
+    }
+  ]
+}

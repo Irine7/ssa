@@ -2,16 +2,24 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
 defined('ABSPATH') || exit;
+require_once __DIR__.'/automatic.php';
+register_activation_hook(__FILE__,static function(){
+    if(get_option(SSA_Settlement::WATCH,[]) && !wp_next_scheduled(SSA_Settlement::JOB))
+        wp_schedule_event(time()+60,'hourly',SSA_Settlement::JOB);
+});
+register_deactivation_hook(__FILE__,static function(){ wp_clear_scheduled_hook(SSA_Settlement::JOB); });
 final class SSA_Settlement {
+    use SSA_Automatic;
     const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
     const HISTORY = '_ssa_testnet_history';
     const ROUTE = '_ssa_testnet_route';
     static function boot() {
+        self::automation();
         add_action('before_woocommerce_init', static function () {
             if (class_exists('Automattic\WooCommerce\Utilities\FeaturesUtil')) {
                 Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
@@ -50,9 +58,11 @@ final class SSA_Settlement {
         if (!current_user_can('manage_woocommerce')) wp_die('Access denied.');
         echo '<div class="wrap"><h1>Stellar Settlement</h1><p>Testnet only. Compare one Classic USDC receipt with the order total. No wallet, refunds or order status changes.</p>
         <form method="get"><input type="hidden" name="page" value="ssa-settlement"><label>USDC order ID <input required type="number" min="1" name="order_id"></label> <button class="button">Open order</button></form>';
+        self::settings();
         $id = absint($_GET['order_id'] ?? 0);
         if (!$id) { echo '</div>'; return; }
         $order = self::order($id);
+        self::controls($order);
         $route = $order->get_meta(self::ROUTE);
         echo '<h2>Order #' . $id . ' · ' . esc_html($order->get_total()) . ' USDC</h2>';
         echo '<p>Use recipient and text memo from your invoice. The first successful lookup fixes them for this order. A match does not establish full payment history.</p>';
@@ -116,6 +126,7 @@ final class SSA_Settlement {
                 $difference = self::units($op['amount']??null) <=> self::units($order->get_total());
                 $amount = $op['amount'];
                 $result = $difference>0 ? 'OVERPAYMENT' : ($difference<0 ? 'BELOW_ORDER_TOTAL' : 'RECEIPT_MATCH');
+                if (!self::claim($order,$hash.'#'.$index) || $order->get_meta('_ssa_conflict')) $result='SHARED_RECEIPT';
                 if (!$saved) $order->update_meta_data(self::ROUTE,$route);
             }
         } catch (Throwable $e) { $result = 'INCONCLUSIVE'; }

@@ -12,7 +12,8 @@ type Services = {
   output: URL;
 };
 
-export async function runMixedAuditDemo({ fund, loadAccount, submitOnce, confirmed, output }: Services, paired = false, shift = false) {
+export async function runMixedAuditDemo({ fund, loadAccount, submitOnce, confirmed, output }: Services, paired = false, shift = false,
+  shop?: {before:(account:string)=>Promise<string>; after:(hash:string)=>Promise<void>}) {
   const payer = Keypair.random();
   const merchant = Keypair.random();
   const payerAddress = payer.publicKey();
@@ -63,6 +64,17 @@ export async function runMixedAuditDemo({ fund, loadAccount, submitOnce, confirm
     .addOperation(Operation.pathPaymentStrictReceive({ sendAsset: Asset.native(), sendMax: "70", destination: payerAddress,
       destAsset: asset, destAmount: target })).setTimeout(90).build();
   await send(funding, "funding", payer);
+  if (shop) {
+    const reference=await shop.before(account);
+    if(!/^[a-f0-9]{24}$/.test(reference))throw Error("INVALID_STORE_REFERENCE");
+    for(const amount of ["60","40","20"]){
+      const tx=new TransactionBuilder(await loadAccount(payerAddress),options).addMemo(Memo.text(reference))
+        .addOperation(Operation.payment({destination:account,asset,amount})).setTimeout(90).build();
+      const receipt=await send(tx,"store-"+amount,payer);
+      await shop.after(receipt.txHash);
+    }
+    return;
+  }
   if (shift) {
     const orders = ["100","10","9","3","100"].map((amount, i) => ({
       orderId: "SHOP-" + (301+i), account, memo: randomBytes(12).toString("hex"),

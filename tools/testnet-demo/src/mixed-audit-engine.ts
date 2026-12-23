@@ -53,7 +53,7 @@ export function observeMixedTransaction(tx: LedgerAuditTransaction, terms: Mixed
     observed.push({ txHash: tx.txHash, ledger: tx.ledger, opIndex, rail, units: String(units), disposition });
   }
   const memo = envelope.transaction.memo;
-  const matchesMemo = memo.type === "text" && memo.value !== null && Buffer.from(memo.value).toString("utf8") === terms.memo;
+  const matchesMemo = memo.type === "text" && memo.value !== null && (typeof memo.value==="string" ? memo.value : new TextDecoder().decode(memo.value)) === terms.memo;
   for (const [index, op] of envelope.transaction.operations.entries()) {
     if (op.type === "payment" && op.destination === terms.account) {
       const disposition = !matchesMemo ? "WRONG_REFERENCE" : !op.asset.equals(asset) ? "WRONG_ASSET" :

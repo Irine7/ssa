@@ -36,3 +36,12 @@ test("fixed patterns and baselines separate missed errors from cleared history g
   expect(scores.map(({correct,falseClear,falseAlarm,gapClear,unknown})=>[correct,falseClear,falseAlarm,gapClear,unknown]))
     .toEqual([[500,400,0,100,0],[400,500,0,100,0],[600,300,0,100,0],[1000,0,0,0,100]]);
 });
+import {compareHistory} from "./history.mjs";
+test("persistent review counts one operation once across reports and flags reuse across orders",()=>{
+  const split=[{...data,rows:rows.slice(0,4)},{...data,rows:rows.slice(4)}];
+  const result=compareHistory([...split,split[0]]);
+  expect(result.receipts).toBe(5);
+  expect(result.alerts.join(" ")).toContain("Shared claim");
+  expect(result.orders[0].paid).toBe("1000000000");
+  expect(()=>compareHistory([data,{...data,rows:[{...rows[0],covered:false}]}])).toThrow("Incomplete");
+});

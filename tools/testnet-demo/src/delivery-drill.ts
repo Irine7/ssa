@@ -52,10 +52,16 @@ export async function runDeliveryDrill(observed: ObservedEntry[]) {
     const recovered = register.recover();
     const retry = await deliver();
     const replay = await deliver();
+    let ignored = Number(replay.result === "REPLAY_IGNORED");
+    for (let i=1;i<100;i++) {
+      const delivery=await deliver();
+      if(delivery.status===200 && delivery.result==="REPLAY_IGNORED") ignored++;
+    }
+    if(ignored!==100) throw Error("REPLAY_COUNT_MISMATCH");
     const final = register.status();
     if (delayed.status !== 503 || before.missing.length !== 2 || recovered.outcome !== "MATCH" ||
         retry.result !== "ALREADY_RECORDED" || replay.result !== "REPLAY_IGNORED" ||
         final.reportedUnits !== "200000000" || final.outcome !== "MATCH") throw new Error("DELIVERY_DRILL_FAILED");
-    return { mode: "RECORDED_TESTNET", transport: "SIMULATED_OUTAGE_LOCAL_HTTP", delayed, before, recovered, retry, replay, final };
+    return { mode: "RECORDED_TESTNET", transport: "SIMULATED_OUTAGE_LOCAL_HTTP", delayed, before, recovered, retry, replay, ignored, final };
   } finally { server.close(); }
 }

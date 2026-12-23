@@ -111,6 +111,14 @@ try {
   assert.deepEqual(await step(path, first.headers, "one"), paid);
   const snapshot = await (await get(orderPath)).json();
   assert.equal(snapshot.operations.length, 1);
+  compose(["kill","-s","SIGKILL","worker"]);
+  assert.equal(compose(["ps","--status","running","-q","worker"]).trim(),"");
+  assert.deepEqual(await step(path, first.headers, "one"), paid);
+  compose(["up","-d","--wait","--wait-timeout","130","worker"]);
+  const restored = await (await get(orderPath)).json();
+  assert.equal(restored.operations.length,1);
+  assert.equal(restored.received,paid.received);
+  console.log("Chaos: killed worker, retried recorded request and restarted. One allocation retained.");
   compose(["down"]);
   compose(["up", "--wait", "--wait-timeout", "130"]);
   await ready();

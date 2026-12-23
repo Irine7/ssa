@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "next build",
+    "build": "node ../../tools/jury-demo/build.mjs && next build",
     "start": "next start -H 127.0.0.1"
   },
   "dependencies": {

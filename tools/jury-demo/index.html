@@ -15,7 +15,7 @@
   <header class="top">
     <a class="brand" href="./index.html"><svg width="35" aria-hidden="true" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path fill="#7735fa" d="M1 15 15 2h24L25 15zM1 22l6-5h32l-6 5zM1 37l14-13h24L25 37z"/></svg> SSA</a>
     <span class="testnet"><span aria-hidden="true"></span> Stellar Testnet</span>
-    <nav class="lab-nav" aria-label="More checks"><a href="./lab.html">Daily close</a><a href="./lab.html?view=challenge">Challenge</a><a href="./lab.html?view=study">Study</a></nav>
+    <nav class="lab-nav" aria-label="More checks"><a href="./desk.html">Inspector</a><a href="./lab.html">Daily close</a><a href="./lab.html?view=challenge">Challenge</a><a href="./lab.html?view=study">Study</a></nav>
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
   <main class="audit" id="order">
@@ -56,7 +56,7 @@
       <h2 id="question">The totals match. The report is still wrong.</h2>
       <p id="pitch">Both the store and Stellar show 120 USDC for a 100 USDC order. Check which payments the store counted twice or missed.</p>
       <button id="check-order" type="button" disabled>Check this order</button>
-      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a></div>
+      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a href="./desk.html?view=proof">Verify evidence</a></div>
       <a id="load-fallback" href="./ssa-full-orbit-evidence.json.gz" download hidden>Download the evidence package</a>
     </section>
     <div id="results" hidden>
@@ -84,8 +84,12 @@
         <h2 id="store-title">WooCommerce test order</h2>
         <p id="store-info"></p><ol id="store-log"></ol>
         <details><summary>Read the WooCommerce order note</summary><p id="store-note"></p></details>
+        <details><summary>Automatic monitoring · Testnet order #13</summary>
+          <p>In a separate WordPress test, the plugin replayed Horizon responses for three Testnet payments. It found 60 USDC paid, then 100 in full, then 120 with a 20 USDC overpayment. Rechecking kept the total at 120. Missing history blocked confirmation.</p>
+          <a href="./automatic.json" download>Download the plugin results</a>
+        </details>
         <p>Recorded local test store. The receipt delay was deliberate. This page cannot change an order or send a refund.</p>
-        <div class="other-tools"><a href="https://github.com/Irine7/ssa/releases/download/v1.0.0-hackathon/ssa-settlement.zip">Download WooCommerce plugin</a><a href="./woocommerce.json" download>Download the store run</a><a href="./index.html">Try the matching totals case</a></div>
+        <div class="other-tools"><a href="https://github.com/Irine7/ssa/releases/download/v1.1.0-hackathon/ssa-settlement.zip">Download WooCommerce plugin</a><a href="./woocommerce.json" download>Download the store run</a><a href="./index.html">Try the matching totals case</a></div>
       </section>
       <section id="editor" class="panel wide" aria-labelledby="edit-title" hidden>
         <h2 id="edit-title" tabindex="-1">Edit a practice report</h2>

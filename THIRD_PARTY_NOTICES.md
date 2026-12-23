@@ -6,6 +6,7 @@ Package names, versions, and SPDX identifiers come from the installed dependenci
 
 | Component | Version | Declared license | Upstream project |
 |---|---|---|---|
+| @stellar/freighter-api | 6.0.2 | Apache-2.0 | [Freighter](https://github.com/stellar/freighter) |
 | @stellar/stellar-sdk | 17.4.0 | Apache-2.0 | [Stellar JavaScript SDK](https://github.com/stellar/js-stellar-sdk) |
 | next | 16.5.3 | MIT | [Next.js](https://github.com/vercel/next.js) |
 | react, react-dom | 19.3.1 | MIT | [React](https://github.com/react/react) |
@@ -18,6 +19,7 @@ Package names, versions, and SPDX identifiers come from the installed dependenci
 
 | Component | Version | Declared license or runtime terms | Upstream project |
 |---|---|---|---|
+| esbuild | 0.28.2 | MIT | [esbuild](https://github.com/evanw/esbuild) |
 | TypeScript | 7.0.2 | Apache-2.0 | [TypeScript](https://github.com/microsoft/TypeScript) |
 | @types/node, @types/react, @types/react-dom | 24.19.5, 19.3.4, 19.3.0 | MIT | [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped) |
 | Vitest | 5.1.2 | MIT | [Vitest](https://github.com/vitest-dev/vitest) |
@@ -36,7 +38,7 @@ Package names, versions, and SPDX identifiers come from the installed dependenci
 ## Distribution notes
 
 - For any distribution that includes third-party files or binaries, retain the applicable upstream license texts, copyright notices, and required notice files. The installed TypeScript and Playwright packages include `NOTICE` files. The Stellar SDK's `LICENSE` includes third-party notices. Review the exact files and target image before distribution. [Apache-2.0 terms](https://www.apache.org/licenses/LICENSE-2.0).
-- `pnpm -r licenses list --json` reported 248 license entries in the installed macOS ARM64 workspace. `pnpm -r licenses list --prod --json` reported 220. The report includes linked workspace and peer dependencies. An OS, architecture, build, or bundle can select a different package set.
+- Run `pnpm -r licenses list --json` for the installed inventory or `pnpm -r licenses list --prod --json` for production dependencies. The report includes linked workspace and peer dependencies. An OS, architecture, build, or bundle can select a different package set.
 - The production inventory includes `@img/sharp-libvips-darwin-arm64` 1.3.5 (LGPL-3.0-or-later, optional via Next.js and sharp), `lightningcss` and its installed native package 1.33.0 (MPL-2.0), `elkjs` 0.11.1 (EPL-2.0, via Prisma Studio), and `caniuse-lite` 1.0.30001835 (CC-BY-4.0). Check the corresponding notices and any applicable source availability or attribution conditions for the actual files shipped. [LGPL](https://spdx.org/licenses/LGPL-3.0-or-later.html) · [MPL](https://www.mozilla.org/en-US/MPL/2.0/FAQ/) · [EPL](https://www.eclipse.org/legal/epl-2.0/) · [CC BY](https://creativecommons.org/licenses/by/4.0/).
 - The Docker build also installs Debian system packages and uses bundled tools. Prepare the dependency and notice inventory from the image if distributing an image, including packages from the Node.js and PostgreSQL base images. [Node image license notes](https://hub.docker.com/_/node) · [PostgreSQL image](https://hub.docker.com/_/postgres).
 

@@ -21,3 +21,4 @@ next-env.d.ts
 /docs/
 /output/playwright/
 /output/testnet/
+/apps/web/public/full-orbit/desk.js

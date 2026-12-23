@@ -70,3 +70,53 @@ test("Full Orbit navigation inside the merchant workspace", async ({page}) => {
   await demo.getByRole("link", { name: "Challenge" }).click();
   await expect(demo.locator("#score")).toContainText("0 of 7");
 });
+
+test("inspect transfers and independently replay browser evidence", async ({page}) => {
+  test.setTimeout(80000);
+  await page.setViewportSize({width:390,height:844});
+  await page.goto(base+"desk.html");
+  await expect(page.locator("#decision")).toHaveText("Transfers net to zero");
+  await page.locator("#paths").click();
+  await expect(page.locator("#fees")).toContainText("Fee bump");
+  await page.locator("#deposit").click();
+  await expect(page.locator("#decision")).toHaveText("Contract deposit only");
+  await page.locator("#round").click();
+  await page.locator("#transfer").click();
+  await expect(page.locator("#picked")).toContainText("From transaction inspector");
+  await page.locator("#offline").click();
+  await expect(page.locator("#verified")).toHaveText("Offline replay matched");
+  await page.locator("#alter").click();
+  await page.locator("#offline").click();
+  await expect(page.locator("#verified")).toHaveText("Not verified");
+  for (const id of ["proof-orders","proof-shift"]) {
+    await page.locator("#"+id).click();
+    await page.locator("#offline").click();
+    await expect(page.locator("#verified")).toHaveText("Offline replay matched",{timeout:30000});
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("recover a worker and detect late or shared claims", async ({page}) => {
+  await page.goto(base+"desk.html?view=chaos");
+  const state=page.locator("#state");
+  await expect(state).toHaveText("Register matches");
+  await page.locator("#drop").click();
+  await expect(state).toContainText("MISMATCH");
+  await page.locator("#repeat").click();
+  await expect(page.locator("#ignored")).toHaveText("100");
+  await page.locator("#disconnect").click();
+  await expect(state).toContainText("INCONCLUSIVE");
+  await page.locator("#kill").click();
+  await expect(state).toContainText("Worker stopped");
+  await page.locator("#restore").click();
+  await expect(state).toHaveText("Register matches");
+  await expect(page.locator("#credited")).toHaveText("20");
+  await page.goto(base+"desk.html?view=monitor");
+  await page.locator("#period2").click();
+  await expect(page.locator("#alerts")).toContainText("late receipt after full payment");
+  await expect(page.locator("#alerts")).toContainText("Shared claim");
+  await page.goto(base+"desk.html?view=wallet");
+  await page.locator("#wallet-sample").click();
+  await expect(page.locator("#wallet-account")).toHaveValue(/^G[A-Z2-7]{55}$/);
+  await expect(page.locator("#wallet-file")).toContainText("repeated operation");
+});

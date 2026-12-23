@@ -10,7 +10,7 @@ const action=(title,fn)=>{const b=node("button",title,"secondary");b.onclick=fn;
 const requested=new URLSearchParams(location.search).get("view");
 const view=["challenge","study"].includes(requested)?requested:"shift";
 for(const a of document.querySelectorAll(".lab-nav a")) {
-  if((new URL(a.href).searchParams.get("view") || "shift")===view) a.setAttribute("aria-current","page");
+  if(!a.href.includes("desk.html") && (new URL(a.href).searchParams.get("view") || "shift")===view) a.setAttribute("aria-current","page");
 }
 function table(id,rows) {
   el(id).replaceChildren(...rows.map(fields=>{

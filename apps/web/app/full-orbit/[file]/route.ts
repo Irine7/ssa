@@ -5,12 +5,12 @@ import { basename, resolve } from "node:path";
 // Serve the same recorded example as the standalone jury site, without a second build.
 const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
 const assets = new Map([
-  ["index.html", "text/html"], ["style.css", "text/css"], ["judge.mjs", "text/javascript"],
+  ["chaos.mjs", "text/javascript"], ["desk.html", "text/html"], ["index.html", "text/html"], ["style.css", "text/css"], ["judge.mjs", "text/javascript"],
   ["lab.html", "text/html"], ["lab.mjs", "text/javascript"], ["batch.mjs", "text/javascript"],
   ["study.mjs", "text/javascript"], ["shift.json", "application/json"], ["shift.json.gz", "application/gzip"],
   ["pilot.html", "text/html"], ["pilot.mjs", "text/javascript"],
   ["check.html", "text/html"], ["check.mjs", "text/javascript"], ["report.mjs", "text/javascript"],
-  ["woocommerce.json", "application/json"], ["evidence-summary.json", "application/json"], ["ssa-full-orbit-evidence.json.gz", "application/gzip"]
+  ["automatic.json", "application/json"], ["woocommerce.json", "application/json"], ["evidence-summary.json", "application/json"], ["ssa-full-orbit-evidence.json.gz", "application/gzip"]
 ]);
 
 export async function GET(_: Request, { params }: { params: Promise<{ file: string }> }) {

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Check a merchant report against Classic and Soroban payments on Stellar Testnet.">
+  <title>SSA | Transaction inspector</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./design/brand.css">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./desk.js"></script>
+</head>
+<body class="audit-page">
+  <header class="top">
+    <a class="brand" href="./index.html"><svg width="35" aria-hidden="true" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path fill="#7735fa" d="M1 15 15 2h24L25 15zM1 22l6-5h32l-6 5zM1 37l14-13h24L25 37z"/></svg> SSA</a>
+    <span class="testnet"><span aria-hidden="true"></span> Stellar Testnet</span>
+    <nav class="lab-nav" aria-label="More checks"><a href="./desk.html">Inspector</a><a href="./lab.html">Daily close</a><a href="./lab.html?view=challenge">Challenge</a><a href="./lab.html?view=study">Study</a></nav>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="lab desk">
+    <nav class="tabs" aria-label="Settlement tools">
+      <a href="./desk.html">Explain transaction</a>
+      <a href="./desk.html?view=proof">Verify proof</a>
+      <a href="./desk.html?view=chaos">Chaos Lab</a>
+      <a href="./desk.html?view=monitor">History</a>
+      <a href="./desk.html?view=wallet">Wallet audit</a>
+    </nav>
+    <p role="status" id="notice">Loading settlement tools…</p>
+    <section id="inspect" hidden>
+      <h1>Explain this transaction</h1>
+      <p class="lead">What did the recipient actually keep? Try an archived receipt or enter a Stellar Testnet hash.</p>
+      <div class="panel">
+        <div class="actions"><button id="round">610 XLM round trip</button><button id="paths" class="secondary">Fee bump &amp; paths</button><button id="deposit" class="secondary">W deposit</button></div>
+        <form id="lookup">
+          <label>Transaction hash<input id="hash" required maxlength="64" pattern="[a-f0-9]{64}" autocomplete="off"></label>
+          <label>Focus address (optional G, M, C or W)<input id="focus" autocomplete="off"></label>
+          <button>Read Testnet RPC</button>
+        </form>
+        <p>Only the public hash goes to Stellar RPC. Fees are shown separately. Totals cover recognized transfers for the base address.</p>
+      </div>
+      <div class="panel" id="explanation" hidden>
+        <p id="source"></p><h2 id="decision"></h2>
+        <div id="balances"></div><p id="reason"></p>
+        <div class="table-wrap"><table><thead><tr><th>Operation / event</th><th>Method</th><th>From</th><th>To</th><th>Amount</th><th>Asset</th></tr></thead><tbody id="moves"></tbody></table></div>
+        <p id="fees"></p>
+        <div class="actions"><button id="save">Download proof</button><button class="secondary" id="transfer">Verify this proof</button><a id="explorer" target="_blank" rel="noopener noreferrer">Open Stellar Expert</a></div>
+        <details><summary>Compare with an invoice</summary>
+          <form id="invoice">
+            <label>Expected address<input id="address" required></label>
+            <label>Text memo (required for G or C)<input id="memo" maxlength="28"></label>
+            <label>Expected amount<input id="due" required inputmode="decimal"></label>
+            <label>Asset<select id="asset"><option>USDC</option><option>XLM</option></select></label>
+            <button>Check receipt</button>
+          </form><p id="comparison" role="status"></p>
+        </details>
+        <details><summary>Raw decoded movements</summary><pre id="raw"></pre></details>
+      </div>
+    </section>
+    <section id="proof" hidden>
+      <h1>Independent proof verifier</h1>
+      <p class="lead">Replay raw Stellar records in this browser. You can disconnect after loading a package.</p>
+      <div class="panel">
+        <div class="actions"><button id="proof-round">Receipt example</button><button id="proof-orders" class="secondary">Order archive</button><button id="proof-shift" class="secondary">Daily close archive</button></div>
+        <label>Or load an SSA receipt JSON or a published .json.gz archive (up to 8 MiB)<input id="file" type="file" accept=".gz,.json"></label>
+        <p id="picked"></p>
+        <div class="actions"><button id="offline">Check offline</button><button id="online" class="secondary">Compare with Testnet</button><button id="alter" class="secondary">Change the saved total</button></div>
+        <p>The online check sends public hashes or ledger ranges to Stellar RPC. The file stays in this tab.</p>
+        <h2 id="verified" role="status"></h2><p id="proof-result"></p>
+        <details><summary>Verification details</summary><pre id="proof-data"></pre></details>
+        <p>Offline replay checks consistency. Published archives also have pinned digests. A self-contained receipt cannot authenticate its author or prove current network inclusion. Only a complete window supports a coverage conclusion.</p>
+      </div>
+    </section>
+    <section id="chaos" hidden>
+      <h1>Chaos Lab</h1>
+      <p class="lead">Two recorded 10 USDC receipts. Break the local register, then recover from the same ledger data.</p>
+      <div class="panel">
+        <p>These controls affect a Web Worker in this tab. The RPC and webhook interruptions are simulated. No live store changes.</p>
+        <dl class="amounts"><div><dt>Recorded receipts</dt><dd id="known"></dd><span>USDC</span></div><div><dt>Register</dt><dd id="credited"></dd><span>USDC</span></div><div><dt>Ignored replays</dt><dd id="ignored"></dd><span>notifications</span></div></dl>
+        <h2 id="state" role="status"></h2>
+        <p id="recovery"></p>
+        <div class="actions" id="faults">
+          <button class="secondary" id="kill">Kill worker</button>
+          <button class="secondary" id="drop">Drop webhook</button>
+          <button class="secondary" id="repeat">Replay 100 times</button>
+          <button class="secondary" id="disconnect">Disconnect RPC</button>
+          <button class="secondary" id="corrupt">Corrupt report</button>
+          <button id="restore">Restore system</button>
+        </div>
+        <ol id="events"></ol>
+        <div class="actions"><button id="trial" class="secondary">Download run</button><a href="https://github.com/Irine7/ssa/blob/main/tools/compose/smoke.ts">Docker restart test</a><a href="https://github.com/Irine7/ssa/blob/main/fixtures/recorded/02a6333e00fb665131e6de26ec28e821c09d7acc88f1ee99c43ed0a9c230d096.json">Testnet restart evidence</a></div>
+      </div>
+    </section>
+    <section id="monitor" hidden>
+      <h1>Settlement history</h1>
+      <p class="lead">Compare reports across periods. Only new receipts increase the amount credited in this review.</p>
+      <div class="panel">
+        <h2>Recorded Testnet exercise</h2>
+        <p>SALE-1042 was fully paid. Import the next period with a late receipt and a practice claim against a different order. No changes are made to the store.</p>
+        <div class="actions"><button id="period1">1 · First period</button><button id="period2" class="secondary">2 · Next report</button></div>
+        <details><summary>Save my own reporting periods</summary>
+          <p>Daily close CSV files are checked against Horizon Testnet and saved in this browser’s IndexedDB, up to 200 entries. This includes public account and invoice references. Use consecutive ranges for each order. Records last until browser data is cleared. Practice reports stay separate.</p>
+          <label>Append a verified batch<input type="file" id="history-file" accept=".csv"></label>
+          <button id="saved" class="secondary">View saved periods</button>
+        </details>
+        <p id="count"></p>
+        <div class="table-wrap"><table><thead><tr><th>Order</th><th>Expected USDC</th><th>Received USDC</th><th>Balance</th><th>Through ledger</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+        <ul id="alerts"></ul>
+      </div>
+      <div class="panel">
+        <h2>Operator notes</h2>
+        <p>Append a decision with a reason. Notes cannot change amounts or close a report.</p>
+        <form id="record-note">
+          <label>Order<select id="order-choice" required></select></label>
+          <label>Decision<select id="decision-choice"><option>Investigate</option><option>Escalate</option><option>Reviewed</option></select></label>
+          <label>Reason<input id="note" required maxlength="200"></label><button>Record decision</button>
+        </form>
+        <ol id="notes"></ol>
+        <button id="history-export" class="secondary">Export journal</button>
+      </div>
+    </section>
+    <section id="wallet" hidden>
+      <h1>Wallet audit</h1>
+      <p class="lead">Read direct Classic Circle USDC payments with a text memo on Stellar Testnet. No transaction or signature request.</p>
+      <div class="panel">
+        <div class="actions"><button id="connect">Connect Freighter</button><button class="secondary" id="wallet-sample">Use sample account</button></div>
+        <p>Or enter a public G address. Horizon receives the address and public lookup parameters. Your report stays in this tab. The selected address is a snapshot. Reconnect after changing wallets.</p>
+        <form id="wallet-form">
+          <label>Testnet recipient<input id="wallet-account" autocomplete="off" required maxlength="56"></label>
+          <label>Exact text memo<input id="wallet-memo" required maxlength="28"></label>
+          <label>Invoice amount in USDC<input id="wallet-amount" required inputmode="decimal"></label>
+          <div class="comparison">
+            <label>First ledger<input id="first" required type="number" min="1"></label>
+            <label>Last ledger<input id="last" required type="number" min="1"></label>
+          </div>
+          <button type="button" class="secondary" id="recent">Use latest 20 ledgers</button>
+          <label>Optional order CSV (up to 32 KiB)<input type="file" id="wallet-csv" accept=".csv"></label>
+          <small id="wallet-file"></small>
+          <details><summary>CSV format</summary><pre id="schema"></pre><button type="button" class="secondary" id="wallet-template">Download sample CSV</button></details>
+          <div class="actions"><button>Check this range</button><button type="button" class="secondary" id="watch">Watch from first ledger</button></div>
+        </form>
+        <p id="wallet-status" role="status"></p>
+        <p>Watch refreshes the end ledger every 15 seconds, up to 100 ledgers. A fixed CSV is cleared before watching. No background monitoring after leaving this page.</p>
+      </div>
+      <div class="panel" id="wallet-report" hidden>
+        <h2 id="wallet-outcome"></h2>
+        <p id="wallet-details"></p><ul id="wallet-ops"></ul>
+        <button id="wallet-save">Download review JSON</button>
+      </div>
+    </section>
+  </main>
+</body></html>

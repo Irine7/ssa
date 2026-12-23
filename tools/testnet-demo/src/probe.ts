@@ -7,7 +7,7 @@ import { circleTestnetUsdc } from "@ssa/contracts/v1";
 import { formatAmount, parseAmount, reduce, type PaymentIntent } from "@ssa/domain";
 import {
   Account, Asset, BASE_FEE, Keypair, Memo, Networks, Operation, TransactionBuilder,
-  type Transaction
+  type Transaction, type FeeBumpTransaction, Address, Contract, nativeToScVal, rpc as stellarRpc
 } from "@stellar/stellar-sdk";
 import { requireTestnet, validAccount, verifyProbe, verifyRecordedPayment, type ProbeAmount, type ProbePayment, type Receipt } from "@ssa/stellar";
 import { writePublicFixture } from "./public-fixture.ts";
@@ -113,11 +113,11 @@ async function fund(g: string) {
   return loadAccount(g);
 }
 
-function hashOf(tx: Transaction) {
+function hashOf(tx: Transaction | FeeBumpTransaction) {
   return Buffer.from(tx.hash()).toString("hex");
 }
 
-async function submitOnce(tx: Transaction) {
+async function submitOnce(tx: Transaction | FeeBumpTransaction) {
   // A lost response is ambiguous. Poll the original hash and never rebuild or resend.
   const sent = await rpc<{ status: string; hash: string }>("sendTransaction", {
     transaction: tx.toXDR()
@@ -308,6 +308,7 @@ async function main() {
   const wrongIssuer = args.length === 1 && args[0] === "--wrong-issuer";
   const ledgerAudit = args.length === 2 && args[0] === "--live-demo" && args[1] === "--audit";
   const paired = args.length === 1 && args[0] === "--paired-audit";
+  const routes = args.length === 1 && args[0] === "--routes";
   const shift = args.length === 1 && args[0] === "--shift-audit";
   const mixedAudit = shift || paired || (args.length === 1 && args[0] === "--mixed-audit");
   const pilotChecks = args[0] === "--pilot-checks" &&
@@ -316,9 +317,9 @@ async function main() {
   const demoFlags = args.slice(1);
   const demo = args[0] === "--live-demo" && demoFlags.every(flag => ["--step", "--serve", "--wrong-issuer"].includes(flag)) &&
     new Set(demoFlags).size === demoFlags.length;
-  if (!demo && !restart && !wrongIssuer && !ledgerAudit && !mixedAudit && !pilotChecks && !circle && args.length &&
+  if (!routes && !demo && !restart && !wrongIssuer && !ledgerAudit && !mixedAudit && !pilotChecks && !circle && args.length &&
       (args.length !== 2 || args[0] !== "--verify" || !hash || !/^[0-9a-f]{64}$/.test(hash))) {
-    throw new ProbeError("Expected --verify <hash>, --worker-restart, --wrong-issuer, --pilot-checks, --mixed-audit, --paired-audit, --shift-audit, or --live-demo with optional --step, --serve, --wrong-issuer, --audit or --circle-usdc");
+    throw new ProbeError("Expected --verify <hash>, --worker-restart, --wrong-issuer, --pilot-checks, --mixed-audit, --paired-audit, --routes, --shift-audit, or --live-demo with optional --step, --serve, --wrong-issuer, --audit or --circle-usdc");
   }
   stage = "local public reference";
   const expected = args[0] === "--verify" && hash ? await publicReference(hash) : undefined;
@@ -328,6 +329,44 @@ async function main() {
   const root = await request<{ network_passphrase: string }>(horizon);
   const passphrase = requireTestnet(network.passphrase, root.network_passphrase);
 
+  if (routes) {
+    // All destinations are fresh, disposable Testnet identifiers. No application contract is deployed.
+    const payer=Keypair.random(), recipient=Keypair.random();
+    const [account]=await Promise.all([fund(payer.publicKey()),fund(recipient.publicKey())]);
+    const options={fee:BASE_FEE,networkPassphrase:Networks.TESTNET};
+    const dir=new URL("routes/"+randomUUID()+"/",composeOutput);
+    const suffix=Buffer.alloc(8);
+    suffix.writeBigUInt64BE(1042n);
+    const m=Address.muxedAccount(Buffer.concat([recipient.rawPublicKey(),suffix])).toString();
+    const w=Address.muxedContract(Buffer.concat([randomBytes(32),suffix]));
+    const native=Asset.native();
+    async function record(tx:Transaction|FeeBumpTransaction,name:string) {
+      const hash=hashOf(tx);
+      await writePublicFixture(new URL(name+".json",dir),{hash,network:"TESTNET"});
+      console.log("Testnet",name,hash);
+      await submitOnce(tx);
+      await confirmed(hash);
+    }
+    const inner=new TransactionBuilder(account,options)
+      .addOperation(Operation.payment({destination:m,asset:native,amount:"2"}))
+      .addOperation(Operation.pathPaymentStrictReceive({destination:recipient.publicKey(),sendAsset:native,sendMax:"2",destAsset:native,destAmount:"1"}))
+      .addOperation(Operation.pathPaymentStrictSend({destination:recipient.publicKey(),sendAsset:native,sendAmount:"3",destAsset:native,destMin:"2"}))
+      .addMemo(Memo.text("shop1042")).setTimeout(90).build();
+    inner.sign(payer);
+    const wrapper=TransactionBuilder.buildFeeBumpTransaction(recipient,"200",inner,Networks.TESTNET);
+    wrapper.sign(recipient);
+    await record(wrapper,"fee");
+    stage="W route";
+    const sac=new Contract(native.contractId(Networks.TESTNET));
+    const deposit=new TransactionBuilder(await loadAccount(payer.publicKey()),options)
+      .addOperation(sac.call("transfer",Address.fromString(payer.publicKey()).toScVal(),w.toScVal(),
+        nativeToScVal(10000000n,{type:"i128"}))).setTimeout(90).build();
+    const prepared=await new stellarRpc.Server(rpcUrl).prepareTransaction(deposit);
+    prepared.sign(payer);
+    await record(prepared,"deposit");
+    console.log("Routes confirmed",m,w.toString());
+    return;
+  }
   if (mixedAudit) {
     stage = "Classic and SAC Circle USDC demo";
     const { runMixedAuditDemo } = await import("./mixed-audit-demo.ts");
@@ -362,7 +401,15 @@ async function main() {
   return verify(await sendPayment(), passphrase);
 }
 
-main().catch(error => {
+export async function testShop(before:(account:string)=>Promise<string>,after:(hash:string)=>Promise<void>) {
+  if(!/^ssa-woo-[a-f0-9]{12}$/.test(process.env.COMPOSE_PROJECT_NAME??""))throw Error("DISPOSABLE_SHOP_REQUIRED");
+  const network=await rpc<{passphrase:string}>("getNetwork");
+  requireTestnet(network.passphrase,(await request<{network_passphrase:string}>(horizon)).network_passphrase);
+  const {runMixedAuditDemo}=await import("./mixed-audit-demo.ts");
+  return runMixedAuditDemo({fund,loadAccount,submitOnce,confirmed,output:composeOutput},false,false,{before,after});
+}
+
+if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) main().catch(error => {
   // Never emit network bodies, SDK internals, envelopes or signing material.
   const status = (error as { status?: unknown } | null)?.status;
   const reason = typeof status === "number" && Number.isInteger(status) && status >= 400 && status < 600

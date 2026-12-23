@@ -11,7 +11,7 @@ type Order = {
   total: string; paid: boolean; rows: StatementEntry[]; note: string | null; decision: string;
 };
 const [output, mode] = process.argv.slice(2);
-if (!output || (mode && !["--online","--fresh"].includes(mode)) || !/^ssa-woo-[a-f0-9]{12}$/.test(process.env.COMPOSE_PROJECT_NAME ?? "")) {
+if (!output || (mode && !["--online","--fresh","--auto"].includes(mode)) || !/^ssa-woo-[a-f0-9]{12}$/.test(process.env.COMPOSE_PROJECT_NAME ?? "")) {
   throw Error("Run via pnpm woo:demo <output-directory> [--online or --fresh]");
 }
 let bundle = await readJuryBundle("fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz");
@@ -42,6 +42,54 @@ if (process.env.SSA_WOO_PLUGIN_TEST === "1") {
   const test = shop("test-plugin",{id,mock});
   assert.deepEqual(test,{results:["RECEIPT_MATCH","OVERPAYMENT","REJECTED","INCONCLUSIVE"],csvLines:5,ui:true});
   console.log("Plugin ZIP, access, history, UI and CSV passed on replayed HTTP data");
+}
+if(mode==="--auto"){
+  const {testShop}=await import("../testnet-demo/src/probe.ts");
+  const id=shop("create").id;
+  const root="https://horizon-testnet.stellar.org/";
+  const responses:Record<string,unknown>={};
+  async function get(path:string){
+    const res=await fetch(root+path,{redirect:"error",signal:AbortSignal.timeout(12000)});
+    if(!res.ok)throw Error("HORIZON_UNAVAILABLE");
+    const data=await res.json();
+    responses[root+path]=data;
+    return data;
+  }
+  let from=0,recipient="";
+  const snapshots:unknown[]=[];
+  const observed:string[]=[];
+  const verify=()=>{
+    const result=shop<{status:string;csv:string;summary:{result:string;received:string}}>("auto",{id,responses});
+    assert.equal(result.status,"pending");
+    assert(result.csv.includes(result.summary.result));
+    return result;
+  };
+  await testShop(async account=>{
+    recipient=account;
+    await get("");await get("accounts/"+account);
+    const setup=shop<{memo:string;from:number;link:boolean;cron:boolean}>("enroll",{id,account,responses});
+    assert(setup.link && setup.cron);
+    from=setup.from;
+    return setup.memo;
+  },async hash=>{
+    const path="accounts/"+recipient+"/transactions?order=asc&cursor="+(BigInt(from)<<32n)+"&limit=31";
+    for(let i=0;i<15;i++){
+      const latest=await get("");
+      const txs=await get(path);
+      if(txs._embedded.records.some((r:{hash:string;ledger:number})=>r.hash===hash && r.ledger<=latest.history_latest_ledger))break;
+      await new Promise(resolve=>setTimeout(resolve,1500));
+    }
+    await get("transactions/"+hash+"/operations?order=asc&limit=100");
+    const snapshot=verify();
+    observed.push(snapshot.summary.result);
+    snapshots.push(snapshot.summary);
+    console.log("Automatic order",id,snapshot.summary.result,snapshot.summary.received);
+  });
+  assert.deepEqual(observed,["PARTIAL","EXACT","OVERPAYMENT"]);
+  assert.equal(verify().summary.received,"120.0000000");
+  delete responses[root];
+  assert.equal(verify().summary.result,"INCONCLUSIVE");
+  await writeFile(join(output,"automatic.json"),JSON.stringify({network:"TESTNET",source:"HORIZON_RESPONSES_REPLAYED_IN_WORDPRESS",recipient,id,snapshots},null,2)+"\n");
 }
 const createdAt = new Date().toISOString();
 if (mode === "--fresh") {

@@ -1,12 +1,15 @@
-export type StatementEntry = { txHash: string; opIndex: number; units: string };
+export type StatementEntry = { txHash: string; opIndex: number; eventIndex?: number; units: string };
 export type ObservedEntry = StatementEntry & {
   ledger: number;
   rail: "classic" | "sac";
   disposition: "ACCEPTED" | "WRONG_REFERENCE" | "WRONG_ASSET" | "WRONG_CONTRACT" | "SELF_PAYMENT" | "UNSUPPORTED";
 };
 
-const key = ({ txHash, opIndex }: StatementEntry) => `${txHash}:${opIndex}`;
-const entry = ({ txHash, opIndex, units }: StatementEntry) => ({ txHash, opIndex, units });
+export const receiptKey = ({ txHash, opIndex, eventIndex }: StatementEntry) =>
+  `${txHash}:${opIndex}` + (eventIndex === undefined ? "" : ":" + eventIndex);
+const key = receiptKey;
+const entry = ({ txHash, opIndex, units, eventIndex }: StatementEntry) =>
+  ({ txHash, opIndex, units, ...(eventIndex === undefined ? {} : { eventIndex }) });
 
 export function reconcileWindow(report: StatementEntry[], observed: ObservedEntry[], covered: boolean) {
   const accepted = new Map<string, ObservedEntry>();

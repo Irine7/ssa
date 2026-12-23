@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "dev": "sh packages/db/local.sh web",
+    "dev": "node tools/jury-demo/build.mjs && sh packages/db/local.sh web",
     "db:generate": "pnpm --filter @ssa/db generate",
     "db:migrate": "sh packages/db/local.sh migrate",
     "test:integration": "sh packages/db/local.sh test",
@@ -44,7 +44,9 @@
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
+    "@stellar/freighter-api": "6.0.2",
     "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
     "fast-check": "5.0.1",
     "typescript": "7.0.2",
     "vitest": "5.1.2"

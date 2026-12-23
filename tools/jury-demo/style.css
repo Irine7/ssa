@@ -347,3 +347,21 @@ body { font-size: 1rem; }
   .lab-nav { order: 4; width: 100%; justify-content: space-around; padding-block: .35rem; }
   .lab #choices > button { width: auto; flex: 1 1 6rem; }
 }
+.desk .tabs { display:flex; flex-wrap:wrap; gap:.55rem; }
+.desk .tabs a { padding:.65rem .85rem; border-radius:.6rem; background:var(--surface); text-decoration:none; }
+.desk .tabs a[aria-current] { color:white; background:#672be0; }
+.desk .panel, .desk p, .desk h2, .desk details, .desk li { overflow-wrap:anywhere; }
+.desk label { display:grid; gap:.3rem; margin-block:.85rem; }
+.desk input, .desk select { min-width:0; max-width:100%; padding:.75rem; background:var(--inset); color:var(--ink); border:1px solid var(--border); border-radius:.5rem; }
+.desk pre { max-height:24rem; max-width:100%; overflow:auto; padding:.75rem; background:var(--inset); }
+.desk #notice:not(:empty), .desk .warning { color:var(--error); margin-top:1rem; }
+.desk .actions { margin-block:.8rem; }
+.desk summary { margin-block:.9rem; }
+.desk td, .desk th { font-size:.84rem; }
+.desk .amounts { grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
+.desk .panel > :is(h2,h3) { margin-block:1rem; }
+.desk :is(ol,ul) { padding-left:1rem; }
+.desk li { margin-block:.5rem; }
+@media (max-width: 23rem) {
+  .lab-nav { gap:.4rem; flex-wrap:wrap; font-size:.8rem; }
+}

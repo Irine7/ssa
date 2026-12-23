@@ -55,6 +55,25 @@ if ($ssa_action === 'create') {
 $order = wc_get_order($ssa_input['id']);
 if (!$order || $order->get_created_via() !== 'ssa-testnet' || $order->get_currency() !== 'USDC' ||
     $order->get_meta('_ssa_testnet_reference') !== $ssa_input['reference']) throw new Exception('Order scope mismatch');
+if (in_array($ssa_action,['enroll','auto'],true)) {
+    wp_set_current_user(1);
+    $responses=$ssa_input['responses'];
+    add_filter('pre_http_request',static function($pre,$args,$url)use($responses){
+        if(!isset($responses[$url]))throw new Exception('Missing Horizon response');
+        return ['response'=>['code'=>200],'body'=>wp_json_encode($responses[$url])];
+    },10,3);
+    if($ssa_action==='enroll'){
+        $route=SSA_Settlement::enroll($order,$ssa_input['account']);
+        reply(['memo'=>$route['memo'],'from'=>$order->get_meta('_ssa_from'),
+            'link'=>str_contains(SSA_Settlement::invoice_link($order),'ticket='),'cron'=>!!wp_next_scheduled(SSA_Settlement::JOB)]);
+    }
+    do_action(SSA_Settlement::JOB);
+    $checked=wc_get_order($order->get_id());
+    $out=fopen('php://temp','w+');
+    SSA_Settlement::store_csv($out);rewind($out);
+    reply(['summary'=>$checked->get_meta(SSA_Settlement::SUMMARY),'status'=>$checked->get_status(),
+        'csv'=>stream_get_contents($out)]);
+}
 if ($ssa_action === 'test-plugin') {
     require_once ABSPATH . "wp-admin/includes/admin.php";
     $id = $order->get_id();
@@ -84,6 +103,13 @@ if ($ssa_action === 'test-plugin') {
     ob_start();
     SSA_Settlement::page();
     $page = ob_get_clean();
+    $mock = $ssa_input['mock'];
+    $other = wc_create_order();
+    $other->set_currency('USDC');
+    $other->set_total('100.00');
+    $other->save();
+    if (SSA_Settlement::check($other,$mock['account'],$mock['memo'],$mock['hash'],'0')!=='SHARED_RECEIPT' ||
+        !wc_get_order($id)->get_meta('_ssa_conflict')) throw new Exception('Shared receipt not flagged on both orders');
     reply(['results'=>$results,'csvLines'=>substr_count($csv,"\n"),
         'ui'=>str_contains($page,'Export history CSV') && str_contains($page,'OVERPAYMENT')]);
 }
