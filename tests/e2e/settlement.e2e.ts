@@ -122,7 +122,7 @@ test("recover a worker and detect late or shared claims", async ({page}) => {
 });
 
 test("proof and file import wait for slow payment records",async({page})=>{
-  for(const [path,control] of [["index.html","#open-order-proof"],["pilot.html","#analysis"]]){
+  for(const [path,control] of [["index.html","#open-order-proof"],["pilot.html","#analysis"]] as const){
     let release!:()=>void;
     const gate=new Promise<void>(resolve=>{release=resolve;});
     const url="**/evidence-summary.json";
