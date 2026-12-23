@@ -57,7 +57,8 @@ if (!$order || $order->get_created_via() !== 'ssa-testnet' || $order->get_curren
     $order->get_meta('_ssa_testnet_reference') !== $ssa_input['reference']) throw new Exception('Order scope mismatch');
 if ($ssa_action==='journal' && getenv('SSA_DIRECT_HORIZON')==='1'){
     wp_set_current_user(1);
-    $answer=SSA_Settlement::review_journal($order,$ssa_input['text']);
+    try{$answer=SSA_Settlement::review_journal($order,$ssa_input['text']);}
+    catch(DomainException $e){reply(['decision'=>'BLOCKED','note'=>$e->getMessage()]);}
     $current=wc_get_order($order->get_id());
     $record=$current->get_meta('_ssa_journal_review');
     $note=wc_get_order_note($record['id']);

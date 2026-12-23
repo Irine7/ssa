@@ -1,3 +1,4 @@
+import {checkRoundTrip} from "./event-check.mjs";
 import {explain,lookup,label,checkRoute} from "../../packages/stellar/src/inspector.ts";
 import {proof,verifyProof} from "../testnet-demo/src/browser-proof.ts";
 import {decimal,units} from "./report.mjs";
@@ -70,6 +71,22 @@ function display(receipt,focus,mode){
     sessionStorage.setItem("ssa-proof",json(pkg));
     location.href="./desk.html?view=proof&receipt=1";
   };
+  el("events").hidden=receipt!==round;
+  if(receipt===round){
+    function compare(duplicate){
+      const audit=checkRoundTrip(info,duplicate);
+      const ids=audit.report.map(r=>"#"+r.eventIndex).join(" and ");
+      put("event-result","Report events "+ids+" · Apparent net "+units(audit.reportedNet)+" XLM. Operation and amount "+
+        (audit.operationMatch?"match":"differ")+". Event check · "+audit.outcome+".");
+      put("event-fix",(audit.changes.length?"Remove the repeated event #"+audit.changes[0].receipt.eventIndex+
+        " and restore outgoing event #"+audit.changes[1].receipt.eventIndex+". ":"Both events appear once. ")+
+        "Rechecked net "+units(audit.verifiedNet)+" XLM. No payment retained.");
+      el("event-download").onclick=()=>save("ssa-movements.json",{receipt,focus:info.focus,...audit});
+    }
+    el("substitute").onclick=()=>compare(true);
+    el("restore-events").onclick=()=>compare(false);
+    compare(false);
+  }
   el("explanation").hidden=false;
 }
 function inspect(){
@@ -87,6 +104,7 @@ function inspect(){
     catch(error){if(current===revision)put("notice","No confirmation. "+error.message);}
   };
   el("round").click();
+  if(location.hash==="#events")el("events").scrollIntoView();
 }
 function verify(){
   let raw,version=0;

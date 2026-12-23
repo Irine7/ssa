@@ -69,17 +69,23 @@ export function reviewStatement(report: StatementEntry[], observed: ObservedEntr
     byId.set(key(row), row);
   }
   const copy: StatementEntry[] = [];
-  const seen = new Set<string>();
+  // Prefer the first exact posting. If none matches, correct just the first row.
+  const keep = new Map<string, number>();
+  report.forEach((claim, index) => {
+    const id = key(claim);
+    const previous = keep.get(id);
+    const units = byId.get(id)?.units;
+    if (previous === undefined || (report[previous]?.units !== units && claim.units === units)) keep.set(id, index);
+  });
   report.forEach((claim, index) => {
     const id = key(claim);
     const receipt = byId.get(id);
     const line = { line: index + 1, receipt: entry(receipt ?? claim), before: claim.units, after: null };
     if (!receipt || receipt.disposition !== "ACCEPTED") {
       changes.push({ ...line, action: receipt?.disposition === "WRONG_REFERENCE" ? "EXCLUDE_REFERENCE" : "REVIEW" });
-    } else if (seen.has(id)) {
+    } else if (keep.get(id) !== index) {
       changes.push({ ...line, action: "REMOVE_DUPLICATE" });
     } else {
-      seen.add(id);
       copy.push(entry(receipt));
       if (claim.units !== receipt.units) changes.push({ ...line, action: "CORRECT_AMOUNT", after: receipt.units });
     }
@@ -145,14 +151,15 @@ export function reconcileShift(orders: ShiftOrder[]) {
   const conflicts = [...new Set([...owners.keys(), ...claims.keys()])].flatMap(id => {
     const claimedBy = [...(claims.get(id) ?? [])];
     const acceptedBy = [...(owners.get(id) ?? [])];
-    return claimedBy.length > 1 || acceptedBy.length > 1
+    return new Set([...claimedBy, ...acceptedBy]).size > 1
       ? [{id, claimedBy, acceptedBy, units: unique.get(id)?.units ?? null}] : [];
   });
   const results = orders.map(order => {
     const {result, orderDifference, copy} = reviewStatement(order.report, order.observed, order.covered, order.expectedUnits);
     const issues: string[] = [];
     if (result.outcome === "INCONCLUSIVE") issues.push("INCOMPLETE");
-    if (conflicts.some(c => c.claimedBy.includes(order.orderId) || c.acceptedBy.includes(order.orderId))) issues.push("SHARED_RECEIPT");
+    const shared = conflicts.some(c => c.claimedBy.includes(order.orderId) || c.acceptedBy.includes(order.orderId));
+    if (shared) issues.push("SHARED_RECEIPT");
     if (orderDifference !== null) {
       if (result.duplicateRows.length) issues.push("DUPLICATE");
       if (result.missing.length) issues.push("MISSING");
@@ -160,7 +167,7 @@ export function reconcileShift(orders: ShiftOrder[]) {
       if (BigInt(orderDifference) < 0n) issues.push("UNDERPAID");
       if (BigInt(orderDifference) > 0n) issues.push("OVERPAID");
     }
-    return {orderId:order.orderId, expectedUnits:order.expectedUnits, result, issues, copy};
+    return {orderId:order.orderId, expectedUnits:order.expectedUnits, result, issues, copy: shared ? null : copy};
   });
   const complete = !results.some(row => row.issues.includes("INCOMPLETE"));
   return {

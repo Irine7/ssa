@@ -92,3 +92,28 @@ test("separate issuer, same recipient, and amount in 15 read-only windows",()=>{
   expect(windows.reduce((n,w)=>n+w.circle.repeatedAmount,0)).toBe(0);
   expect(windows.find(w=>w.sameRecipient).sameRecipient.amounts).toEqual(["5.2700000","0.0500000"]);
 });
+
+test("a missing receipt already claimed on a different order holds both orders",()=>{
+  const audit=reconcileShift([{...rows[0],report:[]},rows[4]]);
+  expect(audit.canClose).toBe(false);
+  for(const item of audit.results){
+    expect(item.issues).toContain("SHARED_RECEIPT");
+    expect(item.copy).toBeNull();
+  }
+});
+
+import {checkRoundTrip} from "./event-check.mjs";
+import {explain} from "../../packages/stellar/src/inspector.ts";
+import receipt from "../../fixtures/recorded/jury-shop/roundtrip.json" with {type:"json"};
+test("raw Testnet event substitution passes the operation control but changes the apparent net",()=>{
+  const info=explain(receipt,null);
+  expect(checkRoundTrip(info,false)).toMatchObject({operationMatch:true,outcome:"MATCH",reportedNet:"0",changes:[]});
+  expect(checkRoundTrip(info,true)).toMatchObject({operationMatch:true,outcome:"MISMATCH",reportedNet:"12200000000",
+    verifiedNet:"0",changes:[{action:"REMOVE_DUPLICATE",receipt:{eventIndex:2}},{action:"ADD_MISSING",receipt:{eventIndex:3}}]});
+  expect(()=>checkRoundTrip({...info,moves:info.moves.slice(1)},true)).toThrow();
+});
+
+test("history sees claims for another order even when the owner omitted the receipt",()=>{
+  const owner={...data,rows:[{...rows[0],report:[]}]}, foreign={...data,rows:[rows[4]]};
+  for(const pair of [[owner,foreign],[foreign,owner]])expect(compareHistory(pair).alerts.join(" ")).toContain("claims a payment for");
+});

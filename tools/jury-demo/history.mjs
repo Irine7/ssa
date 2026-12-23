@@ -34,7 +34,7 @@ export function compareHistory(batches){
         if(order.through && op.ledger>order.through && order.paid>=BigInt(order.expected)){
           alerts.add(row.orderId+" · late receipt after full payment · "+units(op.units)+" USDC · "+id);
         }
-        seen.set(id,{key,units:op.units});
+        seen.set(id,{key,units:op.units,orderId:row.orderId});
         order.paid+=BigInt(op.units);
       }
       order.through=Math.max(order.through,batch.to);
@@ -42,6 +42,10 @@ export function compareHistory(batches){
     const audit=reconcileShift(batch.rows);
     if(!audit.complete)throw Error("Incomplete period");
     for(const row of audit.results)if(row.result.outcome!=="MATCH")alerts.add("Report "+(index+1)+" · "+row.orderId+" · statement mismatch");
+  }
+  for(const [id,owner] of seen){
+    const claim=claimed.get(id);
+    if(claim && claim.key!==owner.key)alerts.add("Shared claim · "+claim.id+" claims a payment for "+owner.orderId+" · "+id);
   }
   return {orders:[...orders.values()].map(o=>({...o,paid:String(o.paid)})),receipts:seen.size,alerts:[...alerts]};
 }

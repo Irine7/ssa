@@ -49,7 +49,7 @@ function shift(example) {
     el("decision").textContent=!audit.complete?"Keep open · incomplete history":audit.canClose?"Ready to close this range":"Keep open · "+issues.length+" orders need review";
     el("source").textContent=(batch===example?"Recorded Testnet · Practice reports":"Horizon Testnet · Classic CSV")+" · "+rows.length+" orders · Ledgers "+batch.from+" to "+batch.to+(copied?" · Corrected copy":"");
     el("conflict").textContent=!audit.complete?"A gap blocks confirmation and corrections. Restore history first.":audit.conflicts.length?
-      audit.conflicts.map(c=>c.claimedBy.join(" and ")+" claim the same operation. "+(c.acceptedBy.length===1?"The reference points to "+c.acceptedBy[0]+".":"Review the source receipts.")).join(" "):
+      audit.conflicts.map(c=>[...new Set([...c.claimedBy,...c.acceptedBy])].join(" and ")+" share a receipt conflict. "+(c.acceptedBy.length===1?"The reference points to "+c.acceptedBy[0]+".":"Review the source receipts.")).join(" "):
       audit.canClose?"Each order matches its receipts in this range. No store status was changed.":"Receipt ownership is clear. Review outstanding amounts separately.";
     const queue=el("queue");
     queue.replaceChildren();

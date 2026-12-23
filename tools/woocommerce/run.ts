@@ -109,6 +109,23 @@ if(mode==="--auto" || mode==="--direct"){
       execFileSync(process.execPath,["tools/woocommerce/books.mjs","capture",pre,file],{stdio:"inherit",timeout:120000});
       const capture=JSON.parse(await readFile(file,"utf8"));
       const review={id,text:capture.delayed.journal};
+      const journal:string=capture.control.journal;
+      const first=journal.trim().split(/\n\s*\n/)[0]!;
+      const foreign=journal.replaceAll("WC-"+id+"_", "WC-OTHER_");
+      for(const [text,reason] of [
+        [journal+"\n"+foreign,"Shared receipt"],
+        [journal.replace("assets:stellar","expenses:travel"),"posting accounts"],
+        [journal.replace(capture.date,"2025-01-01"),"posting date"],
+        [review.text+"\n"+foreign.trim().split(/\n\s*\n/)[1],"Shared receipt"]
+      ] as const){
+        const blocked=shop("journal",{id,text});
+        assert.equal(blocked.decision,"BLOCKED");
+        assert(blocked.note?.includes(reason));
+      }
+      const wrong=first.replaceAll(/\d+\.0000000/g,"17.0000000");
+      const minimal=shop("journal",{id,text:wrong+"\n\n"+journal});
+      assert(minimal.note?.includes("Duplicate ") && !minimal.note.includes("Correct "));
+      console.log("Blocked cross-order claims, wrong date and accounts. Kept the exact posting.");
       const recorded=shop<Order & {noteId:number}>("journal",review);
       assert.equal(recorded.decision,"FLAGGED");
       const again=shop<Order & {noteId:number}>("journal",review);

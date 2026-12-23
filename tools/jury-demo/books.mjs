@@ -2,8 +2,21 @@ import {decimal,parseClassic} from "./report.mjs";
 
 // No executable directives. Validate every entry before selecting the requested order.
 export function readJournal(text,order,date){
+  return journalData(text,order,date).report;
+}
+
+export function checkClaims({order,claims},observed){
+  if(!claims)return;
+  for(const {txHash,opIndex} of observed){
+    const key=txHash+"#"+opIndex;
+    const owner=claims.get(key);
+    if(owner && owner!==order)throw Error("Shared receipt "+key+" in "+owner+" and "+order+". Keep both orders open and resolve ownership.");
+  }
+}
+
+function journalData(text,order,date){
   if(typeof text!=="string" || new TextEncoder().encode(text).length>32768 || !text.trim())throw Error("Invalid journal");
-  const rows=[];
+  const rows=[], claims=new Map(), postings=[];
   const lines=text.replace(/\r\n/g,"\n").split("\n").filter(l=>l.trim()&&!/^\s*[;#]/.test(l));
   const posting=/^[ \t]+([a-zA-Z0-9_:.-]+)[ \t]+(?:USDC[ \t]*(-?[\d.]+)|(-?[\d.]+)[ \t]*USDC)[ \t]*$/;
   for(let i=0;i<lines.length;i+=3){
@@ -14,10 +27,30 @@ export function readJournal(text,order,date){
        !Number.isFinite(Date.parse(header[1]))||new Date(header[1]).toISOString().slice(0,10)!==header[1]||
        (date&&(header[1]!==date||header[2]!==order||a[1]!=="assets:stellar"||b[1]!=="income:store")))
       throw Error("Unsupported or unbalanced journal entry "+(i/3+1)+". Check the journal format.");
-    if(header[2]===order)rows.push({txHash:header[3],opIndex:Number(header[4]),units:amount});
+    const key=header[3]+"#"+header[4];
+    checkClaims({order:header[2],claims},[{txHash:header[3],opIndex:header[4]}]);
+    claims.set(key,header[2]);
+    if(header[2]===order){
+      if(a[1]!=="assets:stellar"||b[1]!=="income:store")
+        throw Error("Entry "+(i/3+1)+" requires assets:stellar and income:store. Check the posting accounts.");
+      postings.push({key,date:header[1],entry:i/3+1});
+      rows.push({txHash:header[3],opIndex:Number(header[4]),units:amount});
+    }
   }
   if(!rows.length||rows.length>30)throw Error("Select an order with 1 to 30 journal entries.");
-  return rows;
+  return {report:rows,claims,postings};
+}
+
+export function checkJournal(data,observed){
+  checkClaims(data,observed);
+  if(!data.postings)return "CSV covers payment IDs and amounts only. No posting dates or accounts supplied.";
+  const dates=new Map(observed.map(row=>[row.txHash+"#"+row.opIndex,row.postedUTC]));
+  for(const {key,date,entry} of data.postings){
+    const expected=dates.get(key);
+    if(!expected)throw Error("Entry "+entry+" has no verified payment date. Check the reference and ledger range. Keep open.");
+    if(date!==expected)throw Error("Entry "+entry+" uses "+date+". Expected "+expected+" UTC from Stellar. Review the posting date before correcting amounts.");
+  }
+  return "Journal entries for "+data.order+" use assets:stellar and income:store. Posting dates match the payments in UTC. Other orders checked for shared receipts only.";
 }
 
 // The store sets the review interval. CSV dates can never narrow an explicit interval.
@@ -28,7 +61,7 @@ export function statement(text,order,start,end){
   if(!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}$/.test(order)||![start,end].every(x=>/^[1-9]\d{0,8}$/.test(x))||
     +end<+start||+end-+start>=100)throw Error("Enter the store order ID and 1 to 100 ledgers from the store scan.");
   if(csv&&data.order!==order)throw Error("The report belongs to another order.");
-  return {order,from:+start,to:+end,report:csv?data.report:readJournal(text,order),
+  return {order,from:+start,to:+end,...(csv?{report:data.report}:journalData(text,order)),
     rangeChanged:csv&&(data.from!==+start||data.to!==+end)};
 }
 

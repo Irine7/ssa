@@ -43,6 +43,16 @@
         <p id="source"></p><h2 id="decision"></h2>
         <div id="balances"></div><p id="reason"></p>
         <div class="table-wrap"><table><thead><tr><th>Operation / event</th><th>Method</th><th>From</th><th>To</th><th>Amount</th><th>Asset</th></tr></thead><tbody id="moves"></tbody></table></div>
+        <section id="events" hidden>
+          <p class="eyebrow">Recorded Testnet · Stellar Asset Contract · XLM</p>
+          <h3>What if the return transfer is replaced by another incoming row?</h3>
+          <p>Try a synthetic edit to this movement report. Compare the transaction, operation and unsigned amounts first. Then check each event ID and recover its direction from the receipt.</p>
+          <div class="actions"><button id="substitute">Repeat the incoming event</button><button id="restore-events" class="secondary">Restore both events</button></div>
+          <p id="event-result" role="status"></p>
+          <p id="event-fix"></p>
+          <button id="event-download" class="secondary">Download comparison and raw receipt</button>
+          <p>This exercise checks movements within one transaction. WooCommerce checks Classic USDC payments separately.</p>
+        </section>
         <p id="fees"></p>
         <div class="actions"><button id="save">Download proof</button><button class="secondary" id="transfer">Verify this proof</button><a id="explorer" target="_blank" rel="noopener noreferrer">Open Stellar Expert</a></div>
         <details><summary>Compare with an invoice</summary>

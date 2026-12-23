@@ -152,7 +152,7 @@ trait SSA_Automatic {
         $id=$order->get_id();
         $route=$order->get_meta(self::ROUTE);
         $from=(int)$order->get_meta('_ssa_from');
-        $to=0;$pages=0;$sum=0;$found=[];$result='INCONCLUSIVE';
+        $to=0;$pages=0;$sum=0;$found=[];$dates=[];$result='INCONCLUSIVE';
         try{
             if(!$route || !$from || PHP_INT_SIZE<8 || $order->get_currency()!=='USDC')throw new RuntimeException();
             $due=self::units($order->get_total());
@@ -178,6 +178,9 @@ trait SSA_Automatic {
                     $units=self::units($op['amount']??'');
                     $key=$hash.'#'.$index;
                     if(isset($found[$key]) || $sum>PHP_INT_MAX-$units)throw new RuntimeException();
+                    $timestamp=$tx['created_at']??'';
+                    if(preg_match('/^(\d{4})-(\d\d)-(\d\d)T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?Z$/D',$timestamp,$parts)
+                        && checkdate((int)$parts[2],(int)$parts[3],(int)$parts[1]))$dates[$key]=substr($timestamp,0,10);
                     $found[$key]=$op['amount'];$sum+=$units;
                 }
             }
@@ -188,7 +191,7 @@ trait SSA_Automatic {
         $previous=$order->get_meta(self::SUMMARY);
         $amount=in_array($result,['SHARED_RECEIPT','INCONCLUSIVE'],true)?'':self::amount($sum);
         $row=['utc'=>gmdate('Y-m-d H:i:s'),'expected'=>$order->get_total(),'received'=>$amount,'result'=>$result,
-              'from'=>$from,'to'=>$to,'pages'=>$pages,'operations'=>$result==='INCONCLUSIVE'?[]:$found];
+              'from'=>$from,'to'=>$to,'pages'=>$pages,'dates'=>$dates,'operations'=>$result==='INCONCLUSIVE'?[]:$found];
         $order->update_meta_data(self::SUMMARY,$row);
         $order->save_meta_data();
         if(($previous['result']??'')!==$result || ($previous['received']??'')!==$amount){

@@ -1,4 +1,4 @@
-SSA for WooCommerce 1.5.0
+SSA for WooCommerce 1.6.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -44,3 +44,10 @@ two opposite USDC postings, positive first. Limit 32 KiB and 30 entries per
 selected order. A fresh Testnet scan is required. Review the private note.
 A repeat of the same rows against unchanged receipts reuses the last note.
 No journal or order status is overwritten.
+
+Journal policy for selected orders
+Use the payment's UTC date and post positive USDC to assets:stellar with the
+opposite amount in income:store. Resolve shared references across the whole file
+before checking a single order. A missing payment claimed by another order blocks
+the note too. Exact duplicates keep the first correct line. Review the current
+note timestamp. A rejected import leaves the previous note unchanged.

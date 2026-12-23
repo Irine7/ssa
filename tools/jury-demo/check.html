@@ -31,7 +31,7 @@
       <label>First ledger<input id="from" inputmode="numeric" maxlength="9"></label>
       <label>Last ledger<input id="to" inputmode="numeric" maxlength="9"></label>
       <details><summary>hledger format</summary>
-        <p>Use dated entries with ORDER_hash_index as the description. Use the full transaction hash and zero-based operation number. Each entry needs two opposite USDC postings, positive posting first. Both USDC60 and 60 USDC are accepted. Other orders are filtered after validation. Split entries and directives are unsupported.</p>
+        <p>Use dated entries with ORDER_hash_index as the description. Use the full transaction hash and zero-based operation number. Each entry needs two opposite USDC postings, positive posting first. Both USDC60 and 60 USDC are accepted. Use the UTC payment date, assets:stellar for the positive amount and income:store for the negative amount. All orders in this file are checked for shared receipts before selection. No other files are searched. Split entries and directives are unsupported.</p>
       </details>
       <label>CSV or journal <input type="file" id="file" accept=".csv,.journal,.hledger,.txt,text/csv,text/plain"></label>
       <label>Or paste the report here<textarea id="rows" required maxlength="32768" spellcheck="false" rows="5"></textarea></label>

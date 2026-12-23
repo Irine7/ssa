@@ -43,7 +43,7 @@ describe("Classic CSV",()=>{
   });
 });
 
-import {statement,readCase,readJournal} from "./books.mjs";
+import {statement,checkJournal,checkClaims,readCase,readJournal} from "./books.mjs";
 import books from "../../fixtures/recorded/jury-shop/books.json" with {type:"json"};
 describe("Store-defined interval and hledger imports",()=>{
   const text=books.delayed.journal;
@@ -53,9 +53,16 @@ describe("Store-defined interval and hledger imports",()=>{
     expect(check.orderDifference).toBe("200000000");
     expect(readJournal(text.replaceAll("\n","\r\n"),"WC-36")).toHaveLength(3);
   });
+  it("blocks shared claims in either order and on a missing receipt before repair",()=>{
+    const other=books.control.journal.replaceAll("WC-36","A-10");
+    for(const input of [other+text,text+other])expect(()=>statement(input,"WC-36","17","20")).toThrow(/Shared receipt/);
+    const missing=other.trim().split(/\n\s*\n/)[1];
+    const data=statement(text+"\n"+missing,"WC-36","17","20");
+    expect(()=>checkClaims(data,books.observed)).toThrow(/A-10 and WC-36/);
+  });
   it("selects different order IDs and amounts from balanced multi-order books",()=>{
     const other=books.control.journal.replaceAll("WC-36","A-10").replaceAll("60.0000000","61.2");
-    const report=statement(text+other,"A-10","17","20").report;
+    const report=statement(text.replaceAll("_0","_1")+other,"A-10","17","20").report;
     expect(report.map(r=>r.units)).toEqual(["612000000","400000000","200000000"]);
     expect(readJournal(other.replace("USDC61.2","61.2 USDC"),"A-10")).toEqual(report);
   });
@@ -84,3 +91,31 @@ it("replays the fixed cases and checks copies against independent operation iden
   for(const s of results.scores)expect(s).toMatchObject({wrongCopy:0,unstable:0,missedExcess:0});
   expect(results.details.filter(r=>r.name==="SSA"&&r.unresolved).every(r=>r.scenario==="unknown")).toBe(true);
 });
+
+it("checks UTC payment dates and exact posting accounts for the selected order",async()=>{
+  const text=books.control.journal;
+  const parse=text=>statement(text,"WC-36","17","20");
+  const receipts=books.observed.map(row=>({...row,postedUTC:books.date}));
+  expect(checkJournal(parse(text),receipts)).toContain("match");
+  expect(()=>checkJournal(parse(text.replace(books.date,"2025-01-01")),receipts)).toThrow(/Expected/);
+  expect(()=>checkJournal(parse(text),books.observed)).toThrow(/verified payment date/);
+  for(const bad of [text.replace("assets:stellar","expenses:travel"),text.replace("income:store","assets:cash")])
+    expect(()=>parse(bad)).toThrow(/posting accounts/);
+  const scope={...input,postings:[]};
+  await expect(classicPayments(scope,api())).rejects.toThrow();
+  const result=await classicPayments(scope,api(network,[{...tx,created_at:"2026-01-01T00:00:00Z"}]));
+  expect(result[0].postedUTC).toBe("2026-01-01");
+});
+
+import second from "../../fixtures/recorded/jury-shop/books-second.json" with {type:"json"};
+for(const sample of [books,second])for(const [i,receipt] of sample.observed.entries()){
+  it("keeps the correct row for WC-"+sample.id+" receipt "+i+" at every insertion point",()=>{
+    for(let position=0;position<=3;position++){
+      const rows=readJournal(sample.control.journal,"WC-"+sample.id);
+      rows.splice(position,0,{...receipt,units:"170000000"});
+      const review=reviewStatement(rows,sample.observed,true,sample.due);
+      expect(review.changes).toMatchObject([{action:"REMOVE_DUPLICATE",line:position+1}]);
+      expect(reviewStatement(review.copy,sample.observed,true,sample.due).changes).toEqual([]);
+    }
+  });
+}

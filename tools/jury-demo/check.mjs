@@ -1,4 +1,4 @@
-import {statement} from "./books.mjs";
+import {statement,checkJournal} from "./books.mjs";
 import { columns, units, decimal, download, classicPayments } from "./report.mjs";
 import { reviewStatement, reconcileWindow } from "./reconcile-window.mjs";
 
@@ -87,8 +87,9 @@ form.onsubmit = async event => {
     el("submit").disabled = true;
     const observed = await classicPayments({...data, account, memo:el("memo").value});
     if (revision !== version) return;
+    const coverage=checkJournal(data,observed);
     const {result, changes, orderDifference, copy} = reviewStatement(data.report, observed, true, expected);
-    el("outcome").textContent = result.outcome === "MATCH" ? (data.unbound?"Rows match the CSV window only":"Report matches the store window") : "Report needs review";
+    el("outcome").textContent = result.outcome === "MATCH" ? (data.unbound?"Rows match the CSV window only":"Payment rows match the store window") : "Report needs review";
     el("interval").textContent=data.unbound?"Order window unconfirmed. Keep open until the store interval is checked.":data.rangeChanged?"CSV range differs. Checked the full store interval instead.":"Verified within the specified store interval. Later receipts require another scan.";
     el("totals").textContent = data.order + " · Reported " + units(result.reportedUnits) + " USDC · Found " + units(result.observedUnits) + " USDC in scope.";
     el("balance").textContent = BigInt(orderDifference) > 0n ? "Review the excess of " + units(orderDifference) + " USDC."
@@ -100,7 +101,7 @@ form.onsubmit = async event => {
         [change.before, change.after].filter(Boolean).map(units).join(" to ") + " USDC";
       return row;
     }));
-    el("scope").textContent = account + " · Ledgers " + data.from + " to " + data.to + " · Horizon Testnet · Classic only. Other payment methods are outside this result.";
+    el("scope").textContent = coverage+" "+account + " · Ledgers " + data.from + " to " + data.to + " · Horizon Testnet · Classic only. Other payment methods are outside this result.";
     el("ops").replaceChildren(...observed.map(op => {
       const li = document.createElement("li");
       const a = document.createElement("a");

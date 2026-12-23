@@ -32,6 +32,13 @@ export function parseClassic(text) {
   const [order, start, end] = lines[0].split(",");
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}$/.test(order) || ![start,end].every(n => /^[1-9]\d{0,8}$/.test(n)) ||
       +end < +start || +end - +start >= 100) throw Error("Use a short order ID and a range of 1 to 100 ledgers.");
+  const owners=new Map();
+  for(const line of lines){
+    const [id,,,hash,index]=line.split(",");
+    const key=hash+"#"+index;
+    if(owners.has(key)&&owners.get(key)!==id)throw Error("Shared receipt "+key+" in "+owners.get(key)+" and "+id+". Keep both orders open.");
+    owners.set(key,id);
+  }
   const report = lines.map((line, index) => {
     const cells = line.split(",");
     const value = decimal(cells[5] ?? "");
@@ -45,7 +52,7 @@ export function parseClassic(text) {
 }
 
 const issuer = "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5";
-export async function classicPayments({account, memo, from, to}, transport = fetch) {
+export async function classicPayments({account, memo, from, to, postings}, transport = fetch) {
   if (!/^G[A-Z2-7]{55}$/.test(account) || !memo || new TextEncoder().encode(memo).length > 28) {
     throw Error("Use a public G account and a text memo of 1 to 28 bytes.");
   }
@@ -85,7 +92,10 @@ export async function classicPayments({account, memo, from, to}, transport = fet
           op.asset_code !== "USDC" || op.asset_issuer !== issuer || op.asset_type !== "credit_alphanum4") {
         throw Error("A transfer for this memo needs manual review. Check its recipient, source and issuer.");
       }
-      observed.push({txHash:tx.hash, opIndex, ledger:tx.ledger, units:value, disposition:"ACCEPTED", rail:"classic"});
+      const timestamp=tx.created_at;
+      if(postings && (typeof timestamp!=="string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(timestamp) ||
+          !Number.isFinite(Date.parse(timestamp)) || new Date(timestamp).toISOString().slice(0,10)!==timestamp.slice(0,10)))throw Error(unavailable);
+      observed.push({...(postings?{postedUTC:timestamp.slice(0,10)}:{}),txHash:tx.hash, opIndex, ledger:tx.ledger, units:value, disposition:"ACCEPTED", rail:"classic"});
       if (observed.length > 30) throw Error("More than 30 payments. Narrow the ledger range.");
     }
   }
