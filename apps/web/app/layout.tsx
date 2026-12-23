@@ -4,7 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Settlement Assurance",
-  description: "Track settlement of Stellar Testnet orders."
+  description: "Track settlement of Stellar Testnet orders.",
+  icons: { icon: "/full-orbit/design/ssa-logo.png" }
 };
 
 export default function Layout({ children }: { children: ReactNode }) {

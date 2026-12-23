@@ -46,7 +46,7 @@ export function Workspace({ view }: { view: View }) {
   return <div className="shell">
     <aside className="rail">
       <Link href={href("/", runId)} className="brand" prefetch={prefetch}>
-        <svg width="38" aria-hidden="true" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path fill="#7735fa" d="M1 15 15 2h24L25 15zM1 22l6-5h32l-6 5zM1 37l14-13h24L25 37z"/></svg> SSA
+        <span className="ssa-wordmark"><img src="/full-orbit/design/ssa-logo.png" alt="SSA" width="480" height="320" /></span>
       </Link>
       <button className="menu-toggle" type="button" aria-controls="workspace-nav" aria-expanded={menuOpen}
         aria-label="Workspace menu" onClick={() => setMenuOpen(!menuOpen)}>

@@ -26,7 +26,7 @@ button:disabled { opacity: .67; cursor: default; }
   position: sticky; top: 0; height: 100dvh; overflow: auto; padding: 26px 1.2vw 22px;
   display: flex; flex-direction: column; background: var(--paper);
 }
-.brand { display: flex; align-items: center; gap: 10px; padding-left: 12px; font: 600 37px/1 Barlow,sans-serif; letter-spacing: -.04em; }
+.brand { display: block; width: fit-content; margin-left: 12px; }
 .rail a { color: var(--ink); text-decoration: none; }
 .rail nav { display: flex; flex-direction: column; gap: 4px; flex: 1; padding-top: clamp(10px,4vh,46px); }
 .rail nav > span { color: var(--muted); font: 500 14px Barlow,sans-serif; text-transform: uppercase; letter-spacing: .04em; margin: 24px 14px 9px; }
@@ -352,8 +352,7 @@ tbody th { white-space: nowrap; }
   .rail nav > span { display: none; }
   .rail nav a { padding-inline: 8px; font-size: 13px; gap: 6px; }
   .rail .toggle { grid-column: 1/-1; }
-  .brand { padding: 0; font-size: 30px; }
-  .brand svg { width: 31px; }
+  .brand { margin-left: 0; --wordmark-width: 90px; }
   .menu-toggle { display: grid; place-items: center; margin-left: auto; width: 44px; height: 44px; border-radius: 50%; border: 0; color: var(--ink); background: var(--inset); }
   .menu-toggle[aria-expanded="false"] + nav { display: none; }
   .topbar { min-height: 60px; }

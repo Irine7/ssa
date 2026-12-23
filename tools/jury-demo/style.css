@@ -41,7 +41,7 @@ summary::marker { color: var(--link); }
   align-items: center;
   gap: .6rem;
 }
-.brand { margin-right: auto; font: 600 34px Barlow,sans-serif; text-decoration: none; color: var(--ink); }
+.brand { margin-right: auto; }
 .testnet, #order-label {
   background: var(--inset);
   border-radius: 2rem;
@@ -281,7 +281,7 @@ div.cutoff, .actions { display: flex; flex-wrap: wrap; align-items: center; gap:
 @media (max-width: 34rem) {
   :root { --gutter: .75rem; }
   .top { padding: .95rem 1rem; }
-  .brand { font-size: 26px; gap: 5px; }
+  .brand { --wordmark-width: 90px; }
   .testnet { font-size: .75rem; padding-inline: .5rem; gap: .45rem; }
   main { width: calc(100% - 1.5rem); padding: 1.25rem 0; }
   .audit > .heading { padding-inline: .3rem; flex-wrap: wrap; gap: .3rem; }
