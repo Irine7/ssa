@@ -56,8 +56,10 @@ describe("portable Full Orbit audit", () => {
     const saved = structuredClone(draft);
     const review = (report: typeof draft, complete = true) => reviewStatement(report, late.observed, complete, "1000000000");
     const result = review(draft);
-    expect(result.changes.map(c => [c.line, c.action])).toEqual([[1, "CORRECT_AMOUNT"], [2, "REMOVE_DUPLICATE"],
+    expect(result.changes.map(c => [c.line, c.action])).toEqual([[1, "REMOVE_DUPLICATE"],
       [3, "EXCLUDE_REFERENCE"], [null, "ADD_MISSING"], [null, "ADD_MISSING"]]);
+    expect(result.changes[0]?.before).toBe("800000000");
+    expect(result.copy?.[0]).toMatchObject(a);
     expect(draft).toEqual(saved);
     expect(review(result.copy!)).toMatchObject({ result: { outcome: "MATCH" }, changes: [], orderDifference: "200000000" });
     expect(review(draft, false)).toMatchObject({ changes: [], copy: null, orderDifference: null });

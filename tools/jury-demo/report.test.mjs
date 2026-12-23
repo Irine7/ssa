@@ -119,3 +119,17 @@ for(const sample of [books,second])for(const [i,receipt] of sample.observed.entr
     }
   });
 }
+
+import {challenge} from "./repairs.mjs";
+it("replays the frozen challenge by rail and abstains on incomplete or unknown inputs",()=>{
+  const {runs,seed}=challenge(reviewStatement);
+  expect(seed).toBe(949920311);
+  for(const run of runs){
+    expect(run.inputs).toHaveLength(240);
+    expect(run.details).toHaveLength(720);
+    expect(run.details.some(r=>r.manualViolation||r.unstable||r.wrongCopy||r.missed)).toBe(false);
+    const perfect=[240,0,140,20];
+    expect(run.scores.map(s=>[s.correct,s.falseMatch,s.repaired,s.unresolved])).toEqual([
+      run.rail==="classic"?perfect:[220,20,0,160],perfect,perfect]);
+  }
+});

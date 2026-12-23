@@ -49,3 +49,10 @@ export function repairs(review,cases=repairCases()){
   }
   return {source:"SYNTHETIC",scores,details,inputs:cases};
 }
+
+import {challengeCases,seed} from "./challenge-plan.mjs";
+export function challenge(review){
+  const cases=challengeCases();
+  const runs=["classic","sac"].map(rail=>({rail,...repairs(review,cases.filter(c=>c.rail===rail))}));
+  return {source:"SYNTHETIC",seed,runs};
+}

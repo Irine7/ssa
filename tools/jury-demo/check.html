@@ -22,7 +22,7 @@
     <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your file and memo stay in this tab. The public account and ledger range go to Stellar Horizon.</p>
     <form class="panel" id="live">
       <h2>Order details</h2>
-      <div class="actions samples"><button type="button" class="secondary" id="fill">Try CSV</button><button type="button" class="secondary" id="sample">Load WC-36 journal</button><button type="button" class="secondary" id="second">Load WC-38 journal</button></div>
+      <div class="actions samples"><button type="button" class="secondary" id="fill">Try CSV</button><button type="button" class="secondary" id="sample">Load WC-36 journal</button><button type="button" class="secondary" id="second">Load WC-38 journal</button><button type="button" class="secondary" id="conflict">Try a shared receipt</button></div>
       <label>Merchant public account<input required id="account" maxlength="56" pattern="G[A-Z2-7]{55}" placeholder="G…" autocomplete="off"></label>
       <label>Exact text memo<input id="memo" required maxlength="28" autocomplete="off"></label>
       <label>Order amount in USDC<input required id="due" inputmode="decimal" maxlength="20"></label>
@@ -42,7 +42,7 @@
       </details>
       <button id="submit">Check against Testnet</button>
       <button class="secondary" id="save" type="button">Save input CSV</button>
-      <p role="status" id="progress"></p>
+      <p role="status" id="progress" style="overflow-wrap:anywhere"></p>
     </form>
     <section class="panel" id="result" hidden>
       <h2 id="outcome" tabindex="-1"></h2>

@@ -19,7 +19,7 @@ function reset() {
 form.oninput = reset;
 el("columns").textContent = source.value = columns;
 const read=()=>statement(source.value,el("order").value.trim(),el("from").value.trim(),el("to").value.trim());
-for(const [id,path] of [["sample","books.json"],["second","books-second.json"]]){
+for(const [id,path] of [["sample","books.json"],["second","books-second.json"],["conflict","books-second.json"]]){
   el(id).onclick=async()=>{
     reset();
     const version=revision;
@@ -29,6 +29,12 @@ for(const [id,path] of [["sample","books.json"],["second","books-second.json"]])
       for(const field of ["account","memo","from","to"])el(field).value=data.scope[field];
       el("due").value=units(data.due);
       el("order").value="WC-"+data.id;
+      if(id==="conflict"){
+        const journal=data.control.journal;
+        source.value=journal+"\n"+journal.trim().split(/\n\s*\n/)[0].replace("WC-38_","WC-99_");
+        info.textContent="Practice file. WC-99 is a simulated order using a WC-38 receipt. Run the check to see why both must stay open.";
+        return;
+      }
       source.value=data.delayed.journal;
       info.textContent="Recorded store journal loaded. Check it against Horizon Testnet.";
     }catch{if(version===revision)info.textContent="Journal unavailable.";}

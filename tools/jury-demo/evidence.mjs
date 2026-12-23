@@ -80,3 +80,26 @@ render("second-store","books-second.json",data=>{
   return [fact(units(result.result.reportedUnits)+" USDC","Journal"),fact(units(result.result.observedUnits)+" USDC","Stellar"),
     fact(units(result.orderDifference)+" USDC","Excess under review")];
 });
+
+import {challenge} from "./repairs.mjs";
+function runChallenge(){
+  const record=challenge(reviewStatement);
+  const rows=record.runs.flatMap(run=>run.scores.map(score=>{
+    const row=document.createElement("tr");
+    for(const n of [run.rail.toUpperCase(),score.name,score.correct,score.falseMatch,score.repaired,score.unresolved])
+      row.insertCell().textContent=n;
+    return row;
+  }));
+  el("challenge-scores").replaceChildren(...rows);
+  const details=record.runs.flatMap(run=>run.details.filter(r=>r.name==="SSA"));
+  const count=metric=>details.filter(d=>d[metric]).length;
+  el("challenge-summary").textContent="SSA · "+count("solved")+" corrected reports · "+count("wrongCopy")+" incorrect repairs · "+
+    count("manualViolation")+" copies issued on unknown rows or gaps · "+count("unstable")+" unstable rechecks. Seed "+record.seed+".";
+  el("challenge-download").onclick=()=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));
+    a.download="ssa-challenge.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  };
+}
+el("challenge-run").onclick=runChallenge;
+runChallenge();
