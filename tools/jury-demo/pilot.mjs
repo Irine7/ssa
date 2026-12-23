@@ -155,5 +155,6 @@ try{
     if(list.length>50 || list.some(f=>f.size>32768)){aggregate([],sets);return text("sample","Use up to 50 files of 32 KiB each.");}
     aggregate(await Promise.all(list.map(f=>f.text())),sets);
   };
+  get("analysis").hidden=false;
   ready();
 }catch{text("error","Could not load the payment records. Reload to try again.");}

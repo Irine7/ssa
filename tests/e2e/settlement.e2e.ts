@@ -121,6 +121,22 @@ test("recover a worker and detect late or shared claims", async ({page}) => {
   await expect(page.locator("#wallet-file")).toContainText("repeated operation");
 });
 
+test("proof and file import wait for slow payment records",async({page})=>{
+  for(const [path,control] of [["index.html","#open-order-proof"],["pilot.html","#analysis"]]){
+    let release!:()=>void;
+    const gate=new Promise<void>(resolve=>{release=resolve;});
+    const url="**/evidence-summary.json";
+    await page.route(url,async route=>{await gate;await route.continue();},{times:1});
+    const request=page.waitForRequest(url);
+    await page.goto(base+path,{waitUntil:"domcontentloaded"});
+    await request;
+    try{
+      await expect(page.locator(control)).toHaveAttribute("hidden","");
+    }finally{release();}
+    await expect(page.locator(control)).toBeVisible({timeout:15000});
+  }
+});
+
 test("the order, proof, corrected copy and walkthrough stay on the same ledger window", async ({page}) => {
   test.setTimeout(80000);
   await page.setViewportSize({width:390,height:844});

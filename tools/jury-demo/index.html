@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./design/brand.css">
   <link rel="stylesheet" href="./style.css">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./judge.mjs"></script>
+  <script type="module" src="./judge.mjs?v=11"></script>
 </head>
 <body class="audit-page">
   <header class="top">
@@ -57,7 +57,7 @@
       <p id="pitch">Both the store and Stellar show 120 USDC for a 100 USDC order. Check which payments the store counted twice or missed.</p>
       <button id="check-order" type="button" disabled>Check this order</button>
       <button id="tour" class="secondary" type="button" disabled>Play the 25-second demo</button>
-      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a id="open-order-proof" href="#order-proof">Verify evidence</a></div>
+      <div class="other-tools"><a href="./index.html?case=woo">WooCommerce case</a><a href="./check.html">Check your own CSV</a><a id="open-order-proof" href="#order-proof" hidden>Verify evidence</a></div>
       <a id="load-fallback" href="./ssa-full-orbit-evidence.json.gz" download hidden>Download the evidence package</a>
     </section>
     <div id="results" hidden>

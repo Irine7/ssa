@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./design/brand.css">
   <link rel="stylesheet" href="./style.css">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./pilot.mjs"></script>
+  <script type="module" src="./pilot.mjs?v=11"></script>
 </head>
 <body>
   <header class="top">
@@ -54,7 +54,7 @@
       <button id="download-pilot">Download results</button>
     </section>
     <p id="error" role="alert"></p>
-    <details id="analysis" class="panel">
+    <details id="analysis" class="panel" hidden>
       <summary>Organizer · Compare returned files</summary>
       <p>Open completed v3 JSON files here. Only independent reviews count. Files are self-reported. Check for repeat participants separately.</p>
       <input id="imports" type="file" accept=".json" multiple aria-label="Review files">

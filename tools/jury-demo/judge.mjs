@@ -617,6 +617,7 @@ async function start(data) {
     check.closest("section").hidden = true;
     get("verdict").focus();
   };
+  get("open-order-proof").hidden=false;
 }
 
 try {
