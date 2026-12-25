@@ -1,3 +1,4 @@
+import {shiftWorker} from "../../../packages/db/src/shift.ts";
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { connect } from "../../../packages/db/src/index.ts";
@@ -8,6 +9,7 @@ import { clock, workerCycle } from "./worker.ts";
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL_REQUIRED");
 const db = connect(process.env.DATABASE_URL);
 const id = randomUUID();
+const advanceShift=shiftWorker(db);
 const stop = new AbortController();
 const providers = testnetProviders();
 process.once("SIGINT", () => stop.abort());
@@ -18,6 +20,7 @@ try {
     let delay = 5000;
     try {
       const result = await workerCycle(db, providers, id, clock, stop.signal);
+      await advanceShift();
       failures = result.ready ? 0 : failures + 1;
       if (!result.ready) delay = retryDelay(failures, result.retryAfterMs);
       await db.workerHeartbeat.deleteMany({ where: { seenAt: { lt: new Date(+clock() - 2 * staleMs) } } });

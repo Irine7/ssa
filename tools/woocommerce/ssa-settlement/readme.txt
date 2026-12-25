@@ -1,4 +1,4 @@
-SSA for WooCommerce 2.1.0
+SSA for WooCommerce 2.2.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -71,3 +71,7 @@ Protocol 30 window review requires the trusted local companion in the repository
 The disposable sandbox runs with sh tools/woocommerce/sandbox.sh <new-folder> --bell.
 The scanner reads Testnet RPC. PHP retains the latest cumulative window and a private
 order note. Only Classic uses WP-Cron. Never add the two views or ship on this basis.
+
+For the 2.2 Merchant contract run sh tools/woocommerce/sandbox.sh <new-folder> --merchant
+with SSA_MERCHANT_WASM pointing to the release WASM. The trusted local companion imports
+settlement or return hashes. Direct deposits do not close invoices. No automatic shipping.

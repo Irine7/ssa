@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA | Проверка платежей</title>
+  <link rel="icon" href="./design/ssa-wordmark.png" type="image/png">
+  <link rel="stylesheet" href="./design/brand.css?v=2">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./pilot.mjs?v=22"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./index.html"><img class="ssa-wordmark" src="./design/ssa-wordmark.png" alt="SSA" width="480" height="248"></a>
+    <span class="testnet"><span aria-hidden="true"></span> Stellar Testnet</span>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="pilot">
+    <a href="./pilot.html" lang="en">English</a>
+    <h1>Можно ли закрыть отчет?</h1>
+    <p id="solo-banner" hidden>Тренировка. Ваши результаты не попадут в независимый пилот.</p>
+    <p>Проверьте четыре отчета вручную и четыре с помощью SSA. Задания основаны на двух платежах в тестовой сети Stellar. Счета и ошибки учебные.</p>
+    <section class="panel" id="intro">
+      <h2>Перед началом</h2>
+      <p>Пройдите задания один раз, без подсказок других людей. Вы можете остановиться в любой момент.</p>
+      <p>Каждую операцию учитывайте один раз по ее номеру. Отчет может быть верным даже при переплате. Если часть истории отсутствует, подтвердить сумму нельзя. Разрешайте отправку товара только при полной истории, точном совпадении строк и оплате ровно по счету.</p>
+      <p>При ручной проверке можно использовать таблицу или Stellar Expert. Таймер идет и в других вкладках. Для пропуска нажмите «Не могу закончить».</p>
+      <a id="solo-link" href="./pilot-ru.html?solo=1">Потренироваться</a>
+      <label>Моя роль<select id="role" required><option value="">Выберите</option><option value="external">Независимый участник</option><option value="team">Участник команды</option><option value="qa">Проверка программы</option></select></label>
+      <label id="permission" hidden><input style="width:auto" id="consent" type="checkbox"> Разрешаю использовать обезличенные результаты в исследовании. Отправка файла добровольна.</label>
+      <p>Имя и кошелек не нужны. Ответы и время хранятся в этой вкладке до перезагрузки. Передать их можно только вручную.</p>
+    </section>
+    <section class="panel" id="ready">
+      <h2 id="progress" role="status">Загрузка</h2>
+      <button id="begin" disabled>Начать с таймером</button>
+    </section>
+    <section id="task" class="panel" hidden>
+      <h2 id="title" tabindex="-1"></h2>
+      <p id="context"></p>
+      <h3>Отчет магазина</h3><ul id="register"></ul>
+      <h3>Платежи</h3><p id="coverage"></p><ul id="ledger"></ul>
+      <a id="explorer" target="_blank" rel="noopener noreferrer">Открыть в Stellar Expert</a>
+      <a id="sheet" download="comparison.csv">Скачать таблицу CSV</a>
+      <p id="assistance" class="attention" hidden></p>
+      <form id="answers">
+        <label>Можно закрыть отчет?<select name="decision" required><option value="">Выберите</option><option value="close">Да, строки совпадают</option><option value="fix">Нет, исправить строки</option><option value="wait">Нет, история неполная</option></select></label>
+        <label>Каких операций нет в отчете?<select name="missing" required></select></label>
+        <label>Какие операции повторяются в отчете?<select name="duplicate" required></select></label>
+        <label>Разрешить отправку товара?<select name="shipping" required><option value="">Выберите</option><option value="hold">Приостановить</option><option value="release">Отправить</option></select></label>
+        <label>Есть переплата?<select name="excess" required></select></label>
+        <label>Вам помогал другой человек?<select id="help" required><option value="">Выберите</option><option value="no">Нет</option><option value="yes">Да</option></select></label>
+        <button>Сохранить и продолжить</button>
+        <button type="button" class="secondary" id="skip">Не могу закончить</button>
+      </form>
+    </section>
+    <section class="panel" id="finish" hidden>
+      <h2>Все восемь проверок завершены</h2>
+      <div id="solo-score" hidden></div><p id="return-results">Скачайте файл JSON и передайте его тому, кто пригласил вас. Автоматической отправки нет.</p>
+      <button id="download-pilot">Скачать результаты</button>
+    </section>
+    <p id="error" role="alert"></p>
+    <details id="analysis" lang="en" class="panel" hidden>
+      <summary>Для организатора (English)</summary>
+      <h3>Plan a small pilot</h3>
+      <p>Alternate A and B across 8 to 12 independent reviewers. Send one link per person. Ask for the downloaded file and permission to use anonymous totals. Keep one attempt per person.</p>
+      <div class="other-tools"><a href="?order=a">A · Manual first</a><a href="?order=b">B · SSA first</a></div>
+      <p>Open completed v4 JSON files here. Only independent reviews count. Files are self-reported. Check for repeat participants separately.</p>
+      <input id="imports" type="file" accept=".json" multiple aria-label="Review files">
+      <p id="sample"></p><div id="metrics"></div>
+      <p id="targets" role="status"></p><p id="paired" role="status"></p>
+      <p>Pair the same scenario for each reviewer. Time saved is manual minus assisted time for pairs completed correctly without help. A negative value means SSA took longer. Include all attempts in error counts. Small samples and practice effects limit interpretation.</p>
+      <button id="summary" hidden>Download anonymous summary</button>
+      <button id="export" hidden>Export individual results CSV</button>
+    </details>
+  </main>
+</body></html>

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 2.1.0
+ * Version: 2.2.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
@@ -81,7 +81,8 @@ final class SSA_Settlement {
         $window=$order->get_meta('_ssa_w_window');
         if ($window) {
             echo '<p>'.esc_html('Protocol 30 · '.$window['result'].' · '.$window['received'].' USDC · ledgers '.$window['start'].' to '.$window['end']).'</p><code>'.esc_html($window['address']).'</code>';
-            echo '<p>Historical contract deposits only. Review independently of Classic. Keep on hold.</p>';
+            echo '<p>'.esc_html(($window['release']??'Deposit only').' · '.($window['closeHash']??'No settlement receipt')).'</p>';
+            echo '<p>Historical Testnet window. Never sum with Classic. Review before shipping.</p>';
         }
         self::controls($order);
         self::journal_form($order);

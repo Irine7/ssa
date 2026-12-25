@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./design/brand.css?v=2">
   <link rel="stylesheet" href="./style.css">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./pilot.mjs?v=21"></script>
+  <script type="module" src="./pilot.mjs?v=22"></script>
 </head>
 <body>
   <header class="top">
@@ -17,6 +17,7 @@
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
   <main class="pilot">
+    <a href="./pilot-ru.html" lang="ru">На русском</a>
     <h1>Can you close this report?</h1>
     <p id="solo-banner" hidden>Solo rehearsal · No wallet or second account needed. Your own results stay separate from independent reviewers.</p>
     <p>Compare a shop’s report with a payment record. Try four short reviews by hand and four with SSA. The invoices and errors are practice cases based on two recorded Stellar Testnet transactions.</p>
@@ -26,6 +27,7 @@
       <p>Each row represents one payment identified by its operation number. Count it once. A report can be accurate even when the customer paid too much. An incomplete history cannot confirm the total. For this exercise, release an order only when the history is complete, the report matches and the amount received equals the invoice.</p>
       <p>Choose your role to enable Start. Use the table, a spreadsheet or Stellar Expert on manual tasks. SSA provides suggestions on assisted tasks. The timer includes time outside this tab. Choose “I can’t finish” if needed. Scores stay hidden during the study.</p>
       <a id="solo-link" href="./pilot.html?solo=1">Practice on my own</a><label>I am participating as<select id="role" required><option value="">Choose one</option><option value="external">Independent reviewer</option><option value="team">Team member</option><option value="qa">Software test</option></select></label>
+      <label id="permission" hidden><input style="width:auto" id="consent" type="checkbox"> I agree to share anonymous results for this study. Sending the file is optional.</label>
       <p>No login, names or wallet. Answers and timings stay here until you download and share the JSON. Reloading discards this session.</p>
     </section>
     <section class="panel" id="ready">

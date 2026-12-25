@@ -2,6 +2,8 @@ import {reviewStatement} from "./reconcile-window.mjs";
 import {download,units} from "./report.mjs";
 const get=id=>document.getElementById(id);
 const text=(id,value)=>get(id).textContent=value;
+const ru=document.documentElement.lang==="ru";
+const step=(n,m)=>ru?"Задание "+(n+1)+" из 8 · "+(m==="manual"?"вручную":"SSA"):"Review "+(n+1)+" of 8 · "+m;
 const fmt="ssa-operator-study/v4";
 const blank="unknown";
 const order=new URL(location.href).searchParams.get("order");
@@ -12,8 +14,8 @@ const choices=["none","#0","#1",blank];
 const fields={decision:["close","fix","wait"],missing:choices,duplicate:choices,excess:["yes","no",blank],shipping:["hold","release"]};
 for(const k of ["missing","duplicate","excess"]){
   const el=form.elements.namedItem(k);
-  el.add(new Option("Choose one",""));
-  for(const s of fields[k])el.add(new Option(s===blank?"Cannot confirm":s,s));
+  el.add(new Option(ru?"Выберите":"Choose one",""));
+  for(const s of fields[k])el.add(new Option(ru?({none:"Никаких",yes:"Да",no:"Нет",unknown:"Нельзя подтвердить"}[s]??s):s===blank?"Cannot confirm":s,s));
 }
 
 function trials(arm,sets){
@@ -38,14 +40,14 @@ function trials(arm,sets){
 function display(id,rows){
   get(id).replaceChildren(...rows.map(o=>{
     const item=document.createElement("li");
-    item.textContent="Operation #"+o.opIndex+" · "+units(o.units)+" USDC";
+    item.textContent=(ru?"Операция #":"Operation #")+o.opIndex+" · "+units(o.units)+" USDC";
     return item;
   }));
 }
 function showTask(t,n){
-  text("title","Review "+(n+1)+" of 8 · "+t.method);
-  text("context","Invoice "+t.id+" · Due "+units(t.due)+" USDC. Both lists refer to one transaction. Operation numbers start at #0.");
-  text("coverage",t.covered?"The record is complete.":"History gap. Only part of the transfer record is available. Use the supplied record only.");
+  text("title",step(n,t.method));
+  text("context",ru?"Счет "+t.id+" · К оплате "+units(t.due)+" USDC. Оба списка относятся к одной транзакции. Нумерация с #0.":"Invoice "+t.id+" · Due "+units(t.due)+" USDC. Both lists refer to one transaction. Operation numbers start at #0.");
+  text("coverage",ru?(t.covered?"История полная.":"Есть пробел в истории. Используйте только доступные записи."):t.covered?"The record is complete.":"History gap. Only part of the transfer record is available. Use the supplied record only.");
   display("ledger",t.rows);display("register",t.report);
   get("explorer").hidden=!t.covered;
   get("explorer").href="https://stellar.expert/explorer/testnet/tx/"+t.rows[0].txHash;
@@ -54,8 +56,11 @@ function showTask(t,n){
   get("assistance").hidden=t.method!=="SSA";
   if(t.method==="SSA"){
     const {result,orderDifference}=reviewStatement(t.report,t.rows,t.covered,t.due);
-    const list=xs=>xs.join(", ")||"none";
-    text("assistance",result.outcome==="INCONCLUSIVE"?"SSA · Keep open. Missing rows, duplicates and overpayment cannot be confirmed.":
+    const list=xs=>xs.join(", ")||(ru?"нет":"none");
+    text("assistance",ru?(result.outcome==="INCONCLUSIVE"?"SSA · Оставить открытым. Пропуски, повторы и переплату подтвердить нельзя.":
+      "SSA · "+(result.outcome==="MATCH"?"Строки совпадают":"Исправить отчет")+
+      ". Пропуски "+list(result.missing.map(o=>"#"+o.opIndex))+". Повторы "+list(result.duplicateRows.map(k=>"#"+k.split(":")[1]))+
+      ". "+(BigInt(orderDifference)>0n?"Переплата "+units(orderDifference)+" USDC.":"Переплаты нет.")):result.outcome==="INCONCLUSIVE"?"SSA · Keep open. Missing rows, duplicates and overpayment cannot be confirmed.":
       "SSA · "+(result.outcome==="MATCH"?"Rows match":"Correct the report")+
       ". Missing "+list(result.missing.map(o=>"#"+o.opIndex))+". Repeated "+list(result.duplicateRows.map(k=>"#"+k.split(":")[1]))+
       ". "+(BigInt(orderDifference)>0n?"Overpayment "+units(orderDifference)+" USDC.":"No overpayment."));
@@ -99,7 +104,7 @@ function aggregate(files,sets){
     try{
       const data=JSON.parse(file);
       const scored=score(data,sets);
-      if(data.role!=="external" || ids.has(data.id) || scored.some(row=>row[5] || row[4]===0)){excluded++;continue;}
+      if(data.role!=="external" || data.consent!==true || ids.has(data.id) || scored.some(row=>row[5] || row[4]===0)){excluded++;continue;}
       ids.add(data.id);rows.push(...scored);if(data.arm==="a")a++;
     }catch{rejected++;}
   }
@@ -123,6 +128,7 @@ function aggregate(files,sets){
   }
   summary.reviewersWithPairs=deltas.length;
   summary.medianSavedMs=median(deltas);
+  summary.rangeSavedMs=deltas.length?[Math.min(...deltas),Math.max(...deltas)]:null;
   text("paired",summary.eligiblePairs+" of "+ids.size*4+" matched pairs · "+deltas.length+
     " reviewers with usable pairs · Median per-person time saved "+
     (deltas.length?(summary.medianSavedMs/1000).toFixed(2)+" s":"unavailable")+
@@ -144,10 +150,10 @@ function aggregate(files,sets){
     get("metrics").append(line);
   }
   const m=summary.methods.manual,s=summary.methods.SSA;
-  const time=100*(1-s.medianCompletedMs/m.medianCompletedMs);
+  const time=m.medianCompletedMs && s.completed?100*(1-s.medianCompletedMs/m.medianCompletedMs):null;
   const errors=m.attempts-m.correct;
   const change=errors?100*(1-(s.attempts-s.correct)/errors):null;
-  text("targets","Descriptive only · Median time reduction "+time.toFixed(1)+"% · Error reduction "+
+  text("targets","Descriptive only · Median time reduction "+(time===null?"unavailable":time.toFixed(1)+"%")+" · Error reduction "+
     (change===null?"undefined (no manual errors)":change.toFixed(1)+"%")+" · Unsafe SSA releases "+s.unsafeRelease+
     ". Targets: 30% less time, 50% fewer incorrect reviews and zero unsafe releases.");
   summary.reductions={timePercent:time,incorrectReviewsPercent:change};
@@ -178,24 +184,28 @@ try{
         const box=get("solo-score");
         box.hidden=false;
         get("return-results").hidden=true;
-        box.textContent="Personal rehearsal only. Keep the JSON for your own notes. Excluded from independent results.";
+        box.textContent=ru?"Тренировка. Результаты исключены из пилота.":"Personal rehearsal only. Keep the JSON for your own notes. Excluded from independent results.";
         for(const method of ["manual","SSA"]){
           const group=rows.filter(r=>r[3]===method);
           const p=document.createElement("p");
-          p.textContent=method+" · "+group.filter(r=>r[7]).length+"/4 correct · "+group.filter(r=>r[8]).length+" false closes · "+group.filter(r=>r[5]).length+" skipped";
+          p.textContent=method+" · "+group.filter(r=>r[7]).length+(ru?"/4 верно · ":"/4 correct · ")+group.filter(r=>r[8]).length+(ru?" ошибочных закрытий · ":" false closes · ")+group.filter(r=>r[5]).length+(ru?" пропущено":" skipped");
           box.append(p);
         }
       }
       return get("download-pilot").focus();
     }
-    text("progress","Review "+(n+1)+" of 8 · "+tasks[n].method);
-    get("begin").disabled=!get("role").value;
+    text("progress",step(n,tasks[n].method));
+    const external=get("role").value==="external";
+    get("permission").hidden=!external;
+    get("begin").disabled=!get("role").value || (external && !get("consent").checked);
     if(n)get("begin").focus();
   }
-  get("role").onchange=ready;
+  get("consent").onchange=get("role").onchange=ready;
   get("begin").onclick=()=>{
     if(started!==null || !get("role").value)return;
     session.role=get("role").value;
+    session.consent=session.role==="external" && get("consent").checked;
+    session.language=ru?"ru":"en";
     get("role").disabled=true;
     get("intro").hidden=get("ready").hidden=get("analysis").hidden=true;
     showTask(tasks[session.attempts.length],session.attempts.length);
@@ -225,4 +235,4 @@ try{
   };
   get("analysis").hidden=false;
   ready();
-}catch{text("error","Could not load the payment records. Reload to try again.");}
+}catch{text("error",ru?"Не удалось загрузить платежи. Обновите страницу.":"Could not load the payment records. Reload to try again.");}

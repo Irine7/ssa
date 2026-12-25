@@ -15,7 +15,7 @@ case "$action" in
     service=db
     database=ssa
     ;;
-  test|http|e2e|temporary-sample|live-restart|live-demo|pilot-checks|replay|replay-offline)
+  test|shift-study|http|e2e|temporary-sample|live-restart|live-demo|pilot-checks|replay|replay-offline)
     service=db-test
     database=ssa_test
     export COMPOSE_PROJECT_NAME="ssa-test-$(node -p 'crypto.randomUUID()')"
@@ -47,7 +47,9 @@ fi
 pnpm --filter @ssa/db migrate
 pnpm db:generate
 node packages/db/verify.ts
-if [ "$action" = test ]; then
+if [ "$action" = shift-study ]; then
+  node packages/db/shift-study.mjs "$@"
+elif [ "$action" = test ]; then
   pnpm exec vitest run --config packages/db/vitest.integration.ts --reporter=verbose "$@"
 elif [ "$action" = worker ]; then
   exec node apps/worker/src/main.ts

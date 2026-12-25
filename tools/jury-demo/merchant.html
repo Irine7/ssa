@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA | Follow a Testnet payment</title>
+  <link rel="icon" href="./design/ssa-wordmark.png" type="image/png">
+  <link rel="stylesheet" href="./design/brand.css?v=2">
+  <link rel="stylesheet" href="./style.css?v=22">
+  <script src="./design/theme.js"></script>
+  <script type="module" src="./merchant.js"></script>
+  <style>
+    main.merchant{max-width:70rem;padding-top:clamp(1.7rem,5vh,4rem);overflow-wrap:anywhere}
+    .merchant h1{font-size:clamp(2.2rem,4.7vw,4.6rem);max-width:27ch;line-height:1.04;margin:.8rem 0}
+    .merchant h2{margin:0 0 .65rem}
+    .merchant p{max-width:74ch;font-size:1.05rem}
+    .merchant .actions{margin:1rem 0}
+    .merchant section{padding:1.5rem 0;border-bottom:1px solid var(--line)}
+    .merchant .tray{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1rem;margin:1.35rem 0}
+    .tray>article{background:var(--paper);border:1px solid var(--line);border-radius:1rem;padding:1.4rem}
+    .tray strong{font:600 clamp(1.6rem,3vw,2.4rem) Barlow;display:block;margin:.45rem 0;color:var(--success)}
+    .tray .warn strong{color:var(--amber)}
+    .tray small{font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+    .merchant label{display:grid;gap:.45rem;min-width:0}
+    .merchant :is(input,textarea,select){padding:.68rem;background:var(--paper);width:100%;border:1px solid var(--line);border-radius:.5rem;color:inherit;font:inherit;min-width:0}
+    .merchant code{font-size:.87rem}
+    .merchant progress{width:100%;height:.38rem;accent-color:var(--accent)}
+    .merchant summary{cursor:pointer;margin:1rem 0}
+    .merchant #proof a{display:inline-block;margin:.4rem 1rem .4rem 0}
+    .merchant #proof{padding:1rem 0}
+    #qr img{width:155px;height:auto;image-rendering:pixelated}
+    #wallet-result{color:var(--amber)}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./index.html"><img class="ssa-wordmark" src="./design/ssa-wordmark.png" alt="SSA" width="480" height="248"></a>
+    <nav class="lab-nav" aria-label="Settlement tools"><a href="./index.html">Two orders</a><a href="#ledger">50 invoices</a><a href="#wallet">Check XDR</a><a href="./evidence.html">Judge evidence</a></nav>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="merchant">
+    <section id="guide">
+      <p class="eyebrow" id="step">Stellar Testnet · Recorded walkthrough</p>
+      <h1 id="headline">Checking signed receipts</h1>
+      <p id="caption" role="status">Decoding Stellar transactions locally. Keep all orders on hold until verified.</p>
+      <div class="tray" id="cards"></div>
+      <progress id="time" max="60" value="0" aria-label="Walkthrough progress"></progress>
+      <div id="controls" hidden class="actions">
+        <button id="play">Play 60s</button><button id="back" class="secondary">Back</button><button id="next" class="secondary">Next</button>
+        <a id="follow">View evidence</a>
+      </div>
+    </section>
+    <section id="ledger" hidden>
+      <p class="eyebrow">WooCommerce · Recorded Testnet run</p>
+      <h2>49 invoices settled. One refunded.</h2>
+      <p id="count"></p>
+      <div class="actions"><button id="first">Split payment</button><button class="secondary" id="last">Refund</button><a href="./merchant.json.gz" download>Download the archive</a></div>
+      <label>Choose an invoice<select id="pick"></select></label>
+      <div id="proof"></div>
+      <details><summary>Invoice reference and QR</summary>
+        <p>Reference only. Never transfer funds to this contract. The store requires an authorized pay call.</p>
+        <code id="address"></code><div id="qr"></div>
+      </details>
+      <p>Offline checks cover signatures, contract address, calls and consistency of saved results. Ledger inclusion requires an independent RPC check. Simulations and WooCommerce notes are local observations. All orders remain pending.</p>
+      <div class="actions"><a href="https://github.com/Irine7/ssa/tree/v2.2.0-hackathon#merchant-replay">Reproduce the check</a><a href="./evidence.html#measure">See measurements</a></div>
+    </section>
+    <section id="wallet">
+      <h2>Check an unsigned Testnet transaction</h2>
+      <p>Use your own test account and trusted invoice. The network is supplied separately. Buttons query Stellar Testnet RPC for the account and send contract calls for simulation. No signatures or submissions. Fee ceiling 0.5 XLM.</p>
+      <details>
+        <summary>Load a WooCommerce W reference</summary>
+        <label>Separate SHA-256 from the shop<input id="digest" maxlength="64" autocomplete="off"></label>
+        <label>Order file<input type="file" id="reference" accept=".json"></label>
+        <button id="load">Check invoice</button><p id="loaded" role="status"></p><div id="reference-qr"></div>
+      </details>
+      <form id="terms">
+        <div class="tray">
+          <label>Payment route<select id="rail"><option value="MERCHANT">Merchant pay</option><option value="DIRECT">Direct W deposit</option><option value="CLASSIC">Classic payment</option></select></label>
+          <label>Payer G<input id="buyer" required autocomplete="off"></label>
+          <label>Recipient G or contract C<input id="recipient" required autocomplete="off"></label>
+          <label>Invoice ID or Classic memo<input id="invoice" required></label>
+          <label>Due USDC<input id="due" required value="1"></label>
+          <label>Already received<input id="paid" required value="0"></label>
+          <label>Pay now USDC<input id="amount" required value="1"></label>
+          <label>Part number (first is 0)<input id="part" type="number" min="0" max="4294967295" step="1" value="0" required></label>
+        </div>
+        <label>Unsigned XDR<textarea rows="4" id="raw" maxlength="131072" spellcheck="false"></textarea></label>
+        <div class="actions"><button id="check">Check XDR</button><button id="correct" class="secondary">Build from terms</button></div>
+        <p id="wallet-result" role="status"></p>
+      </form>
+      <p>Never paste keys. A match only covers the supplied terms. Verify the merchant and contract code separately. Classic checks omit balance and trustlines. A direct deposit cannot close a merchant invoice.</p>
+    </section>
+  </main>
+</body></html>

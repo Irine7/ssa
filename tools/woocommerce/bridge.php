@@ -45,7 +45,7 @@ if ($ssa_action==='store-windows') {
         $state=SSA_Settlement::record_window($order,$window);
         $notes=count(wc_get_order_notes(['order_id'=>$order->get_id(),'type'=>'internal']));
         $out[]=['id'=>$order->get_id(),'result'=>$state['result'],'received'=>$state['received'],
-            'status'=>$order->get_status(),'paid'=>$order->is_paid(),'notes'=>$notes];
+            'status'=>$order->get_status(),'paid'=>$order->is_paid(),'notes'=>$notes,'release'=>$state['release']??null];
     }
     reply($out);
 }
@@ -53,7 +53,7 @@ if ($ssa_action==='new-invoices'){
     define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
     wp_set_current_user(1);
     $out=[];
-    for($i=0;$i<20;$i++){
+    for($i=0;$i<($ssa_input['count']??20);$i++){
         $order=wc_create_order(['created_via'=>'ssa-testnet']);
         $order->set_currency('USDC');
         $order->set_total('1.00');

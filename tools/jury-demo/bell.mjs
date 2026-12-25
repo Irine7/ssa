@@ -250,3 +250,5 @@ el("read-store").onclick=async()=>{
   }catch{el("store-result").textContent="Could not verify the archive. Keep every order on hold.";}
   finally{el("read-store").disabled=false;}
 };
+
+if(location.hash==="#try-payment")el("pay").click();

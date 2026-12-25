@@ -215,3 +215,22 @@ test("a missing lookup can succeed later, but success cannot be overwritten by s
     runId: id, observationId: observation.id, intentId: intent.id, allocatedAt: at(10)
   } })).rejects.toMatchObject({ code: "P2002" });
 });
+
+test("advisory shift index rebuilds after a missed revision and never clears incomplete coverage",async()=>{
+  const {shiftWorker,shiftReview}=await import("../src/shift.ts");
+  const {id}=await session(),advance=shiftWorker(db);
+  const a=await createIntent(db,order(id,"A-21")),b=await createIntent(db,order(id,"B-22"));
+  expect(await advance(id)).toMatchObject({action:"HOLD",rebuild:true,touched:2});
+  await record(db,delivery(id,a,"SH-1","40","60"));
+  expect(await advance(id)).toMatchObject({action:"HOLD",rebuild:false,touched:1});
+  await record(db,delivery(id,b,"SH-2","100"));
+  expect((await shiftReview(db,id)).action).toBe("HOLD");
+  await db.$executeRaw`DELETE FROM shift_changes WHERE run_id=${id}::uuid`;
+  expect(await advance(id)).toMatchObject({action:"CLOSE",rebuild:true,touched:2});
+  await db.run.update({where:{id},data:{coverage:"DEGRADED"}});
+  expect((await shiftReview(db,id)).action).toBe("HOLD");
+  await record(db,delivery(id,b,"SH-3","1"));
+  const pair=await Promise.all([advance(id),shiftWorker(db)(id)]);
+  expect(pair.filter(Boolean)).toHaveLength(1);
+  expect((await shiftReview(db,id)).action).toBe("HOLD");
+});

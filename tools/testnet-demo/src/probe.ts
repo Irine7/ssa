@@ -308,6 +308,7 @@ async function main() {
   const wrongIssuer = args.length === 1 && args[0] === "--wrong-issuer";
   const ledgerAudit = args.length === 2 && args[0] === "--live-demo" && args[1] === "--audit";
   const paired = args.length === 1 && args[0] === "--paired-audit";
+  const merchant=args.length===1 && args[0]==="--merchant";
   const wooBell=args.length===1 && args[0]==="--woo-bell";
   const bell = wooBell || (args.length === 1 && args[0] === "--bell");
   const routes = args.length === 1 && args[0] === "--routes";
@@ -319,7 +320,7 @@ async function main() {
   const demoFlags = args.slice(1);
   const demo = args[0] === "--live-demo" && demoFlags.every(flag => ["--step", "--serve", "--wrong-issuer"].includes(flag)) &&
     new Set(demoFlags).size === demoFlags.length;
-  if (!bell && !routes && !demo && !restart && !wrongIssuer && !ledgerAudit && !mixedAudit && !pilotChecks && !circle && args.length &&
+  if (!merchant && !bell && !routes && !demo && !restart && !wrongIssuer && !ledgerAudit && !mixedAudit && !pilotChecks && !circle && args.length &&
       (args.length !== 2 || args[0] !== "--verify" || !hash || !/^[0-9a-f]{64}$/.test(hash))) {
     throw new ProbeError("Expected --bell, --verify <hash>, --worker-restart, --wrong-issuer, --pilot-checks, --mixed-audit, --paired-audit, --routes, --shift-audit, or --live-demo with optional --step, --serve, --wrong-issuer, --audit or --circle-usdc");
   }
@@ -331,6 +332,11 @@ async function main() {
   const root = await request<{ network_passphrase: string }>(horizon);
   const passphrase = requireTestnet(network.passphrase, root.network_passphrase);
 
+  if(merchant){
+    if((await rpc<{protocolVersion:number}>("getNetwork")).protocolVersion<30)throw Error("PROTOCOL_REQUIRED");
+    const {runMerchant}=await import("./merchant-contract.ts");
+    return runMerchant({fund,loadAccount,submitOnce,confirmed,output:composeOutput});
+  }
   if (bell) {
     if ((await rpc<{protocolVersion:number}>("getNetwork")).protocolVersion < 30) throw Error("PROTOCOL_REQUIRED");
     const { runBell } = await import("./bell.ts");

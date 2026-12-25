@@ -4,7 +4,7 @@ import {Address,nativeToScVal} from "@stellar/stellar-sdk";
 import {decodeOrders,wooDestination,type BellCase} from "../../../packages/stellar/src/bell.ts";
 import {lookup,usdc} from "../../../packages/stellar/src/inspector.ts";
 
-function shop<T>(action:string,contract:string,fields:object={}):T{
+export function shop<T>(action:string,contract:string,fields:object={}):T{
   if(!/^ssa-woo-[a-f0-9]{12}$/.test(process.env.COMPOSE_PROJECT_NAME??""))throw Error("SANDBOX_REQUIRED");
   const raw=execFileSync("docker",["compose","exec","-T","shop","php","-d","memory_limit=512M","/opt/ssa/bridge.php"],
     {encoding:"utf8",timeout:90000,input:JSON.stringify({action,contract,...fields})});
@@ -12,11 +12,11 @@ function shop<T>(action:string,contract:string,fields:object={}):T{
   if(!result)throw Error("NO_WOO_RESPONSE");
   return JSON.parse(result.slice(11));
 }
-export async function invoices(contract:string){
+export async function invoices(contract:string,count=20){
   for(const action of ["install","activate","plugin"])
     assert.deepEqual(Object.values(shop<object>(action,contract)),[true]);
-  const refs=shop<{text:string;digest:string}[]>("new-invoices",contract);
-  assert.equal(refs.length,20);
+  const refs=shop<{text:string;digest:string}[]>("new-invoices",contract,{count});
+  assert.equal(refs.length,count);
   return Promise.all(refs.map(async ({text,digest})=>{
     const {order,address,due}=await wooDestination(text,digest);
     return {id:order.slice(3),address,due,item:order,fingerprint:digest};

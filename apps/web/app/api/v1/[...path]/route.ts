@@ -1,3 +1,4 @@
+import {shiftReview} from "../../../../../../packages/db/src/shift.ts";
 import {updateRegister,summary,validateResolution} from "../../../../../../tools/jury-demo/register.mjs";
 import firstShop from "../../../../../../fixtures/recorded/jury-shop/books.json" with {type:"json"};
 import secondShop from "../../../../../../fixtures/recorded/jury-shop/books-second.json" with {type:"json"};
@@ -229,6 +230,9 @@ async function handle(request: Request) {
     }
     if (route?.[2] === "summary") {
       if (route[3]) reject(404, "NOT_FOUND");
+      if (url.searchParams.size===1 && url.searchParams.get("shift")==="1") {
+        return json(await shiftReview(db,runId));
+      }
       if (url.searchParams.size === 1 && url.searchParams.get("daily") === "14") {
         return json(await db.$transaction(tx => readDashboard(tx, runId), readOptions));
       }

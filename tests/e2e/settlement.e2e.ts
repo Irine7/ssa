@@ -231,6 +231,7 @@ test("operator pilot records both arms, excludes internal runs and scores only u
     files.push(fixture());
     // Simulate file imports in an isolated browser. No participant data leaves this test.
     data.role="external";
+    data.consent=true;
     for (const attempt of data.attempts) attempt.elapsedMs=attempt.method==="manual"?4000:1500;
     files.push(fixture(),fixture());
   }
@@ -248,6 +249,9 @@ test("operator pilot records both arms, excludes internal runs and scores only u
   expect(summary).toMatchObject({medianSavedMs:2500,reviewersWithPairs:2,manualFirst:1,ssaFirst:1,excluded:4});
   const single=JSON.parse(files[1]!.buffer.toString());
   expect(JSON.stringify(summary)).not.toContain(single.id);
+  await page.locator("#imports").setInputFiles({name:"declined.json",mimeType:"application/json",
+    buffer:Buffer.from(JSON.stringify({...single,consent:false}))});
+  await expect(page.locator("#sample")).toContainText("0 independent files");
   for(const a of single.attempts)a.help="yes";
   await page.locator("#imports").setInputFiles({name:"help.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(single))});
   await expect(page.locator("#paired")).toContainText("time saved unavailable");
@@ -504,4 +508,48 @@ test("editable checkout, unsigned correction, synthetic scenarios and live evide
   await expect(page.locator("#store-rows li")).toHaveCount(20);
   await page.goto(base+"evidence.html#scale");
   await expect(page.locator("#scale-table tr")).toHaveCount(3);
+  await expect(page.locator("#storage tr")).toHaveCount(4);
+  await expect(page.locator("#storage tr").nth(1)).toContainText("6.64");
+});
+
+test("merchant settlement, refund and invoice integrity at mobile width",async({page})=>{
+  await page.setViewportSize({width:360,height:800});
+  await page.goto(base+"merchant.html");
+  await expect(page.locator("#count")).toContainText("96 signed transactions",{timeout:15000});
+  await expect(page.locator("#pick option")).toHaveCount(50);
+  await expect(page.locator("#proof")).toContainText("Deposit 2");
+  await page.locator("#next").click();
+  await expect(page.locator("#headline")).toContainText("headphones");
+  await page.locator("#last").click();
+  await expect(page.locator("#proof")).toContainText("1 USDC to payer");
+  await expect(page.locator("#proof a")).toHaveCount(3);
+  await page.locator("#ledger summary").click();
+  await expect(page.locator("#qr img")).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.locator("#wallet summary").click();
+  const data=JSON.parse((await import("node:zlib")).gunzipSync(await (await page.request.get(base+"merchant.json.gz")).body()).toString());
+  const order=data.orders[0];
+  const text=JSON.stringify({format:"ssa-woo-bell/v1",network:"TESTNET",asset:"USDC",contract:data.contract,
+    id:order.id,units:order.due}).replace("/",String.raw`\/`);
+  await page.locator("#reference").setInputFiles({name:"woo.json",mimeType:"application/json",buffer:Buffer.from(text)});
+  await page.locator("#load").click();
+  await expect(page.locator("#loaded")).toContainText("Cannot confirm");
+  await page.locator("#digest").fill(order.fingerprint);
+  await page.locator("#load").click();
+  await expect(page.locator("#loaded")).toContainText(order.address);
+  await page.locator("#buyer").fill(data.source);
+  await page.locator("#amount").fill("1.1");
+  await page.locator("#correct").click();
+  await expect(page.locator("#wallet-result")).toContainText("BLOCKED");
+});
+test("pilot consent and Russian task instructions",async({page})=>{
+  await page.goto(base+"pilot-ru.html?order=b");
+  await page.locator("#role").selectOption("external");
+  await expect(page.locator("#begin")).toBeDisabled();
+  await page.locator("#consent").check();
+  await page.locator("#begin").click();
+  await expect(page.locator("#title")).toContainText("Задание 1 из 8");
+  await expect(page.locator("#assistance")).toContainText("Пропуски");
+  await page.locator("#skip").click();
+  await expect(page.locator("#progress")).toContainText("Задание 2 из 8");
 });

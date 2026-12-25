@@ -162,3 +162,16 @@ fetch("./scale.json").then(res=>res.json()).then(data=>{
       row.insertCell().textContent=n.toFixed(3)+" ms";
   }
 }).catch(()=>{el("scale-table").insertRow().insertCell().textContent="Timings unavailable";});
+
+Promise.all(["db","research"].map(async n=>(await fetch("./"+n+".json")).json())).then(([db,research])=>{
+  for(const row of db.rows.filter(r=>r.size===100000)){
+    const tr=document.createElement("tr");
+    for(const n of [row.count,row.writeMs.p50,row.deltaMs.p50,row.deltaMs.p95,row.coldMs.p50]){
+      const cell=document.createElement("td");
+      cell.textContent=n===row.count?String(n):n.toFixed(2);
+      tr.append(cell);
+    }
+    el("storage").append(tr);
+  }
+  el("example-public").href="https://stellar.expert/explorer/public/tx/"+research.windows.find(w=>w.example).example;
+}).catch(()=>{el("example-public").textContent="Download raw measurements to review offline.";});

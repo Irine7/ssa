@@ -18,6 +18,8 @@ jobs:
       - run: pnpm check
       - run: pnpm jury:stage fixtures/recorded/jury-shop output/jury
       - run: node tools/jury-demo/verify-shop.mjs
+      - run: node tools/jury-demo/verify-merchant.mjs
+      - run: node tools/jury-demo/check-measurements.mjs
       - run: node tools/jury-demo/check-links.mjs output/jury
       - run: pnpm study
       - run: pnpm woo:package

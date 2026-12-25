@@ -25,10 +25,15 @@ trait SSA_Bell {
         $due=self::units($order->get_total());
         $window['received']=self::amount($sum);
         $window['result']=$sum===$due?'EXACT':($sum>$due?'OVERPAYMENT':($sum?'PARTIAL':'UNPAID'));
+        if(isset($window['release'])){
+            if(!in_array($window['release'],['SETTLED','REFUNDED'],true) || $sum!==$due ||
+               !preg_match('/^[a-f0-9]{64}$/D',$window['closeHash']??'')) throw new RuntimeException('Invalid close');
+        }
+        if(isset($last['release']) && $last!==$window) throw new RuntimeException('Finalized');
         if($window!==$last){
             $order->update_meta_data('_ssa_w_window',$window);
             $order->save_meta_data();
-            $order->add_order_note('SSA Testnet W · '.$window['result'].' · '.$window['received'].' USDC through ledger '.$window['end'].'. Deposit only. Keep on hold.');
+            $order->add_order_note('SSA Testnet W · '.$window['result'].' · '.$window['received'].' USDC through ledger '.$window['end'].' · '.($window['release']??'DEPOSIT ONLY').'. Review before shipping.');
         }
         return $window;
     }
