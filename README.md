@@ -2,9 +2,9 @@
 
 Two orders cost 50 USDC each. Two payments arrived. Can the store ship both?
 
-[Open the local demo](http://127.0.0.1:43829/) after [setup](#how-to-run). Choose **Check before shipping**, then **Review corrections**. The store report assigns one payment to each order. Stellar records both transfers against the headphones. The keyboard has no matching receipt in this pair. Keep both orders on hold while the store checks the excess with the payer.
+[Open SSA 2.0](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/). Choose **Check before shipping**, then **Review corrections**. The store report assigns one payment to each order. Stellar records both transfers against the headphones. The keyboard has no matching receipt in this pair. Keep both orders on hold while the store checks the excess with the payer.
 
-[Previous public demo (1.7)](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Recorded inputs](fixtures/recorded/jury-shop/bell.json) · [Verification code](packages/stellar/src/bell.ts) · [WooCommerce plugin](tools/woocommerce/ssa-settlement)
+[75-second walkthrough](https://github.com/Irine7/ssa/releases/download/v2.0.0-hackathon/SSA-Full-Orbit.mp4) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence) · [WooCommerce ZIP](https://github.com/Irine7/ssa/releases/download/v2.0.0-hackathon/ssa-settlement.zip) · [Run locally](#how-to-run) · [Recorded inputs](fixtures/recorded/jury-shop/bell.json) · [Verification code](packages/stellar/src/bell.ts) · [WooCommerce plugin](tools/woocommerce/ssa-settlement)
 
 ## Check the Protocol 30 receipts
 
@@ -177,7 +177,7 @@ pnpm jury:stage fixtures/recorded/jury-shop output/playwright/jury-demo/dist
 python3 -m http.server 43829 --bind 127.0.0.1 --directory output/playwright/jury-demo/dist
 ```
 
-[Local preview](http://127.0.0.1:43829/) · [Optional operator usability test](http://127.0.0.1:43829/pilot.html)
+[Local preview](http://127.0.0.1:43829/) · [Optional operator usability test](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot)
 
 **How SSA checked this** shows cutoffs, coverage and the evidence package. The browser uses normalized recorded observations. Staging compares those observations with a replay of the archived RPC responses. The CLI cross-checks the operation events against the ledger metadata. The online option reads the same ranges while RPC history remains available. A simulated outage disables correction. Claims apply to direct Classic and SAC payments in the stated windows. The merchant register comes from a temporary WooCommerce test order. The duplicate report and delivery failures are controlled tests. This read-only audit is separate from the Classic allocation worker.
 
@@ -211,9 +211,9 @@ Use one order and one inclusive range of up to 100 ledgers. The checker allows 3
 
 ### Operator comparison
 
-[Practice solo](http://127.0.0.1:43829/pilot.html?solo=1) for a private score. This mode marks the file as internal. No new account or wallet is needed. The separately reproducible accounting experiment above is the technical evaluation for this solo release.
+[Practice solo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?solo=1) for a private score. This mode marks the file as internal. No new account or wallet is needed. The separately reproducible accounting experiment above is the technical evaluation for this solo release.
 
-[Random assignment](http://127.0.0.1:43829/pilot.html) · [A, manual first](http://127.0.0.1:43829/pilot.html?order=a) · [B, SSA first](http://127.0.0.1:43829/pilot.html?order=b)
+[Random assignment](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot) · [A, manual first](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?order=a) · [B, SSA first](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?order=b)
 
 Each participant reviews four practice reports per method. The paired Testnet operations for SALE-2042 and SHOP-302 supply equal-value payments. The reports, invoice totals and gaps are controlled exercises. The same rows appear in the manual table and the SSA check, with different transactions across blocks. A spreadsheet CSV and Stellar Expert link are available for complete cases. The timer includes time outside the tab, ends at submission or skip, and excludes breaks between cases. The [answer key](tools/jury-demo/pilot.mjs) is fixed separately from SSA's calculations. No participant results were collected for this release.
 
