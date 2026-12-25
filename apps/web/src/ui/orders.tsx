@@ -76,7 +76,7 @@ export function Overview({ run, totals }: {
     <div className="dashboard-grid">
       <section className="panel orders-panel recent">
         <div className="section-heading"><h2>Recent orders</h2>
-          <Link href={href("/orders", run.id)} aria-label="View all orders">View all <span aria-hidden="true">→</span></Link></div>
+          <Link className="button secondary small" href={href("/orders", run.id)} aria-label="View all orders">View all <span aria-hidden="true">→</span></Link></div>
         {orders.failure && <ErrorState text={orders.failure} retry={orders.retry} />}
         {!orders.value && !orders.failure && <Loading text="Loading recent orders" />}
         {orders.value && <OrderTable orders={orders.value.items} run={run} />}
@@ -87,7 +87,7 @@ export function Overview({ run, totals }: {
       <span>{modeLabel[run.mode]}</span>
       <Coverage value={totals.stale && totals.value.coverage === "READY" ? "DEGRADED" : totals.value.coverage} />
       <span>{totals.stale ? "Last known as of" : "As of"} {timestamp(totals.value.asOf)}</span>
-      <Link href={href("/exceptions", run.id)}>View queue · <strong data-testid="case-count">{totals.value.openCases}</strong></Link>
+      <Link className="button secondary small" href={href("/exceptions", run.id)}>View queue · <strong data-testid="case-count">{totals.value.openCases}</strong></Link>
     </section>}
   </>;
 }

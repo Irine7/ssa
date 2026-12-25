@@ -131,15 +131,15 @@ function ThemeSwitch() {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
-  function choose(theme: string) {
+  function toggleTheme() {
+    const theme = light ? "dark" : "light";
     document.documentElement.dataset.theme = theme;
     setLight(theme === "light");
     try { localStorage.setItem("ssa-theme", theme); } catch { /* Session-only theme. */ }
   }
-  return <div className="toggle" role="group" aria-label="Theme">
-    <button aria-pressed={light} onClick={() => choose("light")}><Icon path="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1" />Light</button>
-    <button aria-pressed={!light} onClick={() => choose("dark")}><Icon path="M10 3A9 9 0 1 0 21 14 9 9 0 0 1 10 3Z" />Dark</button>
-  </div>;
+  return <button className="theme-switch" type="button" role="switch" aria-checked={!light} onClick={toggleTheme}>
+    Dark mode <span className="theme-track" aria-hidden="true" />
+  </button>;
 }
 
 function OrbitDemo() {

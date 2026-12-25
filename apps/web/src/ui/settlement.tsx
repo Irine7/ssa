@@ -55,7 +55,7 @@ export function SettlementProgress({ totals, runId }: { totals: Dashboard; runId
   const rows = [["Expected", totals.expected], ["Outstanding", totals.outstanding], ["Excess", totals.excess]] as const;
   return <section className="panel progress">
     <div className="between"><h2>Settlement progress</h2>
-      <Link aria-label="Open orders" href={href("/orders", runId)}>↗</Link></div>
+      <Link className="progress-shortcut" aria-label="Open orders" href={href("/orders", runId)}>↗</Link></div>
     <div className="gauge">
       <svg viewBox="0 0 160 160" aria-hidden="true">
         {Array.from({ length: 72 }, (_, i) => <path key={i} d="M80 4v10" strokeWidth="4" strokeLinecap="round"

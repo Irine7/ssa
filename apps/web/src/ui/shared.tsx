@@ -8,7 +8,7 @@ export function State({ value }: { value: Order["amountState"] }) {
 
 export function Coverage({ value }: { value: Order["coverage"] }) {
   const description = { READY: "Coverage ready", DEGRADED: "Coverage incomplete", NEEDS_RESYNC: "Resync required" };
-  return <span className={"pill " + (value === "READY" ? "state-exact" : "state-partial")}>{description[value]}</span>;
+  return <span className={"pill " + (value === "READY" ? "state-ready" : "state-partial")}>{description[value]}</span>;
 }
 
 export function TransactionReference({ hash, mode }: { hash: string; mode: Run["mode"] }) {

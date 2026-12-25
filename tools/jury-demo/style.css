@@ -6,7 +6,9 @@
   --width: 100rem; --gutter: clamp(1.25rem,3.2vw,3.5rem);
 }
 .embedded .top:not(:has(.lab-nav)), .embedded .top > :not(.lab-nav) { display: none; }
-.embedded .top:has(.lab-nav) { background: transparent; padding: 0 0 1rem; }
+.embedded .top:has(.lab-nav) { position: static; background: transparent; padding: 0 0 1rem; }
+.embedded .top::after { display: none; }
+:root:not(.embedded) { scroll-padding-top: 7rem; }
 .embedded body { min-height: 0; display: flow-root; }
 .embedded main { width: 100%; padding: 0; }
 .embedded h1 { font-size: clamp(40px,5vw,70px); }
@@ -34,7 +36,6 @@ summary::marker { color: var(--link); }
 }
 .top {
   padding: clamp(1rem, 2vw, 1.5rem) max(var(--gutter), calc((100% - var(--width))/2));
-  background: var(--surface);
 }
 .brand, .testnet, .asset-card strong, #report-entries span, #start-status {
   display: inline-flex;
@@ -343,8 +344,9 @@ body { font-size: 1rem; }
 .lab [aria-pressed=true] { background: var(--soft); color: var(--link); box-shadow: inset 0 0 0 1px currentColor; opacity: 1; }
 .lab #feedback:not(:empty) { padding: 1rem; background: var(--inset); border-radius: .75rem; }
 @media (max-width: 50rem) {
+  :root:not(.embedded) { scroll-padding-top: 10rem; }
   .top:has(.lab-nav) { flex-wrap: wrap; }
-  .lab-nav { order: 4; width: 100%; justify-content: space-around; padding-block: .35rem; }
+  .lab-nav { order: 4; width: 100%; flex-wrap: wrap; justify-content: space-around; padding-block: .35rem; }
   .lab #choices > button { width: auto; flex: 1 1 6rem; }
 }
 .desk .tabs { display:flex; flex-wrap:wrap; gap:.55rem; }
