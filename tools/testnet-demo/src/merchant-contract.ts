@@ -26,6 +26,14 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
   const network=Networks.TESTNET;
   await fund(merchant);
   await fund(source);
+  const linked=process.env.SSA_SHOP26==="1";
+  if(linked){
+    assert(process.env.SSA_SHOP25==="1"&&process.env.SSA_SHOP24==="1"&&process.env.SSA_COMPACT!=="1");
+    assert.equal(wasmHash.toString("hex"),"4d390e876f87381cd3b31086dde1ae31ea51920aea214027aa26e2682f3b81cf");
+    const adapter="./anchor25.mjs";
+    const {runAnchor}=await import(adapter);
+    await runAnchor("--deposit",new URL("anchor26.json",output),buyer);
+  }
   const journal:Record<string,Receipt>={};
   const guard:{id:string;hash:string;fee:string;part:number;simulation:number}[]=[];
   let signed:ReturnType<typeof sign25>|undefined;
@@ -101,11 +109,27 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
     }
     await Promise.all(buyers.map(async(user,n)=>{
       const payer=user.publicKey();
-      await send("trust-"+n,user,Operation.changeTrust({asset:circle}));
+      if(linked&&n===0){
+        const balance=async()=>{
+          const response=await fetch("https://horizon-testnet.stellar.org/accounts/"+payer,{signal:AbortSignal.timeout(12000)});
+          const {balances}=await response.json() as {balances:{asset_code:string,asset_issuer:string,balance:string}[]};
+          return balances.find(b=>b.asset_code==="USDC"&&b.asset_issuer===circle.getIssuer())?.balance;
+        };
+        const before=await retry(async()=>{const v=await balance();assert.equal(v,"1.8000000");return v;});
+        const o=orders[3]!;
+        const terms={source:payer,id:o.id,recipient:result,due:o.due,paid:"0",instalment:o.due,part:0,rail:"MERCHANT" as const};
+        const pay=await send("pay-3-0",user,merchantCall(terms),terms);
+        const m=decodeReceipt(pay).moves[0]!;
+        assert(m.source===payer&&m.destination===result&&m.units===o.due&&m.muxedId===o.id&&m.contract===usdc);
+        windows[3]!.events[pay.txHash+"#0#"+m.eventIndex]=m.units;
+        const after=await retry(async()=>{const v=await balance();assert.equal(v,"0.8000000");return v;});
+        await writePublicFixture(new URL("link26.json",output),{before,after,payer,hash:pay.txHash,invoice:o.id});
+      }else await send("trust-"+n,user,Operation.changeTrust({asset:circle}));
       await send("fund-"+n,user,Operation.pathPaymentStrictReceive({sendAsset:Asset.native(),sendMax:"70",
-        destination:payer,destAsset:circle,destAmount:size===2?(n===4?"3.5":"1.5"):"29.5"}));
+        destination:payer,destAsset:circle,destAmount:size===2?(n===4?"3.5":"1.5"):linked&&n===0?"27.7":"29.5"}));
       for(let j=0;j<size;j++){
         const i=n*size+j,o=orders[i]!;
+        if(linked&&i===3)continue;
         const parts=j===0?["5000000"]:j===1?["4000000",String(BigInt(o.due)-4000000n)]:[o.due];
         let paid=0n;
         for(const [part,instalment] of parts.entries()){

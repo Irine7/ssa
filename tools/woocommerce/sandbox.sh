@@ -6,6 +6,18 @@ export COMPOSE_PROJECT_NAME="ssa-woo-$(openssl rand -hex 6)"
 export SHOP_PASSWORD="$(openssl rand -hex 24)"
 export SHOP_PLUGIN="$work/woocommerce"
 export COMPOSE_FILE="$PWD/tools/woocommerce/compose.yaml"
+if [ "${2:-}" = "--recovery" ]; then
+  # A disposable volume survives the database restart. Cleanup removes it with this project.
+  cat > "$work/recovery.yaml" <<'YAML'
+services:
+  db:
+    tmpfs: !reset []
+    volumes: [rehearsal:/var/lib/mysql]
+volumes:
+  rehearsal: {}
+YAML
+  export COMPOSE_FILE="$COMPOSE_FILE:$work/recovery.yaml"
+fi
 if [ "${2:-}" = "--direct" ]; then
   cat > "$work/direct.yaml" <<'YAML'
 services:
@@ -37,11 +49,13 @@ docker compose exec -T shop sh -ec '
   done
   exit 1'
 sh tools/woocommerce/package.sh
-docker compose cp output/playwright/ssa25/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
+docker compose cp output/playwright/ssa26/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
 docker compose exec -T shop php -r '$zip = new ZipArchive(); if ($zip->open("/tmp/ssa-settlement.zip") !== true || !$zip->extractTo("wp-content/plugins")) exit(1);'
 docker compose exec -T shop php -l wp-content/plugins/ssa-settlement/ssa-settlement.php
 if [ "${2:-}" = "--guard24" ]; then
   node tools/woocommerce/guard24.mjs "${3:-}"
+elif [ "${2:-}" = "--recovery" ]; then
+  node tools/woocommerce/guard25.mjs "$1" --recovery
 elif [ "${2:-}" = "--guard25" ]; then
   node tools/woocommerce/guard25.mjs "$1"
 elif [ "${2:-}" = "--merchant" ]; then

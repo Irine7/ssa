@@ -5,6 +5,7 @@ import { basename, resolve } from "node:path";
 // Serve the same recorded example as the standalone jury site, without a second build.
 const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
 const assets = new Map([
+  ["shop26.json.gz","application/gzip"], ["study26.json","application/json"], ["events26.json","application/json"], ["daily26.json","application/json"],
   ["anchor25.json","application/json"], ["shop25.json.gz","application/gzip"], ["signature25.json","application/json"], ["registry25.csv","text/csv"],
   ["store24.json.gz","application/gzip"], ["study24.json","application/json"], ["study24-large.json","application/json"],
   ["study23.json","application/json"], ["public23.json","application/json"],

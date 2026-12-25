@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSA 2.5 | Is this the right order?</title>
+  <title>SSA 2.6 | Recover a store journal</title>
   <link rel="icon" href="./design/ssa-wordmark.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css?v=2">
-  <link rel="stylesheet" href="./style.css?v=25">
+  <link rel="stylesheet" href="./style.css?v=26">
   <script src="./design/theme.js"></script>
   <script>
     const query=new URLSearchParams(location.search);
@@ -32,13 +32,60 @@
 <body class="shipping">
   <header class="top">
     <a class="brand" href="./index.html"><img class="ssa-wordmark" src="./design/ssa-wordmark.png" alt="SSA" width="480" height="248"></a>
-    <nav class="lab-nav" aria-label="Settlement tools"><a href="#guard">Final review</a><a href="./case.html">WooCommerce</a><a href="./check.html">Check a file</a><a href="./lab.html">Daily close</a><a href="./desk.html">Inspector</a><a href="./evidence.html">Judge evidence</a></nav>
+    <nav class="lab-nav" aria-label="Settlement tools"><a href="#recovery26">Recovery</a><a href="./case.html">WooCommerce</a><a href="./check.html">Check a file</a><a href="./lab.html">Daily close</a><a href="./desk.html">Inspector</a><a href="./evidence.html">Judge evidence</a></nav>
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
   <main>
+    <section id="recovery26" aria-labelledby="title26">
+      <div class="trail25"><b>SSA 2.6</b> WooCommerce / USDC <span id="source26">Opening Testnet evidence</span></div>
+      <div class="lead26">
+        <div><h1 id="title26">The money adds up.<br><span>The orders don't.</span></h1>
+          <p>Two order labels were swapped. A duplicate hides a missing refund. Can you repair the books without changing the total?</p>
+        </div>
+        <div class="balance26">
+          <div><span>Received</span><strong id="paid26">...</strong></div>
+          <div><span>To shop</span><strong id="shop26">...</strong></div>
+          <div><span>Returned</span><strong id="back26">...</strong></div>
+          <div><span>Difference</span><strong id="delta26">...</strong></div>
+        </div>
+      </div>
+      <div class="work26">
+        <div class="head26"><strong id="heading26">Store journal</strong><small id="step26">01 / 04</small></div>
+        <div id="rows26"></div>
+        <p role="status" id="notice26">Checking the signed register and the recorded ledger window.</p>
+        <div class="buttons26">
+          <button id="next26" disabled>Run the 60-second recovery</button>
+          <button id="live26" class="secondary" disabled>Verify on Stellar</button>
+          <button id="copy26" class="secondary" hidden>Save repaired CSV</button>
+          <button id="proof26" class="secondary" hidden>Save evidence</button>
+        </div>
+      </div>
+      <div class="tools26">
+        <button id="break26" class="secondary" aria-expanded="false" aria-controls="edit26" disabled>Break the records yourself</button>
+        <a href="#route26">Trace order 13</a><a href="./evidence.html#evidence26">Judge evidence</a>
+      </div>
+      <div id="edit26" hidden>
+        <p>Change this shop's CSV locally. A transaction hash and event index identify one movement. Amounts use units of 0.0000001 USDC. No file leaves your browser.</p>
+        <div class="buttons26">
+          <select aria-label="Journal exercise" id="fault26"><option value="equal">Same total, four errors</option><option value="swap">Swap orders</option><option value="refund">Lose a refund</option><option value="duplicate">Repeat an entry</option><option value="erase">Erase the whole journal</option><option value="conflict">Conflicting amounts</option><option value="clean">Clean copy</option></select>
+          <button id="load26">Load example</button><button id="original26" class="secondary">Save input CSV</button>
+        </div>
+        <textarea id="csv26" aria-label="Journal CSV" rows="7" spellcheck="false" wrap="off"></textarea>
+        <div class="buttons26"><button id="inspect26">Check changes</button><label>Open saved CSV <input id="upload26" type="file" accept=".csv,text/csv"></label></div>
+        <p role="alert" id="error26"></p>
+      </div>
+      <p class="scope">Local exercise on a signed Testnet capture. Only a fresh shop check can record a review. No shipping or transfers.</p>
+      <details id="route26"><summary>Follow the USDC from SDF Test Anchor to WC-13</summary>
+        <div id="routeRows26"></div>
+        <p>The provider status and balances are snapshots. Live verification reads Stellar transfers, including the buyer's USDC movements between deposit and purchase.</p>
+      </details>
+      <details id="audit26"><summary>Inspect all orders and settlement events</summary><div id="list26"></div></details>
+    </section>
+    <p class="trail25"><b>Earlier exercises</b> <a href="#case25">Order signatures</a> <a href="#recovery26">Recovery</a> <a href="./store.html">Check a different registry</a></p>
+
     <section id="case25" aria-labelledby="question25">
       <div class="trail25"><b>SSA 2.5</b><span id="source25">Checking the archive</span><span id="stage25">01 / 04</span></div>
-      <h1 id="question25">Right payment.<br>Wrong order?</h1>
+      <h2 id="question25">Right payment.<br>Wrong order?</h2>
       <p class="intro">WC-11 and WC-13 cost the same. Swap their labels without moving a cent.</p>
       <div class="sheet25">
         <div><small>Shop registry</small><strong id="route25">WC-11 → invoice 11</strong><span id="binding25">Pending verification</span><a id="anchor25" hidden target="_blank" rel="noopener noreferrer">Before payment · signed registry hash</a></div>

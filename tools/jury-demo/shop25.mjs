@@ -4,9 +4,9 @@ import {verifyCommitment} from "../../packages/stellar/src/merchant.mjs";
 import {lookup} from "../../packages/stellar/src/inspector.ts";
 import {checkStore,compareInputs,recorded24,summarize} from "./store24.mjs";
 
-export async function inspectShop(d,{terms,proof},pin,live=false){
+export async function inspectShop(d,{terms,proof},pin,live=false,progress){
   const {receipts}=await recorded24(d);
-  const check=await checkStore(terms,live?undefined:receipts);
+  const check=await checkStore(terms,live?undefined:receipts,progress);
   if(live)compareInputs(check.inputs,receipts);
   const {rows,unassigned}=summarize(check,true);
   const anchor=d.journal["merchant-trust"];

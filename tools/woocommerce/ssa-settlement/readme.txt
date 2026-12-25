@@ -1,4 +1,4 @@
-SSA for WooCommerce 2.5.0
+SSA for WooCommerce 2.6.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -88,3 +88,8 @@ user-bound ticket. Confirm reviewed records one note and a durable marker.
 The check uses the last trusted window for up to 5 minutes. It cannot stop shipment
 outside this action, change order status or prove that store data was never altered.
 Export order terms on an imported 2.4 window. Combine rows for the same scan range.
+
+Recovery 2.6. Run sh tools/woocommerce/sandbox.sh <new-directory> --recovery
+from the repository root. The trusted local companion rebuilds windows from a
+verified copy in an empty shop. Review timing uses a separate simulated lease.
+No funds move. This command never targets an existing shop.

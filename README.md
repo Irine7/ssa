@@ -1,38 +1,52 @@
-# Stablecoin Settlement Assurance · SSA 2.5
+# Stablecoin Settlement Assurance · SSA 2.6
 
-[Live demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Watch the 79-second demo](https://github.com/Irine7/ssa/releases/download/v2.5.0-hackathon/SSA-Full-Orbit.mp4) · [Release 2.5](https://github.com/Irine7/ssa/releases/tag/v2.5.0-hackathon) · [Verifier kit](https://github.com/Irine7/ssa/releases/download/v2.5.0-hackathon/SSA-2.5-verify.zip)
+[Live demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Watch the 93-second demo](https://github.com/Irine7/ssa/releases/download/v2.6.0-hackathon/SSA-Full-Orbit.mp4) · [Release 2.6](https://github.com/Irine7/ssa/releases/tag/v2.6.0-hackathon) · [Verifier kit](https://github.com/Irine7/ssa/releases/download/v2.6.0-hackathon/SSA-2.6-verify.zip)
 
-A shop receives two equal payments. Someone swaps the order numbers in a spreadsheet. The money still balances. Can the shop catch the mistake before shipping?
+A WooCommerce operator sees 147.5 USDC received, 143 settled and 4.5 returned. The books balance. Two orders have traded labels and a repeated return hides another refund. Which rows can the operator trust?
 
-## Try the case
+SSA reconstructs a copy of the settlement journal from signed order terms and Stellar Testnet events. It explains each change and rechecks the export. Unknown transfers and conflicting rows stop recovery. The shop must still check the current order before a human review. SSA never ships an order.
 
-Open [WC-11 in the browser](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/#case25) without a wallet. To run locally with Node 24 and pnpm 10.12.4, use the repository root.
+## How to run
+
+Use Node 24, pnpm 10.12.4 and Python 3. No environment variables, wallet or private keys are required for the browser exercise. Run from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm jury:stage fixtures/recorded/jury-shop output/jury
-python3 -m http.server 8080 --bind 127.0.0.1 --directory output/jury
+pnpm jury:stage fixtures/recorded/jury-shop output/jury26 && python3 -m http.server 8080 --bind 127.0.0.1 --directory output/jury26
 ```
 
-Open [WC-11](http://127.0.0.1:8080/index.html#case25). Swap the order IDs, restore the signed copy, then simulate cancellation. Save the evidence and inspect the [settlement transaction](https://stellar.expert/explorer/testnet/tx/6bcc0b0d9ef6d83632610e614a47bdc601ce495e8e234d6b7cef0c732d8ebedc). No wallet required. The [registry tool](http://127.0.0.1:8080/store.html) accepts a [CSV](fixtures/recorded/jury-shop/registry25.csv) and [detached proof](fixtures/recorded/jury-shop/signature25.json). Change one order label to invalidate the entire binding.
+Open [the recovery desk](http://127.0.0.1:8080/). Run the recovery and inspect four changes. Repair the copy. Save the CSV and open it again under **Break the records yourself**. Expect zero changes. Load the empty journal to recover all 205 entries, or try conflicting amounts to see a hold. Input stays in the browser.
+
+## Follow one buyer
+
+The [SDF Test Anchor deposit](https://stellar.expert/explorer/testnet/tx/d73279d4f6794e2763084646f861dff46d270a57927092bd130a21b791ce9158) credited a fresh buyer with 1.8 Testnet USDC. The shop [committed the signed register](https://stellar.expert/explorer/testnet/tx/a22eba52fa52c802d0805942e368757f1b1ec49c710a8d753b139ecb1e77ad47) before the [first purchase](https://stellar.expert/explorer/testnet/tx/b551ef3677257cdf6e17909983613b62a468e9bc86d3c45c454dcb4319238dbc). The buyer spent 1 on WC-13 and had 0.8 left. In the [settlement batch](https://stellar.expert/explorer/testnet/tx/c3e4b5cee8a053d2e22883488c47303334f3f92831e0bcb5b88b207e7992354e), event 2 belongs to WC-13 and event 0 belongs to WC-11. Both paid the shop 1 USDC.
+
+Testnet contract `CD4TMD7EQ6YRQYNNS43XQNMTBOHCMRSL2PUYGJLKLCDY7BH3YKENRQQO`. The shop window covers ledgers 6442603 through 6442667. The earlier deposit is separate from sales.
 
 ## Verify the evidence
 
 ```sh
-node tools/jury-demo/verify25.mjs fixtures/recorded/jury-shop/shop25.json.gz
-node tools/jury-demo/verify25.mjs fixtures/recorded/jury-shop/shop25.json.gz --online
+node tools/jury-demo/verify26.mjs fixtures/recorded/jury-shop/shop26.json.gz
+node tools/jury-demo/verify26.mjs fixtures/recorded/jury-shop/shop26.json.gz --online
 ```
 
-The first command checks the pinned exercise offline. The second reads Stellar Testnet while RPC history lasts. Both leave the order on hold. The 2.5 shop recorded [the signed registry hash](https://stellar.expert/explorer/testnet/tx/5409a4ab298bcb9780131c8e4f04b01b9ec4701ea8e514c74bd50a12e4c49e0e) in ledger 6440955. The first customer payment followed in ledger 6440963. Five buyers deposited 8.5 Testnet USDC across 10 orders. Four settlements sent 4 to the merchant. Five partial returns and one full return sent 4.5 back.
+The first command checks the pinned archive offline. The second also reads Stellar Testnet while RPC history lasts. Both report HOLD because a historical exercise cannot authorize a new review. The SDF quote and WooCommerce records are observations. Add `--input broken.csv --output new.csv` to check a journal for this shop and write a separate copy. Use a new output path.
 
-In a local WooCommerce instance, a cancellation invalidated the WC-11 ticket. Two shop managers raced on WC-13. One review note survived a restart and a retry. The HPOS replay used a fresh simulated lease in a second store. Only a fresh shop check can issue a review ticket. SSA never ships an order.
+## Rehearse in WooCommerce
 
-## Separate SDF Test Anchor run
+With Docker Compose, curl and unzip installed, run the following from the same checkout. The sandbox downloads WooCommerce 11.4.1 and uses temporary containers. Use new output directories for each run.
 
-The [recorded SEP-24 observation](fixtures/recorded/jury-shop/anchor25.json) moved from incomplete to completed. The test form showed a 2 USD input and a 0.2 USD fee. Stellar recorded a [1.8 USDC transfer](https://stellar.expert/explorer/testnet/tx/63bae7dd6f773caaf78e8c2ba779aa7ad38ab53b702590b26b7024df49f57b33). Run `node tools/testnet-demo/src/anchor25.mjs --reread fixtures/recorded/jury-shop/anchor25.json` for fresh Horizon and RPC reads. The provider status and fee are snapshots. This separate deposit has no connection to the shop balance.
+```sh
+sh tools/woocommerce/sandbox.sh "$PWD/output/standard26" --recovery
+SSA_HPOS=1 sh tools/woocommerce/sandbox.sh "$PWD/output/hpos26" --recovery
+```
 
-## What has been measured
+Each shop imports the repaired windows twice and uses a separate simulated review lease. Two automated managers race to confirm WC-13. One note should survive a restart and retry. A cancellation or a partial accounting refund after ticket creation must prevent review. There is no live checkout or payment submission in these commands.
 
-In 40 internal synthetic pairs, SSA and authenticated Versioned replay each made zero unsafe decisions. Plain Versioned replay made 28 in 80 decisions. This is a tie between methods with the same trust checks. An independent operator study is pending. No production or demand claim.
+## What was measured
 
-[Procedure and limitations](tools/jury-demo/validation25.md) · [Preregistered protocol](tools/jury-demo/protocol-25.md) · [Earlier studies and setup](RESEARCH.md) · [Public 2.4 release](https://github.com/Irine7/ssa/releases/tag/v2.4.0-hackathon) · [Copyright](COPYRIGHT.md) · [Notices](THIRD_PARTY_NOTICES.md)
+Run `node tools/jury-demo/study26.mjs output/recovery-results.json` with a new filename after staging. In 1,000 internal faults, SSA and authenticated replay each restored 800 journals exactly and withheld 200. Both retained all 100 additional clean controls. The trials reuse one captured shop. No independent adoption or time savings were measured.
+
+[Evidence and limits](CLAIMS.md) · [Study protocol](tools/jury-demo/protocol-26.md) · [Earlier research](RESEARCH.md) · [Previous release 2.5](https://github.com/Irine7/ssa/releases/tag/v2.5.0-hackathon) · [Copyright](COPYRIGHT.md) · [Notices](THIRD_PARTY_NOTICES.md)
+
+AI assistance included code, tests, documentation and demo narration. See the [CI workflow](.github/workflows/ci.yml) for reproducibility checks.

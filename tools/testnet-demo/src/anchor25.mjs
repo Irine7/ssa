@@ -43,8 +43,10 @@ async function compare(observation){
   const verified={...observation,payments,receipt,readAt:new Date().toISOString()};
   return {...verified,verdict:checkSdf25(verified)};
 }
-async function run(){
-  const [mode,file]=process.argv.slice(2);
+import {pathToFileURL} from "node:url";
+import {createInterface} from "node:readline/promises";
+
+export async function runAnchor(mode,file,buyer){
   if(mode==="--reread"){
     const saved=JSON.parse(readFileSync(file));
     check(checkSdf25(saved)==="MATCH");
@@ -61,13 +63,15 @@ async function run(){
   console.log("Verified Testnet deposit metadata");
   if(mode!=="--deposit"||!file)return;
   stage="fund temporary account";
-  const user=Keypair.random(),account=user.publicKey();
+  const user=buyer??Keypair.random(),account=user.publicKey();
   check((await json(horizon+"/")).network_passphrase===Networks.TESTNET);
-  const funding=await get("https://friendbot.stellar.org/?addr="+account);
-  await funding.body?.cancel();
+  if(!buyer){
+    const funding=await get("https://friendbot.stellar.org/?addr="+account);
+    await funding.body?.cancel();
+  }
   const server=new Horizon.Server(horizon);
   const trust=new TransactionBuilder(await server.loadAccount(account),{fee:"1000",networkPassphrase:Networks.TESTNET})
-    .addOperation(Operation.changeTrust({asset:circle,limit:"10"})).setTimeout(120).build();
+    .addOperation(Operation.changeTrust({asset:circle,limit:buyer?"50":"10"})).setTimeout(120).build();
   trust.sign(user);await server.submitTransaction(trust);
   stage="SEP-10";
   const challenge=await json(host+"/auth?account="+account);
@@ -94,18 +98,39 @@ async function run(){
   check(before.status!=="completed");
   stage="interactive test form";
   const {chromium}=await import("@playwright/test");
-  const browser=await chromium.launch({channel:"chrome",headless:false});
+  const browser=await chromium.launch({channel:"chrome",headless:Boolean(buyer)});
   try{
     const page=await browser.newPage();
     await page.route("**/*",route=>[host,formOrigin,referenceApi].includes(new URL(route.request().url()).origin)?route.continue():route.abort());
     await page.goto(url,{waitUntil:"domcontentloaded",timeout:60000});
     console.log("Use only test controls. Stop if real identity or credentials are required.");
     let quote;
+    let prompt=buyer?createInterface({input:process.stdin,output:process.stdout}):null;
+    try{
     for(let i=0;i<60&&!page.isClosed();i++){
       await new Promise(resolve=>setTimeout(resolve,3000));
       const body=await page.locator("body").innerText();
       if(body.includes(id)&&/SEND AMOUNT\s+2 USD\s+RECEIVE AMOUNT\s+1\.8 USDC\s+FEE AMOUNT\s+0\.2 USD/i.test(body)){
         quote={source:"SDF_REFERENCE_UI",input:"2 USD",output:"1.8 USDC",fee:"0.2 USD"};
+      }
+      if(prompt){
+        const buttons=page.locator("button:visible,input[type=submit]:visible");
+        const labels=await buttons.evaluateAll(list=>list.map(b=>(b.innerText||b.value).trim()));
+        const fields=page.locator("input:visible:not([type=submit]),select:visible");
+        const names=await fields.evaluateAll(list=>list.map(b=>b.name));
+        check(labels.every(t=>t.length<56));
+        if(names.join()==="amount,name,surname,email"&&labels.includes("Submit")&&i===0){
+          for(const [j,value] of ["2","Test","Sandbox","test@example.com"].entries())await fields.nth(j).fill(value);
+          await buttons.nth(labels.indexOf("Submit")).click({timeout:8000});
+          continue;
+        }
+        check(!names.length);
+        console.log("Sandbox buttons",labels,"quote",Boolean(quote));
+        const choice=await prompt.question("Test button number (0-based), wait, poll or stop: ");
+        if(choice==="stop")throw Error("Stopped");
+        if(/^[0-9]$/.test(choice))await buttons.nth(Number(choice)).click({timeout:8000});
+        if(choice!=="poll")continue;
+        prompt.close();prompt=null;
       }
       const report=await observe();
       if(report.status!=="completed")continue;
@@ -115,6 +140,7 @@ async function run(){
       console.log(comparison.verdict);check(comparison.verdict==="MATCH");return;
     }
     throw Error("Incomplete");
+    }finally{prompt?.close();}
   }finally{await browser.close();}
 }
-run().catch(()=>{console.error("HOLD. Incomplete at",stage);process.exitCode=1;});
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)runAnchor(...process.argv.slice(2,4)).catch(()=>{console.error("HOLD. Incomplete at",stage);process.exitCode=1;});

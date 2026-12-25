@@ -703,3 +703,47 @@ test("2.5 wrong order, signed restore and stale approval remain on hold",async({
     }
   }
 });
+
+test("2.6 recover a balanced journal, check all 205 events and hold unknown evidence",async({page})=>{
+  await page.route("https://soroban-testnet.stellar.org/**",route=>route.abort());
+  await page.goto(base+"index.html#recovery26");
+  const next=page.locator("#next26");
+  await expect(next).toBeEnabled({timeout:15000});
+  await expect(page.locator("#delta26")).toHaveText("0");
+  await next.click();
+  await expect(page.locator("#rows26 .row26")).toHaveCount(4);
+  await next.click();
+  await expect(page.locator("#notice26")).toContainText("205 events");
+  const file=page.waitForEvent("download");
+  await page.locator("#copy26").click();
+  const result=await file;
+  expect(result.suggestedFilename()).toBe("SSA-repaired.csv");
+  await next.click();
+  await expect(page.locator("#rows26")).toContainText("REVIEWED");
+  await page.locator("#live26").click();
+  await expect(page.locator("#notice26")).toContainText("HOLD");
+  await page.locator("#break26").click();
+  await page.locator("#upload26").setInputFiles(await result.path());
+  await expect(page.locator("#heading26")).toHaveText("0 changes proposed");
+  for(const [mode,expected] of [["erase","205 changes"],["conflict","Review required"]] as const){
+    await page.locator("#break26").click();
+    await page.locator("#fault26").selectOption(mode);
+    await page.locator("#load26").click();
+    await page.locator("#inspect26").click();
+    await expect(page.locator("#heading26")).toContainText(expected);
+  }
+  await expect(page.locator("#copy26")).toBeHidden();
+  await page.locator("#break26").click();
+  await page.locator("#csv26").fill("not a journal");
+  await page.locator("#inspect26").click();
+  await expect(page.locator("#error26")).toContainText("CSV header");
+  await expect(page.locator("#live26")).toBeDisabled();
+  await expect(page.locator("#proof26")).toBeHidden();
+  await expect(page.locator("#rows26")).toBeEmpty();
+  await expect(next).toHaveText("Reset example");
+  await next.click();
+  await expect(page.locator("#live26")).toBeEnabled();
+  await expect(page.locator("#delta26")).toHaveText("0");
+  await expect(next).toHaveText("Run the 60-second recovery");
+  await expect(next).toBeEnabled();
+});

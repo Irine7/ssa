@@ -1,0 +1,15 @@
+{
+  "network": "PUBLIC_READ_ONLY",
+  "endpoint": "https://mainnet.sorobanrpc.com",
+  "contract": "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+  "start": 66188946,
+  "endExclusive": 66189046,
+  "events": 2483,
+  "uniqueHashes": 1413,
+  "uniqueOperations": 1535,
+  "sha256": "8d4aa64d0016da8d99f4e2c1e28c3342882dbe69e19057092b150c2e06acf0e7",
+  "multiEventOperations": 655,
+  "accountTransactionPairs": 3630,
+  "twoWay": 624,
+  "offsetToZero": 404
+}

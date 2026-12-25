@@ -1,0 +1,127 @@
+{
+  "seed": 2601,
+  "injected": 1000,
+  "clean": 100,
+  "groups": {
+    "missing": {
+      "cases": 100,
+      "totals": 100,
+      "hash": 58,
+      "transfers": 100,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "duplicate": {
+      "cases": 100,
+      "totals": 100,
+      "hash": 29,
+      "transfers": 100,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "swap": {
+      "cases": 100,
+      "totals": 0,
+      "hash": 22,
+      "transfers": 0,
+      "binding": 100,
+      "full": 100,
+      "ssa": 100
+    },
+    "refund": {
+      "cases": 100,
+      "totals": 100,
+      "hash": 100,
+      "transfers": 100,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "partial": {
+      "cases": 100,
+      "totals": 100,
+      "hash": 100,
+      "transfers": 100,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "batch": {
+      "cases": 100,
+      "totals": 0,
+      "hash": 33,
+      "transfers": 0,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "stale": {
+      "cases": 100,
+      "totals": 0,
+      "hash": 0,
+      "transfers": 0,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "conflict": {
+      "cases": 100,
+      "totals": 100,
+      "hash": 100,
+      "transfers": 100,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "restart": {
+      "cases": 100,
+      "totals": 100,
+      "hash": 100,
+      "transfers": 100,
+      "binding": 0,
+      "full": 100,
+      "ssa": 100
+    },
+    "compound": {
+      "cases": 100,
+      "totals": 98,
+      "hash": 100,
+      "transfers": 100,
+      "binding": 100,
+      "full": 100,
+      "ssa": 100
+    },
+    "clean": {
+      "cases": 100,
+      "totals": 0,
+      "hash": 100,
+      "transfers": 0,
+      "binding": 0,
+      "full": 0,
+      "ssa": 0
+    }
+  },
+  "sample": "a31281ac4da9f94354fcd54146335377ac36a75a2b0eca2c66f9b9884e56e3c7",
+  "ssa": {
+    "exact": 900,
+    "wrong": 0,
+    "unresolved": 200,
+    "unsafeCopies": 0
+  },
+  "authenticated": {
+    "exact": 900,
+    "wrong": 0,
+    "unresolved": 200,
+    "unsafeCopies": 0
+  },
+  "ssaUs": [
+    465,
+    590
+  ],
+  "replayUs": [
+    164,
+    206
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "source": "https://horizon.stellar.org/",
+  "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "pages": 5,
+  "windows": [
+    {
+      "start": 66188041,
+      "records": 1000,
+      "xlm": {
+        "direct": 52,
+        "firstPage": 17,
+        "hashExtras": 7,
+        "repeated": 2,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 88,
+        "firstPage": 20,
+        "hashExtras": 13,
+        "repeated": 4,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 196,
+        "firstPage": 46,
+        "hashExtras": 56,
+        "repeated": 9,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-25T20:47:30Z",
+      "last": "2026-12-25T20:49:20Z",
+      "cursor": "284275565970960385",
+      "sha256": "769acb8a57aec60e15a629fd0825fdfd1d0520917c7a690f8c95a4ffecc390e6"
+    }
+  ]
+}

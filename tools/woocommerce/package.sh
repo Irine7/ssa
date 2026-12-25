@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-mkdir -p ../../output/playwright/ssa25
-out="$PWD/../../output/playwright/ssa25/ssa-settlement.zip"
+mkdir -p ../../output/playwright/ssa26
+out="$PWD/../../output/playwright/ssa26/ssa-settlement.zip"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir "$work/ssa-settlement"

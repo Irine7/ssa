@@ -74,6 +74,10 @@ if ($ssa_action==='guard24'){
       case 'refresh':
         try{SSA_Settlement::attest($order,$order->get_meta('_ssa_w_window'),$ssa_input['until'],$ssa_input['proof']);reply(true);}
         catch(RuntimeException $e){reply(false);}
+      case 'partial-refund':
+        $refund=wc_create_refund(['order_id'=>$id,'amount'=>'0.25','refund_payment'=>false,'restock_items'=>false]);
+        if(is_wp_error($refund))throw new RuntimeException('Local refund failed');
+        reply(['state'=>'REFUNDED_LOCALLY']);
       case 'cancel': $order->update_status('cancelled');reply(true);
       case 'amount': $order->set_total('3.00');$order->save();reply(true);
       case 'address': $order->set_shipping_city('Example');$order->save();reply(true);
