@@ -2,13 +2,10 @@
 @font-face { font-family: Barlow; src: url(medium.woff2); font-weight: 500; font-display: swap; }
 @font-face { font-family: Barlow; src: url(semibold.woff2); font-weight: 600 800; font-display: swap; }
 .ssa-wordmark {
-  display: block; position: relative; overflow: hidden;
-  width: var(--wordmark-width, 110px); aspect-ratio: 23 / 12;
-  border-radius: 6px; background: #14141e;
+  display: block; width: var(--wordmark-width, 110px); height: auto; background: transparent;
 }
-.ssa-wordmark img {
-  /* Frame the lettering and check mark within the source image. */
-  position: absolute; width: 133.6%; max-width: none; height: auto; top: -33.3%; left: -21.3%;
+:root[data-theme="light"] .ssa-wordmark {
+  filter: brightness(.4) saturate(1.25);
 }
 :root {
   color-scheme: dark;

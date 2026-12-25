@@ -46,7 +46,7 @@ export function Workspace({ view }: { view: View }) {
   return <div className="shell">
     <aside className="rail">
       <Link href={href("/", runId)} className="brand" prefetch={prefetch}>
-        <span className="ssa-wordmark"><img src="/full-orbit/design/ssa-logo.png" alt="SSA" width="480" height="320" /></span>
+        <img className="ssa-wordmark" src="/full-orbit/design/ssa-wordmark.png" alt="SSA" width="480" height="248" />
       </Link>
       <button className="menu-toggle" type="button" aria-controls="workspace-nav" aria-expanded={menuOpen}
         aria-label="Workspace menu" onClick={() => setMenuOpen(!menuOpen)}>
