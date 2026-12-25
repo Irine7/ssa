@@ -19,15 +19,7 @@ export async function verifyMerchant(d){
     const {moves}=decodeReceipt(r);
     return {f:t.operations[0].func,moves,fee:t.fee};
   }
-  const upload=read("upload").f;
-  check(upload.type==="hostFunctionTypeUploadContractWasm" && hex(hash(upload.value))===pinned,"wasm");
-  const deploy=read("deploy").f;
-  check(deploy.type==="hostFunctionTypeCreateContractV2","deploy");
-  const v=deploy.value;
-  const p=xdr.HashIdPreimage.envelopeTypeContractId(new xdr.HashIdPreimageContractId({
-    networkId:hash(new TextEncoder().encode(Networks.TESTNET)),contractIdPreimage:v.contractIdPreimage}));
-  check(Address.contract(hash(p.toXdr())).toString()===contract && hex(v.executable.value.toBytes())===pinned &&
-    v.constructorArgs.map(a=>Address.fromScVal(a).toString()).join()===merchant+","+usdc,"constructor");
+  deployment(read,contract,merchant);
   read("merchant-trust");read("buyer-trust",source);read("fund",source);
   function call(label,method,ids){
     const {f,moves}=read(label);
@@ -97,4 +89,42 @@ export function stableMetadata(encoded){
     return new xdr.OperationMetaV2({...op,changes:groups.flat()});
   });
   return new xdr.TransactionMetaV4({...meta.value,operations,diagnosticEvents}).toXdr("base64");
+}
+
+function deployment(read,contract,merchant){
+  const upload=read("upload").f;
+  check(upload.type==="hostFunctionTypeUploadContractWasm" && hex(hash(upload.value))===pinned,"wasm");
+  const deploy=read("deploy").f;
+  check(deploy.type==="hostFunctionTypeCreateContractV2","deploy");
+  const v=deploy.value;
+  const p=xdr.HashIdPreimage.envelopeTypeContractId(new xdr.HashIdPreimageContractId({
+    networkId:hash(new TextEncoder().encode(Networks.TESTNET)),contractIdPreimage:v.contractIdPreimage}));
+  check(Address.contract(hash(p.toXdr())).toString()===contract && hex(v.executable.value.toBytes())===pinned &&
+    v.constructorArgs.map(a=>Address.fromScVal(a).toString()).join()===merchant+","+usdc,"constructor");
+}
+
+export function verifyRegistration(d){
+  check(d.network==="TESTNET" && d.asset===usdc && d.wasmHash===pinned,"network and code");
+  const registry=new Map(d.orders.map(o=>[o.id,o]));
+  check(registry.size===d.orders.length && d.first===d.journal.deploy.ledger,"registry");
+  function read(name){
+    const r=d.journal[name],{transaction:t,feeBump}=readAuditEnvelope(r.envelopeXdr);
+    decodeReceipt(r);
+    check(!feeBump && t.source===d.merchant && t.operations.length===1 && !t.operations[0].source &&
+      t.signatures.length===1 && Keypair.fromPublicKey(t.source).verify(t.hash(),t.signatures[0].signature.toBytes()),name);
+    return {f:t.operations[0].func};
+  }
+  deployment(read,d.contract,d.merchant);
+  for(const name of Object.keys(d.journal).filter(k=>k.startsWith("register-"))){
+    const {f}=read(name);
+    check(f.type==="hostFunctionTypeInvokeContract" && Address.fromScAddress(f.value.contractAddress).toString()===d.contract &&
+      f.value.functionName.toString()==="register_invoice" && f.value.args.length===3,name);
+    const [ids,payer,due]=f.value.args.map(a=>scValToNative(a));
+    for(const id of ids){
+      const o=registry.get(String(id));
+      check(o&&o.payer===payer&&o.due===String(due),"signed invoice terms");
+      registry.delete(String(id));
+    }
+  }
+  check(!registry.size,"missing registration");
 }

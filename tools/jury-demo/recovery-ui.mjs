@@ -1,11 +1,12 @@
-import {movementRecords,recover,compareArchive,online} from "../../packages/stellar/src/recover.mjs";
+import {verifyWindow} from "../../packages/stellar/src/history24.mjs";
+import {movementRecords,recover,compareArchive} from "../../packages/stellar/src/recover.mjs";
 import {reportFor,review} from "./settlement.mjs";
 import {download} from "./report.mjs";
 
 const el=id=>document.getElementById(id);
 const status=text=>el("recovery-status").textContent=text;
 const cards=[...el("pair").children];
-const controls=["guide23","settlement","damage","erase","rebuild","confirm-rpc","export-book"];
+const controls=["expired24","guide23","settlement","damage","erase","rebuild","confirm-rpc","export-book"];
 let book=[],report=[],history=[],data,complete=false,live=false,failed=false;
 function busy(locked){
   for(const id of controls)el(id).disabled=locked;
@@ -83,19 +84,37 @@ el("rebuild").onclick=async()=>{
     render("50 of 50 restored from recorded Testnet evidence. 75 deposits, 49 settlements, 1 refund. Duplicate deliveries ignored.");
   }catch{render("Recovery failed. Hold all orders.");}finally{busy(false);}
 };
-el("confirm-rpc").onclick=async()=>{
+let conflict=false;
+el("expired24").onclick=el("confirm-rpc").onclick=async event=>{
+  const simulate=event.currentTarget.id==="expired24";
+  el("history-export").hidden=true;
+  if(conflict && simulate)return status("Conflict. Retry live verification. All decisions blocked.");
   const importWasComplete=complete;
   busy(true);complete=false;live=false;failed=false;
   render("Checking incoming and outgoing transfers on Stellar Testnet…");
   try{
-    const result=await online(data,n=>status("Testnet · "+n+" of 96 transactions checked…"));
+    const result=await verifyWindow(data,n=>status("Testnet · "+n+" of 96 transactions checked…"),simulate);
+    if(result.mode!=="LIVE"){
+      if(conflict)throw Error("Previous unresolved conflict");
+      failed=true;complete=importWasComplete;render();
+      el("history-export").hidden=false;
+      el("history-export").onclick=()=>download("ssa-history.csv","mode,practice,matched_transactions,complete,decision",[[result.mode,simulate,result.checked,false,"HOLD"]]);
+      el("proof-mode").textContent=result.mode==="HISTORICAL"?"Historical · Horizon":"Offline only";
+      status((simulate?"Practice expiry. ":"")+(result.mode==="HISTORICAL"?"96 envelopes and results plus refund effects matched Horizon. ":"Horizon unavailable after "+result.checked+" matches. Signed archive only. ")+
+        "No proof of complete coverage. Hold all orders. Reload for separate recorded replay.");
+      return;
+    }
+    conflict=false;
     const lost=!book.length;
     book=result.rows;live=true;
     if(lost){repair();setLost(false);}
     else complete=importWasComplete;
     render("Testnet matched 96 transactions and 125 events. "+(complete?"Review the order decisions above.":"Report window still incomplete."));
-  }catch{
-    complete=importWasComplete;failed=true;render();
+  }catch(error){
+    const unavailable=["PROVIDER_UNAVAILABLE","RATE_LIMITED","TIME_LIMIT","HISTORY_UNAVAILABLE"].includes(error.code);
+    conflict=conflict||!unavailable;complete=importWasComplete;failed=true;render();
+    if(conflict)status("Conflict or invalid proof. Hold all orders. Retry live verification.");
+    else status("Live verification unavailable. Hold all orders. Try the historical check or reload for offline review.");
   }finally{busy(false);}
 };
 el("export-book").onclick=()=>download("ssa-recovered.csv","source,order,received_units,exit,exit_hash,event,report_match,review",

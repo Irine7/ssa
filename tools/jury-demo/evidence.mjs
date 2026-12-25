@@ -196,3 +196,7 @@ render("publicRows","public23.json",({windows})=>{
 for(const [key,name] of [["circle","Circle USDC"],["xlm","XLM"]]){
   render(key+"23",key+".json",r=>[name+" · Separate 100-ledger sample. "+r.events+" transfers, "+r.multiEventOperations+" operations with multiple transfers. Of "+r.accountTransactionPairs+" account and transaction pairs, "+r.twoWay+" moved funds both ways and "+r.offsetToZero+" netted to zero."]);
 }
+render("results24","study24.json",({stats})=>{
+  const names=["Incoming total","Deposit hash","Deposit event","Full replay","Incremental","SSA 2.3","Versioned replay","SSA 2.4"];
+  return Object.values(stats).map((r,i)=>factRow([names[i],r.correct,r.unsafe,r.holds,r.duplicates,r.p50us.toFixed(2),r.p95us.toFixed(2)]));
+});

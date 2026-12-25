@@ -5,8 +5,8 @@ import {join} from "node:path";
 const dir=process.argv[2];
 if(!dir)throw Error("Supply an output directory");
 await mkdir(dir,{recursive:true});
-const {metafile}=await build({entryPoints:["tools/jury-demo/verify-ssa.mjs"],platform:"node",target:"node24",
-  bundle:true,format:"esm",outfile:join(dir,"verify-ssa.mjs"),metafile:true,
+const {metafile}=await build({entryPoints:["tools/jury-demo/verify-ssa.mjs","tools/jury-demo/verify24.mjs"],platform:"node",target:"node24",
+  bundle:true,format:"esm",outdir:dir,outExtension:{".js":".mjs"},metafile:true,
   banner:{js:'import {createRequire as makeRequire} from "node:module";const require=makeRequire(import.meta.url);'}});
 const packages=new Set();
 for(const path of Object.keys(metafile.inputs)){
@@ -23,14 +23,20 @@ for(const root of packages){
 }
 await writeFile(join(dir,"DEPENDENCIES.txt"),notices.join("\n\n"));
 await copyFile("fixtures/recorded/jury-shop/merchant.json.gz",join(dir,"merchant.json.gz"));
+await copyFile("fixtures/recorded/jury-shop/store24.json.gz",join(dir,"store24.json.gz"));
 await copyFile("COPYRIGHT.md",join(dir,"COPYRIGHT.md"));
-await writeFile(join(dir,"RUN.txt"),`SSA 2.3 | Node 24.19, no installation of packages needed.
+await writeFile(join(dir,"RUN.txt"),`SSA 2.4 | Node 24.19, no installation of packages needed.
 Unzip and run inside this directory:
 node verify-ssa.mjs merchant.json.gz
 node verify-ssa.mjs merchant.json.gz --online
+node verify-ssa.mjs merchant.json.gz --historical
+node verify24.mjs store24.json.gz
+node verify24.mjs store24.json.gz --online
 
 The first command verifies the pinned archive, signatures and internal consistency.
 The second also discovers USDC movements on Stellar Testnet and checks all 96 receipts.
+The third reads saved hashes via Horizon and checks the refund effects, without proving complete coverage.
+The last two check the five-buyer Testnet run and optionally discover movement transactions via RPC.
 History may expire. An unavailable online check is inconclusive. The store records
 are local observations. No private keys, signing or submission.
 `);

@@ -109,7 +109,14 @@ async function loadAccount(g: string) {
 
 async function fund(g: string) {
   stage = "Friendbot";
-  await request(friendbot + "/?addr=" + g);
+  if(process.env.SSA_SHOP24==="1"){
+    // Friendbot can confirm after the response deadline. Poll the same account, never fund twice.
+    try{
+      const response=await fetch(friendbot+"/?addr="+g,{redirect:"error",signal:AbortSignal.timeout(45000)});
+      await response.body?.cancel();
+      if(!response.ok)console.warn("Friendbot HTTP",response.status);
+    }catch{console.warn("Checking account after a lost Friendbot response");}
+  }else await request(friendbot + "/?addr=" + g);
   return loadAccount(g);
 }
 

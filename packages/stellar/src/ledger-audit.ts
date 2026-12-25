@@ -6,9 +6,9 @@ const pageLimit = 100;
 type Reason = "CONTRACT_UNVERIFIED" | "ANCHOR_MISMATCH" | "HISTORY_UNAVAILABLE" | "NETWORK_MISMATCH" |
   "PROVIDER_UNAVAILABLE" | "RATE_LIMITED" | "TIME_LIMIT" | "SIZE_LIMIT" | "REQUEST_LIMIT" |
   "TRANSACTION_LIMIT" | "LEDGER_GAP" | "TRANSACTION_GAP" | "CURSOR_STALLED" | "TRANSACTION_CONFLICT";
-type Method = "getNetwork" | "getLatestLedger" | "getLedgers" | "getTransactions" | "getTransaction" | "getEvents";
+type Method = "getHealth" | "getNetwork" | "getLatestLedger" | "getLedgers" | "getTransactions" | "getTransaction" | "getEvents";
 export type AuditCapture = { method: Method; params?: object; status: number; body: string };
-export type Limits = { ledgers: number; transactions: number; requests: number; milliseconds: number; networkBytes: number };
+export type Limits = { requestMilliseconds?: number; ledgers: number; transactions: number; requests: number; milliseconds: number; networkBytes: number };
 type Anchor = { sequence: number; hash: string; closedAt: string };
 type Window = { fromLedger: Anchor; toLedger: Anchor };
 
@@ -64,7 +64,7 @@ export function auditRpc(limits: Limits, transport: typeof fetch = fetch, captur
     ensureTime();
     require(requests < limits.requests, "REQUEST_LIMIT");
     const id = ++requests;
-    const signal = AbortSignal.any([deadline, AbortSignal.timeout(8_000)]);
+    const signal = AbortSignal.any([deadline, AbortSignal.timeout(limits.requestMilliseconds ?? 8_000)]);
     try {
       const response = await transport(provider, {
         method: "POST", headers: { "content-type": "application/json" }, redirect: "error", signal,

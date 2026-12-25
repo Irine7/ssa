@@ -12,10 +12,10 @@ export function shop<T>(action:string,contract:string,fields:object={}):T{
   if(!result)throw Error("NO_WOO_RESPONSE");
   return JSON.parse(result.slice(11));
 }
-export async function invoices(contract:string,count=20){
+export async function invoices(contract:string,count=20,varied=false){
   for(const action of ["install","activate","plugin"])
-    assert.deepEqual(Object.values(shop<object>(action,contract)),[true]);
-  const refs=shop<{text:string;digest:string}[]>("new-invoices",contract,{count});
+    assert.deepEqual(Object.values(shop<object>(action,contract,{hpos:process.env.SSA_HPOS==="1"})),[true]);
+  const refs=shop<{text:string;digest:string}[]>("new-invoices",contract,{count,varied});
   assert.equal(refs.length,count);
   return Promise.all(refs.map(async ({text,digest})=>{
     const {order,address,due}=await wooDestination(text,digest);

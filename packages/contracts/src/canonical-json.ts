@@ -10,7 +10,13 @@ export function parseEvidenceJson(raw: string, maxDepth = Infinity): unknown {
   const parsed: unknown = JSON.parse(raw);
   // JSON.parse collapses repeated keys. JCS requires unique keys in the input.
   let serializedKeys = 0;
-  for (const token of raw.matchAll(/"(?:[^"\\]|\\.)*"(\s*:)?/gs)) if (token[1]) serializedKeys++;
+  // Count separators in valid JSON without a regex over multi-megabyte XDR strings.
+  let quoted = false;
+  for (let i = 0; i < raw.length; i++) {
+    if (quoted && raw[i] === "\\") i++;
+    else if (raw[i] === '"') quoted = !quoted;
+    else if (!quoted && raw[i] === ":") serializedKeys++;
+  }
   let parsedKeys = 0;
   const pending = [{ node: parsed, depth: 0 }];
   while (pending.length) {

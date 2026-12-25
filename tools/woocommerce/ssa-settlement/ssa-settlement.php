@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 2.2.0
+ * Version: 2.4.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
@@ -10,18 +10,21 @@ defined('ABSPATH') || exit;
 require_once __DIR__.'/automatic.php';
 require_once __DIR__.'/journal.php';
 require_once __DIR__.'/bell.php';
+require_once __DIR__.'/guard.php';
 register_activation_hook(__FILE__,static function(){
     if(get_option(SSA_Settlement::WATCH,[]) && !wp_next_scheduled(SSA_Settlement::JOB))
         wp_schedule_event(time()+60,'hourly',SSA_Settlement::JOB);
 });
 register_deactivation_hook(__FILE__,static function(){ wp_clear_scheduled_hook(SSA_Settlement::JOB); });
 final class SSA_Settlement {
-    use SSA_Automatic, SSA_Journal, SSA_Bell;
+    use SSA_Automatic, SSA_Journal, SSA_Bell, SSA_Guard;
     const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
     const HISTORY = '_ssa_testnet_history';
     const ROUTE = '_ssa_testnet_route';
     static function boot() {
         self::automation();
+        add_action('admin_post_ssa_guard',[self::class,'guard_post']);
+        add_action('woocommerce_before_order_object_save',[self::class,'guard_revision']);
         add_action('admin_post_ssa_journal',[self::class,'journal_post']);
         add_action('before_woocommerce_init', static function () {
             if (class_exists('Automattic\WooCommerce\Utilities\FeaturesUtil')) {
@@ -84,6 +87,7 @@ final class SSA_Settlement {
             echo '<p>'.esc_html(($window['release']??'Deposit only').' · '.($window['closeHash']??'No settlement receipt')).'</p>';
             echo '<p>Historical Testnet window. Never sum with Classic. Review before shipping.</p>';
         }
+        if($window)self::guard_form($order);
         self::controls($order);
         self::journal_form($order);
         $route = $order->get_meta(self::ROUTE);

@@ -13,7 +13,7 @@ const id=(s:string)=>nativeToScVal(BigInt(s),{type:"u64"});
 const ids=(rows:{id:string}[])=>xdr.ScVal.scvVec(rows.map(o=>id(o.id)));
 const wait=(n:number)=>new Promise(resolve=>setTimeout(resolve,n));
 async function retry<T>(read:()=>Promise<T>){
-  for(let n=0;;n++)try{return await read();}catch(e){if(n>=3)throw e;await wait(1200*(n+1));}
+  for(let n=0;;n++)try{return await read();}catch(e){if(n>=(process.env.SSA_SHOP24==="1"?12:3))throw e;await wait(Math.min(6000,1200*(n+1)));}
 }
 export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
   const wasm=await readFile(process.env.SSA_MERCHANT_WASM!);
@@ -27,6 +27,7 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
   const journal:Record<string,Receipt>={};
   const guard:{id:string;hash:string;fee:string;part:number;simulation:number}[]=[];
   async function send(label:string,user:Keypair,op:ReturnType<typeof Operation.payment>,invoice?:Omit<Policy,"sequence"|"now"|"maxFee">){
+    if(process.env.SSA_SHOP24==="1")console.log("Preparing",label);
     const account=await retry(()=>server.getAccount(user.publicKey()));
     const sequence=account.sequenceNumber();
     const raw=new TransactionBuilder(account,{fee:"1000",networkPassphrase:network}).addOperation(op).setTimeout(300).build();
@@ -70,6 +71,63 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
   });
   const contract=new Contract(result);
   console.log("Merchant contract",result);
+  if(process.env.SSA_SHOP24==="1"){
+    const buyers=[buyer,...Array.from({length:4},()=>Keypair.random())];
+    const size=process.env.SSA_COMPACT==="1"?2:20;
+    const count=size*buyers.length;
+    const orders=(await invoices(result,count,true)).map((o,i)=>({...o,payer:buyers[Math.floor(i/size)]!.publicKey()}));
+    assert(orders.every((o,i)=>o.due===((size===2?i<8:i%20<10)?"10000000":"20000000")));
+    await writePublicFixture(new URL("orders.json",output),{merchant,contract:result,orders});
+    for(const user of buyers.slice(1))await fund(user.publicKey());
+    await send("merchant-trust",owner,Operation.changeTrust({asset:circle}));
+    const windows=orders.map(o=>({...o,merchant,network:"TESTNET",start:deploy.ledger,end:deploy.ledger,events:{} as Record<string,string>,
+      release:"",closeHash:""}));
+    for(let i=0;i<count;i+=Math.min(10,size)){
+      const o=orders[i]!;
+      await send("register-"+i,owner,contract.call("register_invoice",ids(orders.slice(i,i+Math.min(10,size))),
+        address(o.payer),nativeToScVal(BigInt(o.due),{type:"i128"})));
+    }
+    await Promise.all(buyers.map(async(user,n)=>{
+      const payer=user.publicKey();
+      await send("trust-"+n,user,Operation.changeTrust({asset:circle}));
+      await send("fund-"+n,user,Operation.pathPaymentStrictReceive({sendAsset:Asset.native(),sendMax:"70",
+        destination:payer,destAsset:circle,destAmount:size===2?(n===4?"3.5":"1.5"):"29.5"}));
+      for(let j=0;j<size;j++){
+        const i=n*size+j,o=orders[i]!;
+        const parts=j===0?["5000000"]:j===1?["4000000",String(BigInt(o.due)-4000000n)]:[o.due];
+        let paid=0n;
+        for(const [part,instalment] of parts.entries()){
+          const terms={source:payer,id:o.id,recipient:result,due:o.due,paid:String(paid),instalment,part,rail:"MERCHANT" as const};
+          const r=await send("pay-"+i+"-"+part,user,merchantCall(terms),terms);
+          const m=decodeReceipt(r).moves[0]!;
+          assert(m.source===payer&&m.destination===result&&m.units===instalment&&m.muxedId===o.id&&m.contract===usdc);
+          windows[i]!.events[r.txHash+"#0#"+m.eventIndex]=m.units;
+          paid+=BigInt(instalment);
+        }
+      }
+    }));
+    for(const [i,w] of windows.entries())if(i%size===0||i===count-1){
+      const r=await send("refund-"+i,owner,contract.call("refund",id(w.id)));
+      w.release="REFUNDED";w.closeHash=r.txHash;
+    }
+    const ready=windows.filter(w=>!w.release);
+    for(let i=0;i<ready.length;i+=5){
+      const batch=ready.slice(i,i+5);
+      const r=await send("settle-"+i,owner,contract.call("settle_batch",ids(batch)));
+      for(const w of batch){w.release="SETTLED";w.closeHash=r.txHash;}
+    }
+    const last=Math.max(...Object.values(journal).map(r=>r.ledger));
+    for(const w of windows)w.end=last;
+    await writePublicFixture(new URL("windows.json",output),windows);
+    const read=()=>shop<{result:string;release:string;status:string;paid:boolean}[]>("store-windows",result,{windows});
+    const states=read();
+    assert(states.length===count&&states.every((s,i)=>s.status==="pending"&&!s.paid&&s.release===windows[i]!.release&&s.result===(i%size?"EXACT":"PARTIAL")));
+    assert.deepEqual(read(),states);
+    await writePublicFixture(new URL("shop24.json",output),{network:"TESTNET",contract:result,merchant,asset:usdc,
+      wasmHash:wasmHash.toString("hex"),orders,journal,states,first:deploy.ledger,last});
+    console.log("PASS",count,"invoices, 5 payers, 5 partial deposits returned, 1 full return and",ready.length,"settlements");
+    return;
+  }
   const orders=await invoices(result,50);
   await writePublicFixture(new URL("orders.json",output),{merchant,source,result,orders});
   await send("merchant-trust",owner,Operation.changeTrust({asset:circle}));

@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSA 2.3 | Check settlement before shipping</title>
+  <title>SSA 2.4 | Check settlement before shipping</title>
   <link rel="icon" href="./design/ssa-wordmark.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css?v=2">
-  <link rel="stylesheet" href="./style.css?v=23">
+  <link rel="stylesheet" href="./style.css?v=24">
   <script src="./design/theme.js"></script>
   <script>
     const query=new URLSearchParams(location.search);
@@ -32,15 +32,15 @@
 <body class="shipping">
   <header class="top">
     <a class="brand" href="./index.html"><img class="ssa-wordmark" src="./design/ssa-wordmark.png" alt="SSA" width="480" height="248"></a>
-    <nav class="lab-nav" aria-label="Settlement tools"><a href="./case.html">WooCommerce</a><a href="./check.html">Check a file</a><a href="./lab.html">Daily close</a><a href="./desk.html">Inspector</a><a href="./evidence.html">Judge evidence</a></nav>
+    <nav class="lab-nav" aria-label="Settlement tools"><a href="#guard">Final review</a><a href="./case.html">WooCommerce</a><a href="./check.html">Check a file</a><a href="./lab.html">Daily close</a><a href="./desk.html">Inspector</a><a href="./evidence.html">Judge evidence</a></nav>
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
   <main>
     <section id="recovery" aria-labelledby="outcome-title">
-      <div class="trail"><b>SSA 2.3</b> WooCommerce / Stellar Testnet <span id="proof-mode">Recorded run</span>
+      <div class="trail"><b>SSA 2.4</b> WooCommerce / Stellar Testnet <span id="proof-mode">Recorded run</span>
         <button id="guide23" disabled class="secondary">Play 60s</button></div>
-      <h2 id="outcome-title">Both orders were paid.<br>Which one can ship?</h2>
-      <p class="intro">Two receipts show 1 USDC each. One buyer got their money back.</p>
+      <h2 id="outcome-title">Two payments. One refund.<br>Which order can ship?</h2>
+      <p class="intro">Trace both receipts, then test a cancellation just before fulfillment.</p>
       <div id="pair">
         <article><header>WC-58 <strong>1 USDC</strong></header><div>Payment received</div></article>
         <article><header>WC-59 <strong>1 USDC</strong></header><div>Payment received</div></article>
@@ -51,6 +51,7 @@
         <button id="erase" class="secondary" disabled>Simulate database loss</button>
         <button id="rebuild" hidden>Recover the books</button>
         <button id="confirm-rpc" class="secondary" disabled>Verify on Stellar</button>
+        <button id="expired24" class="secondary" disabled>Simulate expired RPC history</button>
       </div>
       <div id="faults" class="actions" hidden>
         <button data-fault="hide">Hide refund</button><button data-fault="move">Move refund to WC-58</button>
@@ -58,10 +59,34 @@
         <button data-fault="clean" class="secondary">Reimport corrected copy</button>
       </div>
       <p id="recovery-status" role="status">Checking the signed archive. Hold both orders.</p>
-      <div class="trail"><a href="./merchant.html#ledger">All 50 invoices</a><a href="#routing">Try a wrong destination</a>
-        <a href="./evidence.html#comparison23">Compare six methods</a>
+      <div class="trail"><a class="tour-link" href="#guard">WC-60 · Test a cancellation</a><a href="./merchant.html#ledger">All 50 invoices</a><a href="./store.html">Check your own store</a><a href="#routing">Try a wrong destination</a>
+        <a href="./evidence.html#comparison24">Compare eight methods</a><a href="./pilot24.html">Review study</a>
         <button id="export-book" hidden class="secondary">Save recovered CSV</button></div>
+      <button id="history-export" class="secondary" hidden>Download historical check</button>
       <p class="scope">Testnet only. Review eligibility covers the recorded window. All orders stay pending. No shipping or transfers.</p>
+    </section>
+    <section id="guard" aria-labelledby="guard-title">
+      <div class="trail"><b>Fulfillment guard</b> <span id="guard-source">Synthetic practice</span> <button class="secondary" id="guide24" data-action="tour">Play 24s</button></div>
+      <h2 id="guard-title">The order changed.<br>Is the approval still valid?</h2>
+      <p class="intro">Check WC-60. Cancel it in a second tab, then return here to confirm the previous approval.</p>
+      <div class="review-card"><header id="guard-order">WC-60</header><strong id="guard-state">Checking…</strong>
+        <p id="guard-status" role="status"></p>
+        <div class="actions">
+          <button data-action="check">Check order</button>
+          <button data-action="cancel" class="secondary">Cancel order</button>
+          <button data-action="confirm" id="try-approval" disabled>Confirm reviewed</button>
+        </div>
+      </div>
+      <div class="actions">
+        <a href="./index.html#guard" target="_blank" rel="noopener">Open second tab</a>
+        <button data-action="race" class="secondary">Race two operators</button>
+        <button data-action="reset" class="secondary">Reset practice</button>
+      </div>
+      <details><summary>More changes and review history</summary>
+        <div class="actions"><button data-action="amount">Change total</button><button data-action="recipient">Change recipient</button>
+          <button data-action="refund">Record store refund</button><button data-action="gap">Lose coverage</button></div>
+        <ol id="guard-log"></ol>
+      </details><p class="scope">Separate practice order. The race starts a fresh round. No real orders change.</p>
     </section>
     <p id="routing" class="eyebrow">Separate example · Protocol 30 · Recorded payments</p>
     <h1 id="question">Every payment has a destination.<br>Did it reach the right order?</h1>

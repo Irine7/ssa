@@ -1,3 +1,4 @@
+import "./guard-ui.mjs";
 import "./recovery-ui.mjs";
 import {decodeOrders,orderAddress,checkBell,verifyBell} from "../../packages/stellar/src/bell.ts";
 import data from "../../fixtures/recorded/jury-shop/bell.json" with {type:"json"};

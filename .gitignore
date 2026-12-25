@@ -24,3 +24,5 @@ next-env.d.ts
 /apps/web/public/full-orbit/desk.js
 /apps/web/public/full-orbit/bell.js
 /apps/web/public/full-orbit/merchant.js
+/apps/web/public/full-orbit/store-ui.js
+/apps/web/public/full-orbit/pilot24-ui.js

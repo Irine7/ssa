@@ -18,12 +18,29 @@
   </header>
   <main class="lab evidence">
     <section>
-      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 2.3</p>
+      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 2.4</p>
       <h1>Where did the money end up?</h1>
       <p class="lead">WC-58 and WC-59 each received 1 Testnet USDC. The shop collected one payment and returned the other. Both orders remain pending.</p>
       <div class="actions"><a class="tour-link" href="./index.html">Recover the books</a><a href="./merchant.json.gz" download>Signed archive</a><a href="https://github.com/Irine7/ssa/blob/main/tools/jury-demo/verify-ssa.mjs">Replay code</a></div>
     </section>
+    <section class="panel" id="review24">
+      <p class="eyebrow">SSA 2.4 / Manual fulfillment review</p>
+      <h2>One order, two operators</h2>
+      <p>In an isolated PostgreSQL run, 100 requests competed to confirm one practice order. One succeeded and 99 were refused. Repeating the successful request after reconnecting did not create another review. The standalone demo uses browser storage shared by tabs.</p>
+      <div class="actions"><a href="./index.html#guard">Try the race</a><a href="./store.html">Inspect five buyers</a><a href="./store24.json.gz" download>Signed Testnet inputs</a><a href="https://github.com/Irine7/ssa/releases/download/v2.4.0-hackathon/SSA-2.4-verify.zip">Verifier kit</a><a href="https://github.com/Irine7/ssa/releases/tag/v2.4.0-hackathon">Release 2.4</a></div>
+      <p>Separate Testnet run · 100 orders, 5 buyers, 105 deposits. The merchant received 94 payouts in 19 batches. Five buyers received partial deposits back and one also received a full refund. <a href="https://stellar.expert/explorer/testnet/tx/7b9a2b90177f19684bfcf7d5486b639bd1678c43b82513581dc76b7271a1138e">Inspect a returned installment</a>.</p>
+      <p>The WooCommerce test recorded one review from two PHP processes. Canceling the order or editing its amount or shipping address invalidated earlier checks. Confirmation records a note. No order ships.</p>
+    </section>
+    <section class="panel" id="comparison24">
+      <p class="eyebrow">24 synthetic patterns / 2,400 pairs</p>
+      <h2>What happens after settlement?</h2>
+      <div class="table-wrap"><table><thead><tr><th>Method</th><th>Exact pairs</th><th>Unsafe</th><th>Extra holds</th><th>Repeated actions</th><th>p50 µs</th><th>p95 µs</th></tr></thead><tbody id="results24"></tbody></table></div>
+      <p>Versioned replay and SSA 2.4 tied. The first six methods are snapshot decisions reused at confirmation without a separate version or duplicate check. Repeated actions are simulated. The database experiment above tests actual concurrency.</p>
+      <div class="actions"><a href="./study24.json" download>2,400 pairs</a><a href="./study24-large.json" download>12,000 pairs</a><a href="./pilot24.html">Independent study</a></div>
+      <p>No external participants reported yet. The study compares eight matched tasks per method. Downloaded files remain local until a participant chooses to share them.</p>
+    </section>
     <section class="panel" id="comparison23">
+      <b>SSA 2.3 / Original comparison</b>
       <p class="eyebrow">Synthetic · 1,200 pairs of invoices</p>
       <h2>Which checks miss a refund?</h2>
       <p>Each of 12 patterns repeats 100 times. Correct counts exact pairs. Unsafe and unnecessary decisions count individual invoices. The first three methods only check incoming money. All methods start with classified inputs.</p>

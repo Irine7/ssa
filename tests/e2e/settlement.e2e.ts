@@ -602,3 +602,81 @@ test("one-minute recorded walkthrough clears only the local copy and ends with t
   await expect(page.locator("#pair article div")).toHaveText(["Eligible for review","Do not ship"]);
   await expect(page.locator("#guide23")).toHaveText("Play 60s");
 });
+
+test("2.4 two tabs reject a canceled order and record one review",async({page,context})=>{
+  await page.goto(base+"index.html#guard");
+  const guard=page.locator("#guard"),status=guard.locator("#guard-status");
+  await guard.getByText("Reset practice").click();
+  await expect(status).toContainText("reset");
+  await guard.getByText("Check order").click();
+  await expect(status).toContainText("Ready");
+  const other=await context.newPage();
+  await other.goto(base+"index.html#guard");
+  await other.locator('#guard [data-action="cancel"]').click();
+  await expect(page.locator("#guard-state")).toHaveText("Canceled");
+  await guard.getByText("Confirm reviewed").click();
+  await expect(status).toContainText("Blocked");
+  await guard.getByText("Race two operators").click();
+  await expect(status).toContainText("1 duplicate prevented");
+  await page.reload();
+  await expect(page.locator("#guard-state")).toHaveText("Reviewed");
+  await other.close();
+});
+
+test("2.4 read a registry, keep archived matches on hold and reload portable file",async({page})=>{
+  await page.goto(base+"store.html");
+  await page.locator("#example").click();
+  await expect(page.locator("#status")).toContainText("50 invoices");
+  await expect(page.locator("#results")).not.toContainText("Review only");
+  const saved=page.waitForEvent("download");
+  await page.locator("#archive24").click();
+  const file=await (await saved).path();
+  await page.reload();
+  await page.locator("#upload24").setInputFiles(file!);
+  await expect(page.locator("#status")).toContainText("125 events");
+  await page.locator("#upload24").setInputFiles({name:"broken.csv",mimeType:"text/csv",buffer:Buffer.from("bad")});
+  await expect(page.locator("#status")).toContainText("HOLD");
+  await expect(page.locator("#save24")).toBeDisabled();
+});
+
+test("2.4 five buyers, synthetic comparison and anonymous QA",async({page})=>{
+  for(const width of [320,360,390,430,1440]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(base+"store.html");
+    await page.locator("#multi24").click();
+    await expect(page.locator("#status")).toContainText("6 returns");
+    await expect(page.locator("#results")).toContainText("PARTIAL_PAYMENT_REFUNDED");
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.goto(base+"evidence.html#comparison24");
+  await expect(page.locator("#results24 tr")).toHaveCount(8);
+  await page.goto(base+"pilot24.html?lang=ru");
+  await page.locator("#qa24").click();
+  for(let i=1;i<=16;i++){
+    await expect(page.locator("#number")).toContainText(i+" / 16");
+    await page.waitForTimeout(170);
+    await page.locator("#hold").click();
+  }
+  const download=page.waitForEvent("download");
+  await page.locator("#save").click();
+  const file=await (await download).path();
+  await page.reload();
+  await page.locator("#organizer summary").click();
+  await page.locator("#files").setInputFiles(file!);
+  await expect(page.locator("#stats")).toContainText('"eligible": 0');
+  await expect(page.locator("#stats")).toContainText('"excluded": 1');
+});
+
+test("2.4 simulated expiry with missing Horizon evidence cannot release or hide a conflict",async({page})=>{
+  await page.route("https://horizon-testnet.stellar.org/**",route=>route.fulfill({status:404}));
+  await page.goto(base+"index.html");
+  await page.locator("#expired24").click();
+  await expect(page.locator("#proof-mode")).toHaveText("Offline only");
+  await expect(page.locator("#pair")).not.toContainText("Eligible for review");
+  await expect(page.locator("#history-export")).toBeVisible();
+  await page.route("https://horizon-testnet.stellar.org/**",route=>route.fulfill({json:{hash:"wrong"}}));
+  await page.locator("#expired24").click();
+  await expect(page.locator("#recovery-status")).toContainText("Conflict");
+  await expect(page.locator("#history-export")).toBeHidden();
+  await expect(page.locator("#export-book")).toBeHidden();
+});

@@ -330,3 +330,9 @@ model ReceiptRegister {
   holds   Json @default("[]")
   @@map("receipt_registers")
 }
+
+model DemoReviewGuard {
+  id String @id @db.Uuid
+  state Json
+  @@map("demo_review_guards")
+}

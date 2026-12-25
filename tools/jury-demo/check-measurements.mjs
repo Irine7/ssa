@@ -46,3 +46,18 @@ for(const method of ["full","incremental","ssa"]){
   assert.deepEqual([s.correct,s.unsafe,s.unnecessary],[1200,0,0]);
 }
 console.log("Verified SSA 2.3 sample totals, non-overlap and comparison summary.");
+const {createHash}=await import("node:crypto");
+for(const file of ["study24","study24-large"]){
+  const r=await load(file);
+  assert.equal(r.pairs,file==="study24"?2400:12000);
+  assert.equal(r.patterns.length,24);
+  assert.equal(Object.keys(r.stats).length,8);
+  for(const name of ["versioned","guard"]){
+    const row=r.stats[name];
+    assert.deepEqual([row.correct,row.unsafe,row.holds,row.duplicates],[r.pairs,0,0,0]);
+  }
+  for(const [key,path] of [["generator","cases24.mjs"],["base","cases23.mjs"],["protocol","protocol-24.md"]]){
+    assert.equal(r[key],createHash("sha256").update(await readFile(new URL(path,import.meta.url))).digest("hex"));
+  }
+}
+console.log("Verified SSA 2.4 sample sizes, ties, generators and protocol.");

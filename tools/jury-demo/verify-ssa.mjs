@@ -1,3 +1,4 @@
+import {historical} from "../../packages/stellar/src/history24.mjs";
 import {gunzipSync} from "node:zlib";
 import {createHash} from "node:crypto";
 import {readFileSync,mkdtempSync,rmSync} from "node:fs";
@@ -69,7 +70,11 @@ try{
 }finally{
   db.close();rmSync(dir,{recursive:true,force:true});
 }
-if(process.argv.includes("--online")){
+if(process.argv.includes("--historical")){
+  const result=await historical(data);
+  console.log(result,"Historical checks cannot establish event completeness. HOLD.");
+  if(result.mode!=="HISTORICAL")process.exitCode=2;
+}else if(process.argv.includes("--online")){
   const live=await online(data);
   assert.deepEqual(live.rows,rows);
   console.log("Testnet RPC matched all 96 transactions. Discovered 125 events, 86 movement transactions.",live.usage);

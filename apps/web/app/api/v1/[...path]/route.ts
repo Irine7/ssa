@@ -1,3 +1,5 @@
+import {demoReview} from "../../../../../../packages/db/src/guard24.ts";
+import {actions,type Action} from "../../../../../../packages/domain/src/guard24.ts";
 import {shiftReview} from "../../../../../../packages/db/src/shift.ts";
 import {updateRegister,summary,validateResolution} from "../../../../../../tools/jury-demo/register.mjs";
 import firstShop from "../../../../../../fixtures/recorded/jury-shop/books.json" with {type:"json"};
@@ -84,6 +86,17 @@ async function handle(request: Request) {
       await db.$queryRaw`SELECT 1`;
       if (!await workerReady(db, now)) reject(503, "WORKER_NOT_READY");
       return json(v1.health.parse({ status: "READY", database: "READY", worker: "READY" }));
+    }
+    if (!pilot && path===v1.prefix+"/demo/guard24"){
+      if(url.searchParams.size)reject(422,"INVALID_INPUT");
+      if(!post)return json({},200,browserSession(secret));
+      const raw=await readBody(request,1024);
+      authorize(request,secret,path,raw,false);
+      const input=parseJson(raw) as {session:string,action:Action,token?:string};
+      if(!input||!actions.includes(input.action))reject(422,"INVALID_INPUT");
+      const session=parse(v1.id,input.session);
+      const token=input.action==="confirm"?parse(v1.id,input.token):"";
+      return json(await demoReview(db,session,input.action,token));
     }
     if (!pilot && path === v1.prefix + "/demo/receipt-register") {
       if (url.searchParams.size) reject(422,"INVALID_INPUT");

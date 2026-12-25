@@ -51,11 +51,11 @@ if(second.id!==38 || second.due!=="600000000" || second.scope.account===automati
 const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });
-for(const name of ["study23.json","public23.json","circle.json","xlm.json"]){
+for(const name of ["store24.json.gz","study24.json","study24-large.json","study23.json","public23.json","circle.json","xlm.json"]){
   await copyFile(join(evidence,name),join(target,name));
 }
 await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), join(target, "design"), { recursive: true });
-for (const name of ["merchant.html","pilot-ru.html","case.html","multi.mjs","shift-plan.mjs","register.mjs","challenge-plan.mjs","repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
+for (const name of ["pilot24.html","store.html","merchant.html","pilot-ru.html","case.html","multi.mjs","shift-plan.mjs","register.mjs","challenge-plan.mjs","repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));
 }
 for (const name of ["merchant.json.gz","db.json","events.json","research.json","scale.json","woo-bell.json","bell.json","store-comparison.json","books.json", "books-second.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {

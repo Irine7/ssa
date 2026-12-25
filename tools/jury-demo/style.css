@@ -509,3 +509,19 @@ body { font-size: 1rem; }
   #outcome-title { font-size:clamp(2rem,7.9vw,2.8rem); }
 }
 #guide23 { margin-left:auto; min-width:7rem; font-size:.9rem; padding:.45rem .8rem; }
+#guard {padding:2rem 0;margin:1.75rem 0;border-block:1px solid var(--line);overflow-wrap:anywhere;scroll-margin-top:6rem}
+#guard h2 {font-size:clamp(2rem,4vw,3.8rem);line-height:1.05;margin:1rem 0}
+#guard .review-card {padding:1.5rem;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}
+#guard .actions {margin:1rem 0;align-items:center}
+#guard-state {display:block;font:600 1.8rem Barlow,sans-serif;margin:.65rem 0}
+#guard-status {border-left:3px solid var(--success);padding-left:.85rem}
+#guard-status[data-blocked=true] {border-color:var(--danger)}
+#guard-log {font-size:.92rem;line-height:1.55}
+#guard .scope {font-size:.92rem;color:var(--muted)}
+#guard .trail{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;color:var(--muted)}
+#guard .trail b{color:var(--link)}
+#guide24{margin-left:auto}
+#guard{border-top:none;margin-top:0;padding-top:0}
+#guard .review-card header{font-weight:600;letter-spacing:.015em}
+#guard .review-card .actions{margin-bottom:0}
+@media(max-width:680px){#guard .review-card{padding:1rem}#guide24{margin-left:0}}

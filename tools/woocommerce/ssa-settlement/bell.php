@@ -26,7 +26,7 @@ trait SSA_Bell {
         $window['received']=self::amount($sum);
         $window['result']=$sum===$due?'EXACT':($sum>$due?'OVERPAYMENT':($sum?'PARTIAL':'UNPAID'));
         if(isset($window['release'])){
-            if(!in_array($window['release'],['SETTLED','REFUNDED'],true) || $sum!==$due ||
+            if(!in_array($window['release'],['SETTLED','REFUNDED'],true) || $sum<1 || $sum>$due || ($window['release']==='SETTLED' && $sum!==$due) ||
                !preg_match('/^[a-f0-9]{64}$/D',$window['closeHash']??'')) throw new RuntimeException('Invalid close');
         }
         if(isset($last['release']) && $last!==$window) throw new RuntimeException('Finalized');

@@ -20,6 +20,7 @@ jobs:
       - run: node tools/jury-demo/verify-shop.mjs
       - run: node tools/jury-demo/verify-merchant.mjs
       - run: node tools/jury-demo/verify-ssa.mjs fixtures/recorded/jury-shop/merchant.json.gz
+      - run: node tools/jury-demo/verify24.mjs fixtures/recorded/jury-shop/store24.json.gz
       - run: node tools/jury-demo/check-measurements.mjs
       - run: node tools/jury-demo/check-links.mjs output/jury
       - run: pnpm study

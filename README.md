@@ -1,4 +1,59 @@
-# Stablecoin Settlement Assurance · SSA 2.3
+# Stablecoin Settlement Assurance · SSA 2.4
+
+A payment can be refunded after checkout. SSA follows Testnet USDC to the final recipient, then checks whether the WooCommerce order changed before a person records the review.
+
+[Try SSA 2.4](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [100 orders](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/store) · [Final review](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/#guard) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence#comparison24) · [Release files](https://github.com/Irine7/ssa/releases/tag/v2.4.0-hackathon) · [Video](https://github.com/Irine7/ssa/releases/download/v2.4.0-hackathon/SSA-Full-Orbit.mp4)
+
+## Try 2.4 locally
+
+Serve the extracted 2.4 site on localhost, or use the [source setup](#how-to-run) and run these commands from the repository root.
+
+```sh
+pnpm jury:stage fixtures/recorded/jury-shop output/jury24
+python3 -m http.server 8080 --bind 127.0.0.1 --directory output/jury24
+```
+
+1. Open [the two payments](http://127.0.0.1:8080/). Move the refund in a practice report and replay the recorded receipts. Try expired history. On this 50-order example, a confirmed RPC expiry triggers a Horizon cross-check of 96 saved hashes and the refund effects. Missing records or conflicting evidence block review. Historical agreement still leaves the window on hold.
+2. Open [the register](http://127.0.0.1:8080/store.html). Load 100 orders, download the registry and try importing it. Use one compatible Testnet contract, one merchant and a trusted register. An optional movement journal checks individual exits even when report totals match.
+3. Inspect WC-10. The buyer received the half payment back. [See the return](https://stellar.expert/explorer/testnet/tx/7b9a2b90177f19684bfcf7d5486b639bd1678c43b82513581dc76b7271a1138e). Across five test buyers, 105 deposits totaled 147.5 Testnet USDC. The shop received 143 in 19 batches covering 94 orders. Buyers received 4.5 back in five partial returns and one full refund. All 100 local WooCommerce orders stayed pending.
+4. Open [WC-60](http://127.0.0.1:8080/index.html#guard) in two tabs. Check the practice order in one, cancel it in the other, then try the old approval. Race two confirmations. The static version shares browser storage and Web Locks. The local Next app uses PostgreSQL. [WooCommerce](tools/woocommerce/ssa-settlement/readme.txt) uses a separate 60-second user ticket, a fresh order check and a durable marker. The trusted CLI attestation can last up to five minutes. It records a manual note, leaves payment allocations alone and cannot stop shipping through other actions.
+5. [Practice the study](http://127.0.0.1:8080/pilot24.html?lang=ru) in English or Russian. Eight matched exercises per method, randomized starting order and voluntary local export. No independent results yet. Anonymous IDs can identify repeated files but cannot prove identity.
+6. [Compare eight methods](http://127.0.0.1:8080/evidence.html#comparison24). SSA 2.4 and versioned replay tied on 2,400 and 12,000 synthetic pairs. Six snapshot methods reuse their initial decisions. See the [protocol](tools/jury-demo/protocol-24.md). This experiment measures simulated outcomes, not market prevalence or other hackathon entries.
+
+## Reproduce the checks
+
+Unzip the verifier kit and run the following in that directory with Node 24.19.0. No secrets or package installation are needed.
+
+```sh
+node verify24.mjs store24.json.gz
+node verify24.mjs store24.json.gz --online
+node verify-ssa.mjs merchant.json.gz
+node verify-ssa.mjs merchant.json.gz --historical
+```
+
+The [100-order archive](fixtures/recorded/jury-shop/store24.json.gz) has 153 transaction records including setup. The online verifier discovers 130 movement transactions with 205 events in ledgers 6438951 through 6439015 and compares them with the archive. Offline replay checks the pinned bytes, contract deployment, signed terms and movement accounting. Only a successful network read checks ledger inclusion. WooCommerce status is a local observation. Testnet history can expire.
+
+Use an unquoted CSV header as shown below or a JSON array with the same string fields. The optional journal uses integer units at scale seven and a zero-based event index. The scanner accepts up to 10,000 rows, 10,000 ledgers and 1,200 movement transactions, subject to byte, time and request limits. A saturated single ledger blocks the scan. Correctness depends on a complete RPC response and trustworthy order terms. A portable archive checksum detects corruption but cannot authenticate the shop. Unassigned direct transfers block review and may be stranded.
+
+```text
+order_id,invoice_id,payer,destination,amount,asset,issuer,contract,merchant,revision,status,ledger_start,ledger_end
+invoice_id,transaction_hash,event,kind,units
+```
+
+Run the following from the source checkout after setup. Docker is needed for the isolated WooCommerce run. The replay option simulates a short verification lease on a disposable shop. Omit it for a fresh read of the 50-order Testnet fixture.
+
+```sh
+node tools/jury-demo/check-measurements.mjs
+node tools/jury-demo/study24.mjs output/study24.json a1a8ee9f1955dc09d9a1e2371f4147e4
+node tools/jury-demo/study24.mjs output/study24-large.json a1a8ee9f1955dc09d9a1e2371f4147e4 5
+node tools/jury-demo/scale24.mjs output/scale24.json
+SSA_HPOS=1 sh tools/woocommerce/sandbox.sh empty --guard24 --replay
+```
+
+To create a separate funded example, set SSA_MERCHANT_WASM to the supplied ssa_merchant_testnet.wasm and run `SSA_SHOP24=1 sh tools/woocommerce/sandbox.sh "$PWD/output/testnet/new24" --merchant` with a new directory name. This explicitly submits Stellar Testnet transactions, including payouts and refunds, using disposable accounts. The verifier accepts only the pinned release capture. A fresh capture has different hashes.
+
+## SSA 2.3 · Published example
+
 
 **Both orders were paid. Which one can ship?** A WooCommerce operator sees two matching receipts. Follow the exits: WC-58 paid the shop, but [WC-59 was refunded](https://stellar.expert/explorer/testnet/tx/95a3d9575f8d82fc4489e5780bd28360f1cd0c4922003ab188f951ec5538706b). Only WC-58 is eligible for manual review. All 50 orders stay pending.
 
@@ -322,7 +377,7 @@ For a second network check append `--online` to the shift verification command. 
 
 For a Protocol 30 invoice set `SSA_TESTNET_CONTRACT` in wp-config.php to a Testnet C address dedicated to this store. Export the W reference from Stellar Settlement. In **Inspector**, select a transaction and open **Compare with an invoice**. Copy the admin checksum separately and load the JSON. The inspector derives the W address from the contract and order ID, then checks the transfer. It never credits a contract deposit as merchant revenue.
 
-Run `pnpm woo:package` with zip installed. Upload `output/playwright/ssa22/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. Before payment, select **Create invoice and monitor** or configure automatic enrollment for new USDC orders. WP-Cron checks up to 20 monitored orders hourly when triggered. Scan now to test split payments. The plugin follows the transaction cursor 30 records per page through a fixed ledger. It withholds confirmation on missing pages, repeated cursors or incomplete coverage. A reused receipt flags both orders in this store. Manual checks cover one operation. No fulfillment or refund occurs.
+Run `pnpm woo:package` with zip installed. Upload `output/playwright/ssa24/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. Before payment, select **Create invoice and monitor** or configure automatic enrollment for new USDC orders. WP-Cron checks up to 20 monitored orders hourly when triggered. Scan now to test split payments. The plugin follows the transaction cursor 30 records per page through a fixed ledger. It withholds confirmation on missing pages, repeated cursors or incomplete coverage. A reused receipt flags both orders in this store. Manual checks cover one operation. No fulfillment or refund occurs.
 
 Run `pnpm test:woo-plugin output/testnet/plugin-check` in a fresh directory with the sandbox dependencies below and zip installed. This installs the ZIP and tests the UI, authorization, history and CSV using recorded Horizon responses and controlled variants. A controlled 31-transaction test checks the second page, a missing response, a repeated cursor and recovery. Add `--direct` to create three fresh Testnet payments and let WordPress read Horizon Testnet directly. This mode gives the shop container outbound connectivity and allowlists the Horizon host in WordPress. The database stays on the internal network. The test invokes the scheduled handler and verifies 60, 100 and 120 USDC plus a retry. [Order 36](fixtures/recorded/jury-shop/books.json) is a recorded run of this mode. The `--auto` alternative uses fresh Testnet payments and replays HTTP responses through an isolated adapter. The separate store example below uses a CLI bridge.
 

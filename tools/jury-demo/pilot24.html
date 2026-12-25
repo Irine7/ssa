@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSA 2.4 | Review study</title><link rel="stylesheet" href="./design/brand.css"><link rel="stylesheet" href="./style.css">
+<script type="module" src="./pilot24-ui.js"></script>
+<style>.pilot{max-width:54rem}.pilot h1{font-size:clamp(2rem,4vw,3rem)}.pilot p{line-height:1.55}.pilot .actions{margin:1rem 0}.pilot label{display:block;margin:1.1rem 0}.pilot pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem}.pilot section{padding:1rem;border:1px solid var(--line);border-radius:1rem}.pilot input{max-width:100%}#advice{color:var(--link)}</style></head>
+<body><main class="pilot"><p><a href="./index.html">SSA 2.4</a> / <a href="?lang=en">English</a> / <a href="?lang=ru">Русский</a></p>
+<h1 id="title"></h1><section id="intro"><p id="description"></p><p id="rule"></p>
+<label><input type="checkbox" id="consent"> <span id="permission"></span></label>
+<div class="actions"><button id="begin24" disabled></button><button class="secondary" id="qa24"></button></div></section>
+<section id="task" hidden><h2 id="number"></h2><p id="terms"></p><p id="ledger"></p><p id="report"></p><p id="advice"></p>
+<div class="actions"><button id="review"></button><button id="hold" class="secondary"></button><button id="skip" class="secondary"></button></div></section>
+<section id="done" hidden><p id="thanks"></p><label><input id="help" type="checkbox"> <span id="helped"></span></label><button id="save"></button></section>
+<details id="organizer"><summary id="analyze"></summary><p id="privacy"></p><input type="file" id="files" multiple accept=".json"><pre id="stats"></pre><button id="summary" hidden>Export JSON</button></details>
+</main></body></html>

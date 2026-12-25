@@ -34,7 +34,29 @@ if ($ssa_action === 'plugin') {
     require_once ABSPATH . 'wp-admin/includes/plugin.php';
     $result = activate_plugin('ssa-settlement/ssa-settlement.php');
     if (is_wp_error($result)) throw new Exception($result->get_error_message());
+    if(!empty($ssa_input['hpos']))update_option('woocommerce_custom_orders_table_enabled','yes');
     reply(['active'=>is_plugin_active('ssa-settlement/ssa-settlement.php')]);
+}
+if ($ssa_action==='storage24')reply(Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled());
+if ($ssa_action==='registry24'){
+    define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
+    wp_set_current_user(1);
+    reply(array_map(static fn($id)=>SSA_Settlement::registry_row(SSA_Settlement::order($id)),$ssa_input['ids']));
+}
+if ($ssa_action==='guard24'){
+    define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
+    wp_set_current_user(1);
+    $id=(int)$ssa_input['id'];
+    $order=SSA_Settlement::order($id);
+    switch($ssa_input['op']){
+      case 'refresh':
+        SSA_Settlement::attest($order,$order->get_meta('_ssa_w_window'),time()+180);reply(true);
+      case 'cancel': $order->update_status('cancelled');reply(true);
+      case 'amount': $order->set_total('3.00');$order->save();reply(true);
+      case 'address': $order->set_shipping_city('Example');$order->save();reply(true);
+    }
+    try{reply(SSA_Settlement::guard_action($id,$ssa_input['ticket']??null));}
+    catch(RuntimeException $e){reply(['state'=>'HOLD','reason'=>$e->getMessage()]);}
 }
 if ($ssa_action==='store-windows') {
     define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
@@ -56,7 +78,7 @@ if ($ssa_action==='new-invoices'){
     for($i=0;$i<($ssa_input['count']??20);$i++){
         $order=wc_create_order(['created_via'=>'ssa-testnet']);
         $order->set_currency('USDC');
-        $order->set_total('1.00');
+        $order->set_total(!empty($ssa_input['varied']) && ($ssa_input['count']===10?$i>=8:$i%20>=10)?'2.00':'1.00');
         $order->save();
         $text=SSA_Settlement::bell_reference($order);
         $out[]=['text'=>$text,'digest'=>hash('sha256',$text)];

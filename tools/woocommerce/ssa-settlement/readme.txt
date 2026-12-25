@@ -1,4 +1,4 @@
-SSA for WooCommerce 2.2.0
+SSA for WooCommerce 2.4.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -75,3 +75,13 @@ order note. Only Classic uses WP-Cron. Never add the two views or ship on this b
 For the 2.2 Merchant contract run sh tools/woocommerce/sandbox.sh <new-folder> --merchant
 with SSA_MERCHANT_WASM pointing to the release WASM. The trusted local companion imports
 settlement or return hashes. Direct deposits do not close invoices. No automatic shipping.
+
+Manual review 2.4. Test with sh tools/woocommerce/sandbox.sh empty --guard24.
+Only the trusted local CLI should call record_window and attest after rechecking
+the signed contract and live Testnet receipts. The sandbox --replay option
+simulates the lease on a disposable shop. Never use that switch on a real store.
+Open Stellar Settlement on a pending order. Verify settlement creates a one-minute
+user-bound ticket. Confirm reviewed records one note and a durable marker.
+The check uses the last trusted window for up to 5 minutes. It cannot stop shipment
+outside this action, change order status or prove that store data was never altered.
+Export order terms on an imported 2.4 window. Combine rows for the same scan range.

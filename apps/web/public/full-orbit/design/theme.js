@@ -19,7 +19,7 @@
   window.addEventListener("storage", event => { if (event.key === "ssa-theme") apply(event.newValue); });
   document.addEventListener("DOMContentLoaded", () => {
     apply(root.dataset.theme);
-    document.querySelector("#theme").addEventListener("click", () => {
+    document.querySelector("#theme")?.addEventListener("click", () => {
       apply(root.dataset.theme === "light" ? "dark" : "light");
       try { localStorage.setItem("ssa-theme", root.dataset.theme); } catch { /* Local tab only. */ }
     });

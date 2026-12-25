@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSA 2.4 | Store reconciliation</title>
+<link rel="stylesheet" href="./design/brand.css"><link rel="stylesheet" href="./style.css">
+<script src="./design/theme.js"></script><script type="module" src="./store-ui.js"></script>
+<style>
+main{max-width:70rem;overflow-wrap:anywhere}main h1{font-size:clamp(2.6rem,6vw,5rem);margin:.65rem 0}main p{max-width:74ch}
+section{padding:1.35rem 0;border-bottom:1px solid var(--line)}.actions{margin:1rem 0}
+textarea{width:100%;padding:1rem;border:1px solid var(--line);border-radius:.7rem;background:var(--paper);color:inherit}
+input{max-width:100%}#results{overflow:auto;max-height:34rem}td,th{padding:.75rem;text-align:left;white-space:nowrap}table{width:100%}
+#status{border-left:3px solid var(--accent);padding-left:1rem}
+</style></head>
+<body><header class="top"><a href="./index.html">SSA / 2.4</a><a href="./evidence.html">Judge evidence</a><button id="theme" class="secondary">Light</button></header>
+<main><section><b>STELLAR TESTNET / USDC</b><h1>Check your own store</h1>
+<p>Use a trusted invoice register from one compatible shop. Start with a recorded run or load your own terms. Only the contract, ledger range and public transaction IDs go to Testnet when you scan.</p>
+<div class="actions"><button id="example">Load 50 invoices</button><button id="multi24" class="secondary">Load 100 orders · 5 buyers</button><button id="template" disabled class="secondary">Save registry CSV</button></div>
+<label>Registry CSV, JSON array or SSA archive <input id="upload24" type="file" accept=".csv,.json,.gz"></label>
+<details><summary>Review or paste invoice terms</summary>
+<p>Use the exact CSV header with unquoted fields, or an array of objects with the same string fields. Limit 10,000 rows, 10,000 ledgers and 1,200 live movement transactions. Each invoice uses a W destination and a registered payer.</p>
+<textarea id="terms24" rows="6" aria-label="Registry"></textarea></details>
+<p><label>Optional movement journal <input id="journal24" type="file" accept=".csv"></label> <button class="secondary" id="remove24">Clear journal</button></p>
+<p>Export movements to get a CSV template. Amounts in that file use integer units of 0.0000001 USDC. Reimport a changed copy and run the check again.</p>
+<div class="actions"><button id="scan24">Scan Testnet</button><button id="replay24" class="secondary" disabled>Replay archive</button></div>
+<p id="status" role="status">No evidence loaded. All orders on hold.</p></section>
+<section><h2>Settlement record</h2><p>Amounts in USDC. A positive match is for review only. The store supplies order identity and current status. An uploaded file cannot prove ownership, deployment or completeness. Check the original store before fulfillment.</p>
+<div id="results"></div><div class="actions"><button id="save24" disabled>Save results</button><button id="events24" disabled class="secondary">Export movements</button><button id="archive24" class="secondary" disabled>Save portable archive</button></div></section>
+</main></body></html>
