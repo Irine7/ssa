@@ -174,3 +174,27 @@ it("separates the journal adjustment from the store excess and rejects edits",()
   packet.store.excess="0";
   expect(()=>verifyHandoff(JSON.stringify(packet),records[1],reviewStatement)).toThrow();
 });
+
+import {updateRegister,validateResolution} from "./register.mjs";
+it("holds both files until the reference owner explicitly rechecks every disputed receipt",async()=>{
+  const verified=second.observed.map(r=>r.txHash+"#"+r.opIndex);
+  const a={terms,verified,claims:[],resolve:null};
+  const b={...a,terms:{...terms,order:"WC-99"}};
+  for(const [first,last] of [[a,b],[b,a]]){
+    const start=updateRegister([],[],first);
+    const conflict=updateRegister(start.entries,[],last);
+    for(const input of [a,b]){
+      const retry=updateRegister(conflict.entries,structuredClone(conflict.holds),input);
+      expect(retry.conflict.orders).toEqual(["WC-38","WC-99"]);
+      expect(retry.holds).toHaveLength(1);
+    }
+    const resolve={source:"Recorded WooCommerce order"};
+    await expect(validateResolution({...b,resolve},[second])).rejects.toThrow();
+    await validateResolution({...a,resolve},[second]);
+    expect(()=>updateRegister(conflict.entries,conflict.holds,{...a,resolve,verified:verified.slice(1)})).toThrow();
+    const restored=updateRegister(conflict.entries,conflict.holds,{...a,resolve});
+    expect(restored.holds).toEqual([]);
+    expect(restored.entries.map(r=>r.order)).toEqual(["WC-38"]);
+    expect(updateRegister(restored.entries,[],b).conflict).toBeTruthy();
+  }
+});

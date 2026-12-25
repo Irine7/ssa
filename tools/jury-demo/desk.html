@@ -31,7 +31,7 @@
       <h1>Explain this transaction</h1>
       <p class="lead">What did the recipient actually keep? Try an archived receipt or enter a Stellar Testnet hash.</p>
       <div class="panel">
-        <div class="actions"><button id="twins">Two identical transfers</button><button id="round">610 XLM round trip</button><button id="paths" class="secondary">Fee bump &amp; paths</button><button id="deposit" class="secondary">W deposit</button></div>
+        <div class="actions"><button id="bell-transfer">Order #1041</button><button id="twins">Two identical transfers</button><button id="round">610 XLM round trip</button><button id="paths" class="secondary">Fee bump &amp; paths</button><button id="deposit" class="secondary">W deposit</button></div>
         <form id="lookup">
           <label>Transaction hash<input id="hash" required maxlength="64" pattern="[a-f0-9]{64}" autocomplete="off"></label>
           <label>Focus address (optional G, M, C or W)<input id="focus" autocomplete="off"></label>
@@ -67,6 +67,10 @@
         <p id="fees"></p>
         <div class="actions"><button id="save">Download proof</button><button class="secondary" id="transfer">Verify this proof</button><a id="explorer" target="_blank" rel="noopener noreferrer">Open Stellar Expert</a></div>
         <details><summary>Compare with an invoice</summary>
+          <p>Optional · Load a Protocol 30 order after selecting a transaction. Get the checksum separately from the WooCommerce admin screen.</p>
+          <label>WooCommerce SHA-256<input id="woo-digest" maxlength="64" autocomplete="off"></label>
+          <label>W reference JSON<input id="woo-order" type="file" accept=".json"></label>
+          <p id="woo-status" role="status"></p>
           <form id="invoice">
             <label>Expected address<input id="address" required></label>
             <label>Text memo (required for G or C)<input id="memo" maxlength="28"></label>

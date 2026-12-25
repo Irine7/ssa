@@ -1,0 +1,12 @@
+import data from "../../fixtures/recorded/jury-shop/bell.json" with {type:"json"};
+import {checkBell,verifyBell} from "../../packages/stellar/src/bell.ts";
+import {extendedComparison} from "./multi.mjs";
+import {reviewBatch} from "../../packages/domain/src/reconcile-window.ts";
+import assert from "node:assert/strict";
+const online=process.argv.includes("--online");
+const proof=online?await verifyBell(data):checkBell(data);
+assert.deepEqual(proof.rows.map(r=>r.received),[1000000000n,0n]);
+console.log(online?"LIVE_TESTNET":"RECORDED_TESTNET",proof.transfers);
+const result=extendedComparison(reviewBatch);
+console.table(result.methods.map(({trials,...metrics})=>metrics));
+assert.equal(result.methods.at(-1).correct,440);

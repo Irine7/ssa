@@ -252,3 +252,23 @@ test("A07 verify checks are scoped and health reports a fresh worker", async () 
     amountState: "EXACT", received: "1.0000000", coverage: "DEGRADED", readyForReviewFreeFulfillment: false
   });
 });
+
+test("concurrent Testnet claims leave both orders disputed until the recorded owner resolves",async()=>{
+  const {default:sample}=await import("../../../fixtures/recorded/jury-shop/books-second.json",{with:{type:"json"}});
+  const path="/api/v1/demo/receipt-register";
+  const request=(order:string)=>({terms:{...sample.scope,due:sample.due,order},claims:[],
+    verified:sample.observed.map(r=>r.txHash+"#"+r.opIndex),resolve:null});
+  const a=request("WC-38"),b=request("WC-99");
+  const attempts=await Promise.all([a,b].map(async body=>{
+    const response=await api.post(path,body);
+    expect(response.status).toBe(200);
+    return response.json();
+  }));
+  expect(attempts.filter(x=>x.conflict)).toHaveLength(1);
+  const resolve={source:"Recorded WooCommerce order"};
+  expect((await api.post(path,{...b,resolve})).status).toBe(422);
+  for(const payload of [a,b]){
+    expect(await (await api.post(path,payload)).json()).toMatchObject({orders:1,receipts:3,conflict:{orders:["WC-38","WC-99"]}});
+  }
+  expect(await (await api.post(path,{...a,resolve})).json()).toEqual({orders:1,receipts:3});
+});

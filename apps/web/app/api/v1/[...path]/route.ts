@@ -1,3 +1,6 @@
+import {updateRegister,summary,validateResolution} from "../../../../../../tools/jury-demo/register.mjs";
+import firstShop from "../../../../../../fixtures/recorded/jury-shop/books.json" with {type:"json"};
+import secondShop from "../../../../../../fixtures/recorded/jury-shop/books-second.json" with {type:"json"};
 import { randomUUID } from "node:crypto";
 import { replayAdvanced, replayImport, replayImported, replayNext, replayOverview } from "@ssa/contracts/replay";
 import { reviewAction, reviewChanged, reviewQuery } from "@ssa/contracts/review";
@@ -80,6 +83,27 @@ async function handle(request: Request) {
       await db.$queryRaw`SELECT 1`;
       if (!await workerReady(db, now)) reject(503, "WORKER_NOT_READY");
       return json(v1.health.parse({ status: "READY", database: "READY", worker: "READY" }));
+    }
+    if (!pilot && path === v1.prefix + "/demo/receipt-register") {
+      if (url.searchParams.size) reject(422,"INVALID_INPUT");
+      if (!post) return json({},200,browserSession(secret));
+      const raw=await readBody(request,65536);
+      authorize(request,secret,path,raw,false);
+      const input=parse(v1.registerRequest,parseJson(raw));
+      await validateResolution(input,[firstShop,secondShop]).catch(()=>reject(422,"INVALID_INPUT"));
+      const {account}=input.terms;
+      const result=await db.$transaction(async tx=>{
+        // Serialize competing order claims for this local Testnet account.
+        await tx.$executeRaw`INSERT INTO receipt_registers (account) VALUES (${account}) ON CONFLICT DO NOTHING`;
+        const [row]=await tx.$queryRaw<{entries:unknown;holds:unknown}[]>`SELECT entries,holds FROM receipt_registers WHERE account=${account} FOR UPDATE`;
+        if(!row)reject(503,"DATABASE_UNAVAILABLE");
+        let next;
+        try{ next=updateRegister(row.entries,row.holds,input); }
+        catch{ reject(409,"RESOURCE_EXISTS"); }
+        await tx.receiptRegister.update({where:{account},data:{entries:next.entries,holds:next.holds}});
+        return summary(next.entries,next.conflict);
+      });
+      return json(result);
     }
     const importing = path === v1.prefix + "/replay/import";
     const demoReplay = path === v1.prefix + "/demo/replay";

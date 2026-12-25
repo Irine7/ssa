@@ -22,7 +22,7 @@
     <p>Compare a shop’s report with a payment record. Try four short reviews by hand and four with SSA. The invoices and errors are practice cases based on two recorded Stellar Testnet transactions.</p>
     <section class="panel" id="intro">
       <h2>Before you start</h2>
-      <p>Each row represents one payment identified by its operation number. Count it once. A report can be accurate even when the customer paid too much. An incomplete history cannot confirm the total.</p>
+      <p>Each row represents one payment identified by its operation number. Count it once. A report can be accurate even when the customer paid too much. An incomplete history cannot confirm the total. For this exercise, release an order only when the history is complete, the report matches and the amount received equals the invoice.</p>
       <p>Choose your role to enable Start. Use the table, a spreadsheet or Stellar Expert on manual tasks. SSA provides suggestions on assisted tasks. The timer includes time outside this tab. Choose “I can’t finish” if needed. Scores stay hidden during the study.</p>
       <a id="solo-link" href="./pilot.html?solo=1">Practice on my own</a><label>I am participating as<select id="role" required><option value="">Choose one</option><option value="external">Independent reviewer</option><option value="team">Team member</option><option value="qa">Software test</option></select></label>
       <p>No login, names or wallet. Answers and timings stay here until you download and share the JSON. Reloading discards this session.</p>
@@ -43,6 +43,7 @@
         <label>Can you close this report?<select name="decision" required><option value="">Choose one</option><option value="close">Yes, the rows match</option><option value="fix">No, correct the rows</option><option value="wait">No, history is incomplete</option></select></label>
         <label>Which operations are missing from the report?<select name="missing" required></select></label>
         <label>Which operations appear twice in the report?<select name="duplicate" required></select></label>
+        <label>Release this order for shipping?<select name="shipping" required><option value="">Choose one</option><option value="hold">Keep on hold</option><option value="release">Release</option></select></label>
         <label>Did the customer overpay?<select name="excess" required></select></label>
         <label>Did you need help from another person?<select id="help" required><option value="">Choose one</option><option value="no">No</option><option value="yes">Yes</option></select></label>
         <button>Save and continue</button>
@@ -60,7 +61,7 @@
       <h3>Plan a small pilot</h3>
       <p>Alternate A and B across 3 to 5 independent reviewers. Send one link per person. Ask for the downloaded file and permission to use anonymous totals. Keep one attempt per person.</p>
       <div class="other-tools"><a href="?order=a">A · Manual first</a><a href="?order=b">B · SSA first</a></div>
-      <p>Open completed v3 JSON files here. Only independent reviews count. Files are self-reported. Check for repeat participants separately.</p>
+      <p>Open completed v4 JSON files here. Only independent reviews count. Files are self-reported. Check for repeat participants separately.</p>
       <input id="imports" type="file" accept=".json" multiple aria-label="Review files">
       <p id="sample"></p><div id="metrics"></div>
       <p id="paired" role="status"></p>

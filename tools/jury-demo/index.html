@@ -3,85 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSA | Check a WooCommerce order against Stellar</title>
+  <title>SSA | Check before shipping</title>
   <link rel="icon" href="./design/ssa-logo.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css">
-  <link rel="stylesheet" href="./style.css?v=14">
+  <link rel="stylesheet" href="./style.css?v=20">
   <script src="./design/theme.js"></script>
   <script>
-    if (new URLSearchParams(location.search).has("case")) location.replace("./audit.html"+location.search+location.hash);
-    if (window.self !== window.top) document.documentElement.classList.add("embedded");
+    const query=new URLSearchParams(location.search);
+    if(query.has("case") || query.has("tour")) location.replace((query.has("case")?"./audit.html":"./case.html")+location.search+location.hash);
   </script>
-  <script type="module" src="./case.mjs?v=14"></script>
+  <script type="module" src="./bell.js"></script>
 </head>
-<body class="audit-page">
+<body class="shipping">
   <header class="top">
     <a class="brand" href="./index.html"><span class="ssa-wordmark"><img src="./design/ssa-logo.png" alt="SSA" width="480" height="320"></span></a>
-    <nav class="lab-nav" aria-label="Store case"><a href="./audit.html">Payment audit</a><a href="./check.html">Check a file</a><a href="./desk.html">Inspector</a><a href="./lab.html">Daily close</a><a href="./evidence.html">Judge evidence</a></nav>
+    <nav class="lab-nav" aria-label="Settlement tools"><a href="./case.html">WooCommerce</a><a href="./check.html">Check a file</a><a href="./lab.html">Daily close</a><a href="./desk.html">Inspector</a><a href="./evidence.html">Judge evidence</a></nav>
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
-  <main class="lab evidence store-case">
-    <section>
-      <p class="eyebrow">WC-36 · Recorded Stellar Testnet</p>
-      <h1><span id="headline">The books show 100 USDC.</span><br>Can we close the order?</h1>
-      <p class="lead">SSA checks each payment in the store’s books against Stellar before you ship.</p>
-    </section>
-    <p id="loading" role="status">Reading the journal…</p>
-    <section class="panel" id="book" hidden>
-      <p class="eyebrow">WooCommerce · Pending</p>
-      <h2>Invoice total · 100 USDC</h2>
-      <div class="facts" id="sums"></div>
-      <p id="source">One row arrived late in our test export. This is the actual journal from hledger 1.32.3.</p>
-      <div class="actions"><button id="audit">Check against Stellar receipts</button><a href="./check.html?order=38">Review WC-38 with staff</a><button class="secondary" id="play">Play the 25-second demo</button></div>
-      <div class="actions"><button class="secondary" id="control">Try an on-time import</button></div>
-      <details id="timeline">
-        <summary>When did the order look paid?</summary>
-        <p>Replay the store scans before the journal import. Each scan starts when WooCommerce opened this order. A later payment can change the decision.</p>
-        <div id="periods" class="actions"></div>
-        <div aria-live="polite">
-          <h3 id="period-result"></h3>
-          <p id="period-scope"></p>
-          <p id="period-reason"></p>
-        </div>
-        <button id="advance">Check the next payment</button>
+  <main>
+    <p class="eyebrow">Stellar Testnet · Protocol 30 · Recorded payments</p>
+    <h1 id="question">Two orders. 100 USDC received.<br>Can you ship both?</h1>
+    <p class="intro" id="answer" role="status">The store marked both orders paid. Check which order each payment reached.</p>
+    <div class="parcels">
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 100 90" fill="none" stroke="currentColor" stroke-width="5">
+          <path d="M17 59V43a33 33 0 0 1 66 0v16"/><path d="M24 37a27 27 0 0 1 52 0" opacity=".5" stroke-width="3"/>
+          <g fill="currentColor" stroke-width="2"><rect x="14" y="46" width="13" height="28" rx="6"/><rect x="73" y="46" width="13" height="28" rx="6"/></g>
+          <rect x="27" y="43" width="10" height="35" rx="5"/><rect x="63" y="43" width="10" height="35" rx="5"/>
+        </svg>
+        <div><small>ORDER #1041</small><h2>Headphones</h2><p>50 USDC due</p></div>
+        <div class="verdict"><strong>50 USDC</strong><span>Store · Paid</span></div>
+      </article>
+      <article>
+        <svg aria-hidden="true" viewBox="0 0 100 90" fill="none" stroke="currentColor" stroke-width="4">
+          <rect x="4" y="20" width="92" height="50" rx="7"/><path d="M13 31h74M13 40h74M13 49h74" stroke-dasharray="6 4" stroke-width="5"/><path d="M13 59h8m6 0h46m6 0h8" stroke-width="6"/>
+        </svg>
+        <div><small>ORDER #1042</small><h2>Keyboard</h2><p>50 USDC due</p></div>
+        <div class="verdict"><strong>50 USDC</strong><span>Store · Paid</span></div>
+      </article>
+    </div>
+    <div class="actions">
+      <button id="ship">Check before shipping</button>
+      <button id="review" aria-expanded="false" aria-controls="corrections" hidden>Review corrections</button>
+      <button class="secondary" id="verify" hidden>Verify on Stellar</button>
+      <button class="secondary" id="restart" hidden>Start over</button>
+    </div>
+    <p id="online" role="status"></p>
+    <section class="panel" id="corrections" hidden>
+      <h2>Correct the report</h2>
+      <p>Move the second entry from #1042 to #1041 in the copy. Ask the payer about the extra 50 USDC before shipping. No funds or orders change.</p>
+      <div id="payments"></div>
+      <details><summary>How Stellar identifies the order</summary>
+        <p>Both W addresses point to one Testnet contract. Each carries an order ID. SSA compares the signed destination with the transfer event’s to_muxed_id. No memo was required.</p>
+        <div id="addresses"></div>
       </details>
-      <details id="editor">
-        <summary>Edit the report yourself</summary>
-        <p>Choose the transaction ID on each line and enter its amount in USDC. Only your local copy changes. The order and Stellar payments stay fixed.</p>
-        <div class="actions"><button id="swap" class="secondary">Swap two receipt IDs</button><button id="duplicate" class="secondary">Duplicate a payment</button><button id="reset" class="secondary">Load correct rows</button></div>
-        <div id="rows"></div>
-        <div class="actions"><button id="evaluate">Check my changes</button><button id="add" class="secondary">Add row</button></div>
-        <p id="feedback" role="status"></p>
-      </details>
-      <details><summary>Inspect both imports and the original journal</summary>
-        <h3>First CSV</h3><pre id="first"></pre><h3>Updated CSV</h3><pre id="full"></pre><h3>Journal after both imports</h3><pre id="journal"></pre>
-      </details>
+      <div class="actions"><button id="download" class="secondary">Download reviewed CSV</button><a href="./bell.json" download>Download two XDR receipts</a><a href="./desk.html#bell">Inspect the second transfer</a></div>
     </section>
-    <section class="panel" id="findings" hidden>
-      <p class="eyebrow">2 / SSA reconciliation · Recorded payments</p>
-      <h2 id="decision" tabindex="-1"></h2>
-      <div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Received</th><th>Entries</th><th>Action</th></tr></thead><tbody id="lines"></tbody></table></div>
-      <p id="why"></p><p id="coverage"></p>
-      <div class="actions"><button id="repair">Recheck a corrected copy</button><button id="online" class="secondary">Compare with Testnet now</button></div>
-      <p id="online-status" role="status"></p>
-    </section>
-    <section class="panel" id="fixed" hidden>
-      <p class="eyebrow">3 / WooCommerce · WC-36</p>
-      <h2 id="outcome" tabindex="-1"></h2>
-      <p id="impact"></p><p id="order-status"></p><blockquote id="store-note"></blockquote>
-      <p>Only a copy is changed in this browser. The sandbox kept the order pending. No money or goods moved as a result of this review.</p>
-      <div class="actions"><button id="save">Download checked CSV</button><button class="secondary" id="original">Download journal rows as CSV</button></div>
-    </section>
-    <section class="panel">
-      <h2>Reproduce the result</h2>
-      <p>The hledger import command tracks previous imports by date and count. We inserted a delayed row into the middle of the same day. This breaks the ordering assumption. The control appends the last row normally. Both runs use the same final file. hledger does not decide when to ship.</p>
-      <p>This solo project used an isolated WordPress store. No independent merchant or customer funds were involved.</p>
-      <div class="actions"><a href="./check.html?order=38">Try a second order</a><a href="./desk.html#pair">Test two identical transfers</a><a href="./books.json" download>Download the complete record</a><a href="https://github.com/Irine7/ssa/tree/v1.7.0-hackathon#store-replay">Run hledger locally</a><a href="./evidence.html#rebuild">Would a full reimport work?</a><a href="./evidence.html#multi">Check 320 batches</a><a href="./pilot.html?solo=1">Practice on my own</a></div>
-    </section>
-    <dialog id="walk" aria-labelledby="tour-title">
-      <p class="eyebrow" id="tour-caption"></p><progress max="5" aria-label="Tour progress"></progress>
-      <h2 id="tour-title"></h2><p id="tour-figure"></p><p id="tour-note"></p>
-      <div class="actions"><button id="tour-next">Next</button><button class="secondary" id="tour-pause">Pause</button><button class="secondary" id="tour-close">Close</button></div>
-    </dialog>
+    <p class="scope">Practice store report · Two real Testnet transfers only. This check cannot rule out other payments.</p>
+    <footer><a href="./case.html">Replay a WooCommerce import</a><a href="./evidence.html#multi">Compare six methods</a><a href="./pilot.html">Try the timed review</a></footer>
   </main>
-</body></html>
+</body>
+</html>

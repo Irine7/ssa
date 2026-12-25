@@ -1,5 +1,7 @@
 import {execFileSync} from "node:child_process";
 import {fileURLToPath} from "node:url";
+import { checkBell } from "../../packages/stellar/src/bell.ts";
+import bell from "../../fixtures/recorded/jury-shop/bell.json" with {type:"json"};
 import { verifyShift } from "../testnet-demo/src/shift.ts";
 import { cp, copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -11,6 +13,9 @@ const [evidence, target] = process.argv.slice(2);
 if (!evidence || !target || process.argv.length !== 4) {
   throw new Error("Usage: pnpm jury:stage <evidence directory> <empty output directory>");
 }
+const captured=JSON.parse(await readFile(join(evidence,"bell.json"),"utf8"));
+if(!isDeepStrictEqual(captured,bell))throw Error("STALE_BELL_ARCHIVE");
+checkBell(bell);
 const bundle = await readJuryBundle(join(evidence, "ssa-full-orbit-evidence.json.gz"));
 const verified = jurySummary(bundle, await verifyJuryEvidence(bundle));
 const summary = JSON.parse(await readFile(join(evidence, "evidence-summary.json"), "utf8"));
@@ -47,13 +52,13 @@ const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });
 await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), join(target, "design"), { recursive: true });
-for (const name of ["multi.mjs","shift-plan.mjs","register.mjs","challenge-plan.mjs","repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
+for (const name of ["case.html","multi.mjs","shift-plan.mjs","register.mjs","challenge-plan.mjs","repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));
 }
-for (const name of ["store-comparison.json","books.json", "books-second.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
+for (const name of ["bell.json","store-comparison.json","books.json", "books-second.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
   await copyFile(join(evidence, name), join(target, name));
 }
-await copyFile(join(target,"index.html"),join(target,"case.html"));
+
 const source = await readFile(new URL("../../packages/domain/src/reconcile-window.ts", import.meta.url), "utf8");
 await writeFile(join(target, "reconcile-window.mjs"), stripTypeScriptTypes(source));
 execFileSync(process.execPath,[fileURLToPath(new URL("build.mjs",import.meta.url)),target],{stdio:"inherit"});

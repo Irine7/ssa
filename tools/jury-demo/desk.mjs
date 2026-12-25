@@ -1,3 +1,5 @@
+import {wooDestination} from "../../packages/stellar/src/bell.ts";
+import bell from "../../fixtures/recorded/jury-shop/bell.json" with {type:"json"};
 import twins from "../../fixtures/recorded/jury-shop/equal-events.json" with {type:"json"};
 import {checkTwins,checkRoundTrip} from "./event-check.mjs";
 import {explain,lookup,label,checkRoute} from "../../packages/stellar/src/inspector.ts";
@@ -58,7 +60,28 @@ function display(receipt,focus,mode){
   el("memo").value=info.memo??"";
   el("asset").value=first && label(first.contract)==="XLM"?"XLM":"USDC";
   el("due").value="";
-  el("invoice").oninput=()=>put("comparison","");
+  let ticket=0;
+  const clearReference=()=>{ticket++;put("comparison","");put("woo-status","");};
+  clearReference();
+  el("invoice").oninput=el("woo-digest").oninput=clearReference;
+  el("woo-order").onchange=async e=>{
+    clearReference();
+    const file=e.target.files[0],job=ticket;
+    e.target.value="";
+    if(!file)return;
+    const current=()=>job===ticket && el("invoice").oninput===clearReference;
+    try{
+      if(file.size>4096)throw Error("Order reference exceeds 4 KiB.");
+      const record=await wooDestination(await file.text(),value("woo-digest"));
+      if(!current())return;
+      el("address").value=record.address;
+      el("due").value=units(record.due);
+      el("asset").value="USDC";
+      el("memo").value="";
+      put("woo-status",record.order+" · W address derived from the store record.");
+      el("invoice").requestSubmit();
+    }catch{if(current())put("woo-status","Cannot confirm this reference. Check the order and checksum.");}
+  };
   el("invoice").onsubmit=e=>{
     e.preventDefault();
     try{
@@ -119,7 +142,7 @@ function display(receipt,focus,mode){
 function inspect(){
   let revision=0;
   function reset(){revision++;put("notice","");el("explanation").hidden=true;}
-  for(const [id,r] of [["round",round],["paths",routes.fee],["deposit",routes.deposit]]) {
+  for(const [id,r] of [["bell-transfer",bell.receipts[1]],["round",round],["paths",routes.fee],["deposit",routes.deposit]]) {
     el(id).onclick=()=>{reset();display(r,null,"Recorded Testnet");};
   }
   el("lookup").oninput=reset;
@@ -135,7 +158,7 @@ function inspect(){
     display(twins,explain(twins).moves.find(m=>m.eventIndex===7).destination,"Recorded external Testnet");
     el("pair").scrollIntoView();
   };
-  el(location.hash==="#pair"?"twins":"round").click();
+  el(location.hash==="#pair"?"twins":location.hash==="#bell"?"bell-transfer":"round").click();
   if(location.hash==="#events")el("events").scrollIntoView();
 }
 function verify(){

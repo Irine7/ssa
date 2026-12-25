@@ -4,7 +4,7 @@ import { Account, Address, Asset, BASE_FEE, Contract, Keypair, Memo, Networks, O
   nativeToScVal, rpc, type Transaction } from "@stellar/stellar-sdk";
 import { writePublicFixture } from "./public-fixture.ts";
 
-type Services = {
+export type Services = {
   fund: (address: string) => Promise<Account>;
   loadAccount: (address: string) => Promise<Account>;
   submitOnce: (transaction: Transaction) => Promise<void>;

@@ -62,11 +62,10 @@ export function authorize(request: Request, secret: string, path: string, body: 
   writes.push(now);
 }
 
-export async function readBody(request: Request) {
+export async function readBody(request: Request, maxBytes=4096) {
   if (request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() !== "application/json") {
     reject(422, "JSON_REQUIRED");
   }
-  const maxBytes = 4096;
   if (Number(request.headers.get("content-length")) > maxBytes) reject(413, "BODY_TOO_LARGE");
   const reader = request.body?.getReader();
   if (!reader) reject(400, "INVALID_JSON");

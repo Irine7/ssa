@@ -99,3 +99,15 @@ export const activity = z.strictObject({
     oldestPending: instant.nullable() }).nullable()
 });
 export const health = z.strictObject({ status: z.literal("READY"), database: z.literal("READY"), worker: z.literal("READY") });
+
+const receiptKey = z.string().regex(/^[a-f0-9]{64}#(?:0|[1-9][0-9]?)$/);
+const shopId = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,59}$/);
+export const registerRequest = z.strictObject({
+  terms:z.strictObject({account:address,order:shopId,due:z.string().regex(/^[1-9][0-9]{0,18}$/),
+    memo:z.string().min(1).max(28),from:z.int().positive(),to:z.int().positive()}),
+  statusOnly:z.boolean().optional(),
+  verified:z.array(receiptKey).max(30),
+  claims:z.array(z.tuple([receiptKey,shopId])).max(500),
+  resolve:z.object({source:z.enum(["Recorded WooCommerce order","WooCommerce checksum"]),
+    text:z.string().max(4096).optional(),fingerprint:z.string().regex(/^[a-f0-9]{64}$/).optional()}).nullable()
+}).refine(({terms:t})=>t.to>=t.from && t.to-t.from<100 && new TextEncoder().encode(t.memo).length<=28);

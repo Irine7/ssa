@@ -139,3 +139,53 @@ test("holds an entire shift on ambiguous ownership or insufficient evidence",()=
   expect(single.unsafe).toBe(20);
   expect(all).toMatchObject({total:320,correct:320,unsafe:0,holds:180,copies:100});
 });
+
+import {extendedComparison} from "./multi.mjs";
+import {checkBell} from "../../packages/stellar/src/bell.ts";
+import bell from "../../fixtures/recorded/jury-shop/bell.json" with {type:"json"};
+test("extended controls expose shared observations missing from the input reports",()=>{
+  const {methods}=extendedComparison(reviewBatch);
+  expect(methods.map(m=>m.correct)).toEqual([240,300,380,400,440,440]);
+  expect([...new Set(methods[3].trials.filter(t=>t.unsafe).map(t=>t.pattern))].sort()).toEqual(["bothMissing","oneMissing"]);
+  for(const method of methods.slice(-2))expect(method).toMatchObject({total:440,unsafe:0,copies:120,holds:260});
+});
+test("Protocol 30 verifies both events, destination ID, source and distinct transfers",()=>{
+  expect(checkBell(bell).rows.map(r=>r.received)).toEqual([1000000000n,0n]);
+  const unsigned=structuredClone(bell);
+  const bytes=Buffer.from(unsigned.receipts[0].envelopeXdr,"base64");
+  bytes[bytes.length-1]^=1;
+  unsigned.receipts[0].envelopeXdr=bytes.toString("base64");
+  expect(()=>checkBell(unsigned)).toThrow(/signature/);
+  const wrongId=structuredClone(bell);
+  const meta=Buffer.from(wrongId.receipts[0].resultMetaXdr,"base64");
+  const marker=meta.indexOf("to_muxed_id");
+  expect(marker).toBeGreaterThan(0);
+  const idOffset=meta.indexOf(Buffer.from("0000000000000411","hex"),marker);
+  expect(idOffset).toBeGreaterThan(marker);
+  meta.writeBigUInt64BE(1042n,idOffset);
+  wrongId.receipts[0].resultMetaXdr=meta.toString("base64");
+  expect(()=>checkBell(wrongId)).toThrow();
+  for(const edit of [d=>d.receipts.pop(),d=>d.receipts[0]=d.receipts[1],d=>d.orders.reverse(),
+    d=>d.orders[0].address=d.orders[1].address,d=>d.network="PUBLIC",d=>d.receipts[1].status="FAILED",
+    d=>d.receipts[0].resultMetaXdr="",d=>d.receipts[0].txHash="0".repeat(64)]){
+    const changed=structuredClone(bell);
+    edit(changed);
+    expect(()=>checkBell(changed)).toThrow();
+  }
+});
+
+import {orderAddress,wooDestination} from "../../packages/stellar/src/bell.ts";
+import {route,checkRoute} from "../../packages/stellar/src/inspector.ts";
+test("WooCommerce Protocol 30 reference keeps uint64 precision and refuses a different order",async()=>{
+  for(const id of ["0","1041","9007199254740993","18446744073709551615"])
+    expect(route(orderAddress(bell.recipient,id))).toEqual({base:bell.recipient,id});
+  for(const id of ["-1","1.1","01","18446744073709551616"])expect(()=>orderAddress(bell.recipient,id)).toThrow();
+  for(const order of bell.orders){
+    const text=JSON.stringify({format:"ssa-woo-bell/v1",network:"TESTNET",asset:"USDC",contract:bell.recipient,id:order.id,units:order.due});
+    const digest=Buffer.from(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))).toString("hex");
+    const ref=await wooDestination(text,digest);
+    expect(ref.address).toEqual(order.address);
+    expect(checkRoute(bell.receipts[0],ref.address,"","USDC",ref.due).result).toBe(order.id==="1041"?"CONTRACT_DEPOSIT_ONLY":"NO_MATCH");
+    await expect(wooDestination(text+" ",digest)).rejects.toThrow();
+  }
+});

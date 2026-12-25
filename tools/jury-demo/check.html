@@ -19,7 +19,7 @@
     <main class="pilot">
     <a href="./index.html">Back to the recorded demo</a>
     <h1>Check a CSV or hledger journal</h1>
-    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your file stays in this tab. The memo is saved in this browser. The public account and ledger range go to Stellar Horizon.</p>
+    <p>Compare one order with direct Classic USDC payments on Stellar Testnet. Your file stays in this tab. Order details and receipt IDs are kept in the register described below. The public account and ledger range go to Stellar Horizon.</p>
     <section class="panel" id="handoff" hidden>
       <p class="eyebrow">Recorded WooCommerce case · Testnet · Pending</p>
       <h2 id="handoff-title"></h2>
@@ -33,7 +33,7 @@
     <form class="panel" id="live">
       <h2>Order details</h2>
       <div class="actions samples"><button type="button" class="secondary" id="fill">Try CSV</button><button type="button" class="secondary" id="sample">Load WC-36 journal</button><button type="button" class="secondary" id="second">Load WC-38 journal</button><button type="button" class="secondary" id="conflict">Try a shared receipt</button></div>
-      <p>Checks in this browser remember Testnet order IDs, public account, memo, amount and verified payment IDs across files and tabs. Other devices have separate registers. Clearing site data removes this history.</p>
+      <p id="storage">Checks in this browser remember Testnet order IDs, public account, memo, amount and verified payment IDs across files and tabs. Other devices have separate registers. Clearing site data removes this history.</p>
       <details><summary>Use a WooCommerce order reference</summary>
         <p>Download the JSON from Stellar Settlement in your store. Copy the checksum directly from that order in the admin screen. A checksum supplied with the file cannot establish its origin.</p>
         <label>Store SHA-256<input id="fingerprint" maxlength="64" autocomplete="off"></label>
@@ -60,6 +60,7 @@
       </details>
       <button id="submit">Check against Testnet</button>
       <button class="secondary" id="save" type="button">Save input CSV</button>
+      <button id="resolve" type="submit" class="secondary" hidden>Confirm ownership and recheck</button>
       <p role="status" id="progress" style="overflow-wrap:anywhere"></p>
     </form>
     <section class="panel" id="result" hidden>

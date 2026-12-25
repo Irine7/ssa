@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 1.7.0
+ * Version: 2.0.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
@@ -56,6 +56,14 @@ final class SSA_Settlement {
         if (!$order || $order->get_type() !== 'shop_order' || $order->get_currency() !== 'USDC') wp_die('Choose a USDC test order.');
         return $order;
     }
+    static function bell_reference($order) {
+        if (!defined('SSA_TESTNET_CONTRACT') || !is_string(SSA_TESTNET_CONTRACT) ||
+            !preg_match('/^C[A-Z2-7]{55}$/D', SSA_TESTNET_CONTRACT) ||
+            !self::allowed($order->get_id()) || $order->get_currency() !== 'USDC') return '';
+        try { $units = self::units($order->get_total()); } catch (RuntimeException $error) { return ''; }
+        return wp_json_encode(['format'=>'ssa-woo-bell/v1','network'=>'TESTNET','asset'=>'USDC',
+            'contract'=>SSA_TESTNET_CONTRACT,'id'=>(string)$order->get_id(),'units'=>(string)$units]);
+    }
     static function page() {
         if (!current_user_can('manage_woocommerce')) wp_die('Access denied.');
         echo '<div class="wrap"><h1>Stellar Settlement</h1><p>Testnet only. Compare one Classic USDC receipt with the order total. No wallet, refunds or order status changes.</p>
@@ -64,6 +72,11 @@ final class SSA_Settlement {
         $id = absint($_GET['order_id'] ?? 0);
         if (!$id) { echo '</div>'; return; }
         $order = self::order($id);
+        $bell = self::bell_reference($order);
+        if ($bell) {
+            echo '<h2>Protocol 30 · Testnet invoice</h2><p><a download="WC-'.$id.'-bell.json" href="data:application/json;base64,'.base64_encode($bell).'">Download W reference</a></p>';
+            echo '<p>Copy this checksum separately to the SSA inspector. A deposit does not confirm delivery to the merchant.</p><code>'.esc_html(hash('sha256',$bell)).'</code>';
+        }
         self::controls($order);
         self::journal_form($order);
         $route = $order->get_meta(self::ROUTE);

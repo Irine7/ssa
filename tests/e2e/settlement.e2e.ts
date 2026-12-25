@@ -217,6 +217,7 @@ test("operator pilot records both arms, excludes internal runs and scores only u
       await expect(page.locator("#assistance")).toBeVisible({visible:(arm==="a")===(n++>=4)});
       for(const [j,key] of ["decision","missing","duplicate","excess"].entries())
         await page.locator('select[name="'+key+'"]').selectOption(keys[i]![j]!);
+      await page.locator('select[name="shipping"]').selectOption(i===1?"release":"hold");
       await page.locator("#help").selectOption("no");
       await page.locator("#answers button:not(#skip)").click();
     }
@@ -243,6 +244,7 @@ test("operator pilot records both arms, excludes internal runs and scores only u
   const result=page.waitForEvent("download");
   await page.locator("#summary").click();
   const summary=JSON.parse((await import("node:fs")).readFileSync(await (await result).path(),"utf8"));
+  expect(summary.methods.SSA).toMatchObject({unsafeRelease:0,shippingCorrect:8,missedExcess:0});
   expect(summary).toMatchObject({medianSavedMs:2500,reviewersWithPairs:2,manualFirst:1,ssaFirst:1,excluded:4});
   const single=JSON.parse(files[1]!.buffer.toString());
   expect(JSON.stringify(summary)).not.toContain(single.id);
@@ -255,7 +257,7 @@ test("operator pilot records both arms, excludes internal runs and scores only u
 
 test("replay a real accounting import, check a copy and keep WC-36 pending",async({page})=>{
   await page.setViewportSize({width:390,height:844});
-  await page.goto(base+"index.html");
+  await page.goto(base+"case.html");
   await expect(page.locator("h1")).toContainText("Can we close the order?");
   await expect(page.locator("#sums")).toContainText("60 + 20 + 20");
   await page.locator("#audit").click();
@@ -379,6 +381,82 @@ test("staff handoff, paired transfers and multi-order holds",async({page})=>{
   await page.goto(base+"evidence.html#multi");
   await expect(page.locator("#store-check")).toContainText("Four incorrect rows");
   await page.locator("#multi-run").click();
-  await expect(page.locator("#multi-results tr").last().locator("td")).toHaveText(["Check all orders together","320","100","180","0"]);
+  await expect(page.locator("#multi-results tr").last().locator("td")).toHaveText(["SSA joint review","440","120","260","0"]);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("Protocol 30 shipping decision and offline fallback",async({page})=>{
+  for(const width of [1440,390,320]){
+    await page.setViewportSize({width,height:844});
+    await page.goto(base+"index.html");
+    await page.locator("#ship").click();
+    await expect(page.locator("h1")).toHaveText("Only one order was paid.");
+    await expect(page.locator(".verdict strong")).toHaveText(["100 USDC","0 USDC"]);
+    await page.locator("#review").click();
+    await expect(page.locator("#payments p").last()).toContainText("Store #1042 → Stellar #1041");
+    await page.locator("#corrections summary").click();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.route("https://soroban-testnet.stellar.org/**",route=>route.abort());
+  await page.locator("#verify").click();
+  await expect(page.locator("#online")).toContainText("recorded evidence only");
+});
+
+test("disputed receipts survive reload, revoke stale export and require explicit resolution",async({page,context,browser})=>{
+  const record=await (await page.request.get(base+"books-second.json")).json();
+  const {account,memo}=record.scope;
+  const rows=record.observed as {ledger:number;txHash:string;units:string}[];
+  const mock=async (tab:typeof page,check=true)=>{
+    await tab.route("https://horizon-testnet.stellar.org/**",route=>{
+      const path=new URL(route.request().url()).pathname;
+      const hit=rows.find(r=>path.includes(r.txHash));
+      const contents=hit?[{type:"payment",transaction_successful:true,transaction_hash:hit.txHash,to:account,
+        from:"payer",source_account:"payer",asset_code:"USDC",asset_issuer:"GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
+        asset_type:"credit_alphanum4",amount:String(BigInt(hit.units)/10000000n)}]:
+        rows.map((r,i)=>({paging_token:String((BigInt(r.ledger)<<32n)+BigInt(i+1)),ledger:r.ledger,successful:true,
+          hash:r.txHash,memo_type:"text",memo,operation_count:1,created_at:"2026-12-23T20:04:28Z"}));
+      return route.fulfill({json:path==="/"?{network_passphrase:"Test SDF Network ; September 2015",history_elder_ledger:1,history_latest_ledger:9999999}:{_embedded:{records:contents}}});
+    });
+    await tab.goto(base+"check.html?order=38");
+    if(check)await tab.locator("#replay").click();
+  };
+  await mock(page);
+  await page.locator("#copy").click();
+  await expect(page.locator("#export")).toBeVisible();
+  const other=await context.newPage();
+  await mock(other);
+  await other.locator("#other-order").click();
+  await other.locator("#submit").click();
+  for(const tab of [other,page]){
+    await expect(tab.locator("#progress")).toContainText("WC-38 and WC-99");
+    await expect(tab.locator("#export")).toBeHidden();
+  }
+  await page.reload();
+  await expect(page.locator("#packet")).toBeHidden();
+  await expect(page.locator("#progress")).toContainText("WC-38 and WC-99");
+  if(server){
+    const isolated=await browser.newPage();
+    await mock(isolated,false);
+    await expect(isolated.locator("#progress")).toContainText("WC-38 and WC-99");
+    await isolated.close();
+  }
+  await page.locator("#resolve").click();
+  await expect(page.locator("#copy")).toBeVisible();
+  await page.locator("#copy").click();
+  await expect(page.locator("#export")).toBeVisible();
+});
+
+test("Protocol 30 order reference matches only its own W destination",async({page})=>{
+  const sample=await (await page.request.get(base+"bell.json")).json();
+  await page.goto(base+"desk.html#bell");
+  await expect(page.locator("#decision")).toHaveText("Contract deposit only");
+  await page.getByText("Compare with an invoice",{exact:true}).click();
+  for(const order of sample.orders){
+    const text=JSON.stringify({format:"ssa-woo-bell/v1",network:"TESTNET",asset:"USDC",contract:sample.recipient,id:order.id,units:order.due});
+    const {createHash}=await import("node:crypto");
+    await page.locator("#woo-digest").fill(createHash("sha256").update(text).digest("hex"));
+    await page.locator("#woo-order").setInputFiles({name:"order.json",mimeType:"application/json",buffer:Buffer.from(text)});
+    await expect(page.locator("#address")).toHaveValue(order.address);
+    await expect(page.locator("#comparison")).toContainText(order.id==="1041"?"CONTRACT_DEPOSIT_ONLY":"NO_MATCH");
+  }
 });

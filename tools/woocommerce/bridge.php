@@ -55,6 +55,13 @@ if ($ssa_action === 'create') {
 $order = wc_get_order($ssa_input['id']);
 if (!$order || $order->get_created_via() !== 'ssa-testnet' || $order->get_currency() !== 'USDC' ||
     $order->get_meta('_ssa_testnet_reference') !== $ssa_input['reference']) throw new Exception('Order scope mismatch');
+if ($ssa_action==='bell') {
+    define('SSA_TESTNET_CONTRACT', $ssa_input['contract']);
+    if (SSA_Settlement::bell_reference($order)!=='') throw new Exception('Unexpected public access');
+    wp_set_current_user(1);
+    $text=SSA_Settlement::bell_reference($order);
+    reply(['text'=>$text,'digest'=>hash('sha256',$text)]);
+}
 if ($ssa_action==='journal' && getenv('SSA_DIRECT_HORIZON')==='1'){
     wp_set_current_user(1);
     try{$answer=SSA_Settlement::review_journal($order,$ssa_input['text']);}

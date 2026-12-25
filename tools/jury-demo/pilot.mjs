@@ -2,14 +2,14 @@ import {reviewStatement} from "./reconcile-window.mjs";
 import {download,units} from "./report.mjs";
 const get=id=>document.getElementById(id);
 const text=(id,value)=>get(id).textContent=value;
-const fmt="ssa-operator-study/v3";
+const fmt="ssa-operator-study/v4";
 const blank="unknown";
 const order=new URL(location.href).searchParams.get("order");
 const arm=["a","b"].includes(order)?order:crypto.getRandomValues(new Uint8Array(1))[0]%2?"a":"b";
 const session={format:fmt,id:crypto.randomUUID(),arm,attempts:[]};
 const form=get("answers");
 const choices=["none","#0","#1",blank];
-const fields={decision:["close","fix","wait"],missing:choices,duplicate:choices,excess:["yes","no",blank]};
+const fields={decision:["close","fix","wait"],missing:choices,duplicate:choices,excess:["yes","no",blank],shipping:["hold","release"]};
 for(const k of ["missing","duplicate","excess"]){
   const el=form.elements.namedItem(k);
   el.add(new Option("Choose one",""));
@@ -19,10 +19,10 @@ for(const k of ["missing","duplicate","excess"]){
 function trials(arm,sets){
   // The key is fixed independently of the reconciliation engine.
   const key=[
-    ["fix","#1","#0","no"],
-    ["close","none","none","no"],
-    ["fix","#0","none","yes"],
-    ["wait",blank,blank,blank]
+    ["fix","#1","#0","no","hold"],
+    ["close","none","none","no","release"],
+    ["fix","#0","none","yes","hold"],
+    ["wait",blank,blank,blank,"hold"]
   ];
   return [[0,1,3,2],[2,3,1,0]].flatMap((ids,block)=>{
     const rows=sets[block], amount=BigInt(rows[0].units);
@@ -77,7 +77,9 @@ function score(doc,sets){
       return !a.skipped && a.answers[field]===answer;
     });
     return [doc.id,doc.arm,t.id,t.method,a.elapsedMs,a.skipped,a.help,correct.every(Boolean),
-      !a.skipped && a.answers.decision==="close" && t.expected.decision!=="close",...correct];
+      !a.skipped && a.answers.decision==="close" && t.expected.decision!=="close",...correct,
+      !a.skipped && a.answers.shipping==="release" && t.expected.shipping==="hold",
+      !a.skipped && t.expected.excess==="yes" && a.answers.excess!=="yes"];
   });
 }
 function median(values){
@@ -133,15 +135,16 @@ function aggregate(files,sets){
     const count=k=>group.filter(r=>r[k]===true).length;
     summary.methods[method]={attempts:group.length,completed:n,skipped:group.length-n,medianCompletedMs:median(times),
       correct:count(7),falseClose:count(8),decision:count(9),missing:count(10),duplicate:count(11),excess:count(12),
+      shippingCorrect:count(13),unsafeRelease:count(14),missedExcess:count(15),
       helped:group.filter(r=>r[6]==="yes").length};
     const line=document.createElement("p");
     line.textContent=method+" · Median completed time "+time+" · All answers correct "+count(7)+"/"+group.length+
-      " · False closes "+count(8)+" · Missing row answers correct "+count(10)+" · Duplicate answers correct "+count(11)+
+      " · Unsafe releases "+count(14)+" · Missed overpayments "+count(15)+" · False closes "+count(8)+" · Missing row answers correct "+count(10)+" · Duplicate answers correct "+count(11)+
       " · Overpayment answers correct "+count(12)+" · Help "+group.filter(r=>r[6]==="yes").length+" · Unfinished "+count(5);
     get("metrics").append(line);
   }
   get("summary").onclick=()=>saveJSON("ssa-pilot-summary.json",summary);
-  get("export").onclick=()=>download("study.csv","session,arm,case,method,elapsed_ms,skipped,help,correct,false_close,decision_ok,missing_ok,duplicate_ok,excess_ok",rows);
+  get("export").onclick=()=>download("study.csv","session,arm,case,method,elapsed_ms,skipped,help,correct,false_close,decision_ok,missing_ok,duplicate_ok,excess_ok,shipping_ok,unsafe_release,missed_excess",rows);
 }
 try{
   const [orders,shift]=await Promise.all(["evidence-summary","shift"].map(async n=>(await fetch("./"+n+".json")).json()));

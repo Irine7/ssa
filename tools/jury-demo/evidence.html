@@ -18,10 +18,15 @@
   </header>
   <main class="lab evidence">
     <section>
-      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 1.6.0</p>
+      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 2.0</p>
       <h1>Can you trust a matching total?</h1>
       <p class="lead">SSA checks a store’s report against payments on Stellar. It can repair a copy of the report while keeping an overpaid order under review.</p>
       <div class="actions"><a class="tour-link" href="./case.html">Replay the store import</a><a href="./index.html?tour=1">Watch WC-36 in 25 seconds</a></div>
+    </section>
+    <section class="panel">
+      <h2>Protocol 30 · Two transfers to one order</h2>
+      <p>Two separate Testnet USDC transfers used the W address for #1041. A practice report assigned the second to #1042. Check both signed destinations against the transfer events. This standalone comparison covers only these receipts.</p>
+      <div class="actions"><a href="./index.html">Check before shipping</a><a href="./bell.json" download>Download the evidence</a></div>
     </section>
     <section id="product" class="panel">
       <p class="eyebrow">01 / Working product · Recorded Testnet</p>
@@ -29,7 +34,7 @@
       <p>Our WordPress sandbox read three payments from Horizon Testnet. We delayed a CSV row. hledger 1.32.3 then counted 20 twice and skipped 40. An on-time import worked. SSA found both errors and the sandbox recorded a review note on this same order.</p>
       <div id="receipts" class="facts" aria-live="polite">Loading receipts…</div>
       <p>Each link opens a separate Stellar Expert transaction. The sandbox invoked the scheduled handler directly. No automatic delivery or refund. The <a href="./index.html?case=woo">delayed notification exercise</a> is a separate order.</p>
-      <div class="actions"><a href="./case.html">Inspect WC-36</a><a href="./books.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.7.0-hackathon/ssa-settlement.zip">Get the plugin ZIP</a></div>
+      <div class="actions"><a href="./case.html">Inspect WC-36</a><a href="./books.json" download>Download the store record</a><a href="https://github.com/Irine7/ssa/releases/download/v1.7.0-hackathon/ssa-settlement.zip">Classic plugin 1.7 ZIP</a></div>
     </section>
     <section class="panel">
       <h2>Another order, another decision</h2>
@@ -56,13 +61,13 @@
       <p role="status" id="store-check"></p>
     </section>
     <section id="multi" class="panel">
-      <p class="eyebrow">Synthetic · 20 sets of three orders × 16 scenarios</p>
+      <p class="eyebrow">Synthetic · 20 sets of three orders × 22 scenarios</p>
       <h2>When must the whole batch wait?</h2>
-      <p>Each original order has three transactions with Classic payments and contract events. Both methods check individual receipt IDs. Only the joint check can see a receipt accepted by two orders. Each copy must recover every original row, including its amount.</p>
-      <div class="table-wrap"><table><thead><tr><th>Method</th><th>Correct / 320</th><th>Exact copies / 100</th><th>Held / 180</th><th>Unsafe decisions</th></tr></thead><tbody id="multi-results"></tbody></table></div>
+      <p>Each original order has three transactions with Classic payments and contract events. The full rebuild checks network ownership across orders independently of SSA. Checking only the input files misses some conflicts. Each copy must recover every original row, including its amount.</p>
+      <div class="table-wrap"><table><thead><tr><th>Method</th><th>Correct / 440</th><th>Exact copies / 120</th><th>Held / 260</th><th>Unsafe decisions</th></tr></thead><tbody id="multi-results"></tbody></table></div>
       <p id="multi-detail" role="status"></p>
       <p>Hold the entire batch on disputed ownership, incomplete evidence, unknown receipts or any unpaid balance or excess. A proposed copy requires a separate review. These are authored tests of classified inputs. They do not measure merchant error rates or the reliability of a network connection.</p>
-      <div class="actions"><button id="multi-run">Run 320 batches</button><button class="secondary" id="multi-download">Download inputs and decisions</button><a href="https://github.com/Irine7/ssa/blob/4b7abd12061bbaba3d481939051a34ca529ac70e/tools/jury-demo/shift-plan.mjs">Frozen scenarios</a></div>
+      <div class="actions"><button id="multi-run">Run 440 batches</button><button class="secondary" id="multi-download">Download inputs and decisions</button><a href="./shift-plan.mjs" download>Scenario rules</a><a href="./multi.mjs" download>Controls</a></div>
     </section>
     <section class="panel" id="challenge">
       <p class="eyebrow">Synthetic · 480 reports · Fixed before scoring</p>
@@ -102,7 +107,7 @@
       <p>WooCommerce ran the installed plugin over 3,000 synthetic transactions. The test compares separate scans with one scheduled batch. Both use simulated Horizon responses.</p>
       <div id="load" class="facts" aria-live="polite">Loading test results…</div>
       <p>With 20 different starting ledgers, requests fell from 1,570 to 512. Page counts exclude metadata and operation lookups. A missing page blocked confirmation on all 20 orders. PHP and TypeScript agreed on receipt IDs, amounts and order results across ten scenarios, including a late transfer and a different issuer. Local timing cannot predict network speed.</p>
-      <div class="actions"><a href="./woo-v2.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.7.0-hackathon#how-to-run">Reproduce this build</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
+      <div class="actions"><a href="./woo-v2.json" download>Download run data</a><a href="https://github.com/Irine7/ssa/tree/v1.7.0-hackathon#how-to-run">Reproduce the 1.7 baseline</a><a href="https://github.com/Irine7/ssa/actions/workflows/ci.yml">Check CI</a></div>
     </section>
     <section class="panel">
       <h2>Scope of the evidence</h2>

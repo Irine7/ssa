@@ -1,18 +1,43 @@
-# Stablecoin Settlement Assurance
+# Stablecoin Settlement Assurance · SSA 2.0
 
-[Store replay](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/case) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence) · [25-second walkthrough](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/?tour=1) · [Judge demo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Daily close](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=shift) · [7 challenges](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=challenge) · [Study](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/lab?view=study) · [WooCommerce ZIP](https://github.com/Irine7/ssa/releases/download/v1.7.0-hackathon/ssa-settlement.zip) · [CI runs](https://github.com/Irine7/ssa/actions/workflows/ci.yml)
+Two orders cost 50 USDC each. Two payments arrived. Can the store ship both?
 
-SSA helps merchants and payment operations teams reconcile payment reports against Stellar. It identifies duplicate and missing payments even when totals agree. An operator can recheck a corrected copy and review an overpayment separately. The local API creates orders and reads settlement records from PostgreSQL. An isolated CLI can also probe Stellar Testnet. SSAUSD is a Testnet demo asset with no backing or monetary value. A positive suggestion never triggers fulfillment.
+[Open the local demo](http://127.0.0.1:43829/) after [setup](#how-to-run). Choose **Check before shipping**, then **Review corrections**. The store report assigns one payment to each order. Stellar records both transfers against the headphones. The keyboard has no matching receipt in this pair. Keep both orders on hold while the store checks the excess with the payer.
 
-The original SSA source is proprietary. See the [copyright notice](COPYRIGHT.md) and [third-party notices and credits](THIRD_PARTY_NOTICES.md).
+[Previous public demo (1.7)](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Recorded inputs](fixtures/recorded/jury-shop/bell.json) · [Verification code](packages/stellar/src/bell.ts) · [WooCommerce plugin](tools/woocommerce/ssa-settlement)
+
+## Check the Protocol 30 receipts
+
+[First transfer](https://stellar.expert/explorer/testnet/tx/089daeaec5093f391ea493444d9c52a4a498094e890e775ac82ea84117c0b396) and [second transfer](https://stellar.expert/explorer/testnet/tx/fd6ade5defc742dc8fe00f6e8b4d7ecff9b7919c06f6a732988e0c34428b0bb1) are distinct Circle Testnet USDC transfers. Both use a Protocol 30 W destination with ID 1041. The receiving [standard Stellar Asset Contract](https://stellar.expert/explorer/testnet/tx/1e3d47ef868a799ea21e074253dcefef7471340e7fd1dc5714d5823f8d3d4f33) is dedicated to this disposable demonstration. It has no withdrawal workflow. No custom contract was needed.
+
+The two order records were prepared before payment. The report error is deliberate. The [decoder](packages/stellar/src/sac-transfers.ts) compares the direct transfer arguments with the issuer-specific event, including its unsigned 64-bit `to_muxed_id`. The offline verifier checks the payer signature. The online option also checks transaction hashes, envelopes, results and all ordered event bytes against Testnet RPC. It does not require byte-identical unrelated ledger changes in metadata. The archive remains usable after RPC history expires. The comparison covers two receipts, without proving a complete payment history or merchant settlement. The Classic WooCommerce examples below are separate.
+
+Run `node tools/jury-demo/verify-bell.mjs` to validate the saved transfers and repeat the six-method comparison. Add `--online` for fresh RPC confirmation. Optional `pnpm testnet:probe --bell` submits new transactions using a disposable Testnet payer and a 70 XLM test exchange cap. It saves fresh public evidence under `output/testnet/bell/` without replacing the archive. Never use real funds. The demo cannot ship orders or issue refunds.
+
+## Which checks catch the error?
+
+Open **Judge evidence** and choose **Run 440 batches**. The [generator and scoring rules](tools/jury-demo/shift-plan.mjs) and [controls](tools/jury-demo/multi.mjs) were committed locally at `938acf3` before the expanded run. Twenty seeds each exercise 22 patterns across three orders. The inputs are synthetic, already classified by destination. The separate W demonstration tests the actual decoder.
+
+| Method | Correct / 440 | Unsafe decisions | Exact copies / 120 | Required holds / 260 |
+|---|---:|---:|---:|---:|
+| Totals only | 240 | 140 | 0 | 180 |
+| Operation IDs | 300 | 40 | 0 | 240 |
+| Event IDs per order | 380 | 60 | 120 | 200 |
+| Events plus shared report IDs | 400 | 40 | 120 | 220 |
+| Independent full rebuild | 440 | 0 | 120 | 260 |
+| SSA joint review | 440 | 0 | 120 | 260 |
+
+The report-only duplicate check missed 40 disputed assignments because one or both reports omitted the shared receipt. An independent rebuild checking network ownership tied SSA. A conservative hold on a repairable case is incorrect but safe. The table measures decisions on authored cases. It cannot establish field accuracy or time savings.
 
 ## Five checks for reviewers
 
-1. [Check a separate file](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/check?order=38). Run the live check, choose the separate WC-99 file and check again. The browser remembers verified Classic receipt IDs and their claimed order in IndexedDB across tabs. Manual claims are unconfirmed and can block a later review locally. This register is limited to one origin and browser profile. Clearing site data removes it. To bind an export, download the order reference from the plugin and separately copy its SHA-256 from the WooCommerce admin screen. The checksum requires a trusted admin channel. It is not a digital signature.
+1. Open **Check a file**, load WC-38 and run the live check. Repeat with the separate WC-99 file. Both orders are held after reload. A stale copy must pass another register check before download. Reopen WC-38 and explicitly confirm ownership to resolve the practice dispute. For your own order, load the WooCommerce reference and its admin checksum separately. Manual claims can block an order but cannot clear a dispute. A checksum depends on a trusted admin channel. The standalone preview uses IndexedDB per origin and browser profile. Clearing site data removes its history. The local Next app uses a shared, account-scoped PostgreSQL register on the same local service after migration. Neither register allocates money.
 2. [Replace event 9 with 7](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/desk#pair). The two transfers have the same endpoints, asset, direction and amount. The pair still totals 0.02. One transfer loses its link to the report. This external [Testnet example](https://stellar.expert/explorer/testnet/tx/cc215dccf81520b3465aa263c2878756022a2bb228ce5cdeea8af8c5e30ab3e0) uses another issuer's USDC. It is only an inspector input and earns no merchant credit. The shop evidence comes from SSA's own runs.
 3. [Rebuild the books](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence#rebuild). Two new sandbox orders stayed pending without a payment gateway. Starting over with the correct CSV resolved both import errors. When we deliberately swapped two amounts per CSV, the rebuilt totals still matched. Check the four corrections. Repeating the final import left both journals unchanged.
-4. [Run 320 batches](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence#multi). The [fixed plan](https://github.com/Irine7/ssa/blob/4b7abd12061bbaba3d481939051a34ca529ac70e/tools/jury-demo/shift-plan.mjs) compares the same logic per order and across orders using synthetic classified inputs. There are 40 valid batches, 100 recoverable batches and 180 required holds. The combined check caught 20 shared assignments missed in isolation. No independent user test is implied.
+4. Run the expanded comparison above. Download the inputs and inspect the `oneMissing` and `bothMissing` trials alongside the original `ambiguous` pattern. The original 320 cases remain in `pnpm study`.
 5. [Hand off WC-38](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/check?order=38). Accounting reviews a decrease of 40 USDC. The store manager reviews 60 USDC in excess. Download the staff review and load it back on the same recorded case. This reproduces the local calculation only. Check Horizon separately for fresh confirmation.
+
+The original SSA source is proprietary. See the [copyright notice](COPYRIGHT.md) and [third-party notices and credits](THIRD_PARTY_NOTICES.md).
 
 ## Store replay
 
@@ -131,9 +156,10 @@ flowchart LR
 
 ### How to run
 
-Open the public demo above without installation. For local verification, use Node 24 and pnpm 10.12.4. Run `pnpm install --frozen-lockfile` from the repository root, then replay the v2 evidence. The replay requires no environment variables, credentials, database or network access after setup.
+For local verification, use Node 24 and pnpm 10.12.4. Run `pnpm install --frozen-lockfile` from the repository root, then replay the v2 evidence. The replay requires no environment variables, credentials, database or network access after setup.
 
 ```sh
+node tools/jury-demo/verify-bell.mjs
 pnpm audit:jury --verify fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz
 pnpm audit:shift --verify fixtures/recorded/jury-shop/shift.json.gz
 pnpm study
@@ -148,10 +174,10 @@ Optional network check, local delivery drill and browser preview:
 pnpm audit:jury --verify fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz --online
 pnpm audit:jury --delivery fixtures/recorded/jury-shop/ssa-full-orbit-evidence.json.gz
 pnpm jury:stage fixtures/recorded/jury-shop output/playwright/jury-demo/dist
-python3 -m http.server 43819 --bind 127.0.0.1 --directory output/playwright/jury-demo/dist
+python3 -m http.server 43829 --bind 127.0.0.1 --directory output/playwright/jury-demo/dist
 ```
 
-[Local preview](http://127.0.0.1:43819/) · [Optional operator usability test](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot)
+[Local preview](http://127.0.0.1:43829/) · [Optional operator usability test](http://127.0.0.1:43829/pilot.html)
 
 **How SSA checked this** shows cutoffs, coverage and the evidence package. The browser uses normalized recorded observations. Staging compares those observations with a replay of the archived RPC responses. The CLI cross-checks the operation events against the ledger metadata. The online option reads the same ranges while RPC history remains available. A simulated outage disables correction. Claims apply to direct Classic and SAC payments in the stated windows. The merchant register comes from a temporary WooCommerce test order. The duplicate report and delivery failures are controlled tests. This read-only audit is separate from the Classic allocation worker.
 
@@ -159,7 +185,9 @@ For a second network check append `--online` to the shift verification command. 
 
 ### WooCommerce plugin
 
-[Download the release ZIP](https://github.com/Irine7/ssa/releases/download/v1.7.0-hackathon/ssa-settlement.zip) or run `pnpm woo:package` with zip installed. Upload `output/playwright/full16/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. Before payment, select **Create invoice and monitor** or configure automatic enrollment for new USDC orders. WP-Cron checks up to 20 monitored orders hourly when triggered. Scan now to test split payments. The plugin follows the transaction cursor 30 records per page through a fixed ledger. It withholds confirmation on missing pages, repeated cursors or incomplete coverage. A reused receipt flags both orders in this store. Manual checks cover one operation. No fulfillment or refund occurs.
+For a Protocol 30 invoice set `SSA_TESTNET_CONTRACT` in wp-config.php to a Testnet C address dedicated to this store. Export the W reference from Stellar Settlement. In **Inspector**, select a transaction and open **Compare with an invoice**. Copy the admin checksum separately and load the JSON. The inspector derives the W address from the contract and order ID, then checks the transfer. It never credits a contract deposit as merchant revenue.
+
+Run `pnpm woo:package` with zip installed. Upload `output/playwright/ssa20/ssa-settlement.zip` to a test store. Open **WooCommerce > Stellar Settlement** for a USDC test order. [Setup and test receipt](tools/woocommerce/ssa-settlement/readme.txt). The plugin compares one direct Classic payment with the order total. It saves up to 50 checks per order and exports CSV. Before payment, select **Create invoice and monitor** or configure automatic enrollment for new USDC orders. WP-Cron checks up to 20 monitored orders hourly when triggered. Scan now to test split payments. The plugin follows the transaction cursor 30 records per page through a fixed ledger. It withholds confirmation on missing pages, repeated cursors or incomplete coverage. A reused receipt flags both orders in this store. Manual checks cover one operation. No fulfillment or refund occurs.
 
 Run `pnpm test:woo-plugin output/testnet/plugin-check` in a fresh directory with the sandbox dependencies below and zip installed. This installs the ZIP and tests the UI, authorization, history and CSV using recorded Horizon responses and controlled variants. A controlled 31-transaction test checks the second page, a missing response, a repeated cursor and recovery. Add `--direct` to create three fresh Testnet payments and let WordPress read Horizon Testnet directly. This mode gives the shop container outbound connectivity and allowlists the Horizon host in WordPress. The database stays on the internal network. The test invokes the scheduled handler and verifies 60, 100 and 120 USDC plus a retry. [Order 36](fixtures/recorded/jury-shop/books.json) is a recorded run of this mode. The `--auto` alternative uses fresh Testnet payments and replays HTTP responses through an isolated adapter. The separate store example below uses a CLI bridge.
 
@@ -183,13 +211,13 @@ Use one order and one inclusive range of up to 100 ledgers. The checker allows 3
 
 ### Operator comparison
 
-[Practice solo](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?solo=1) for a private score. This mode marks the file as internal. No new account or wallet is needed. The separately reproducible accounting experiment above is the technical evaluation for this solo release.
+[Practice solo](http://127.0.0.1:43829/pilot.html?solo=1) for a private score. This mode marks the file as internal. No new account or wallet is needed. The separately reproducible accounting experiment above is the technical evaluation for this solo release.
 
-[Random assignment](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot) · [A, manual first](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?order=a) · [B, SSA first](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/pilot?order=b)
+[Random assignment](http://127.0.0.1:43829/pilot.html) · [A, manual first](http://127.0.0.1:43829/pilot.html?order=a) · [B, SSA first](http://127.0.0.1:43829/pilot.html?order=b)
 
 Each participant reviews four practice reports per method. The paired Testnet operations for SALE-2042 and SHOP-302 supply equal-value payments. The reports, invoice totals and gaps are controlled exercises. The same rows appear in the manual table and the SSA check, with different transactions across blocks. A spreadsheet CSV and Stellar Expert link are available for complete cases. The timer includes time outside the tab, ends at submission or skip, and excludes breaks between cases. The [answer key](tools/jury-demo/pilot.mjs) is fixed separately from SSA's calculations. No participant results were collected for this release.
 
-Return the local v3 JSON to the organizer. **Organizer** on the same page compares files locally, excludes team runs, software tests and repeated session IDs, and exports per-task CSV. Median time includes completed attempts only. Correctness requires all four answers. Skips are reported separately and never count as correct. Download the anonymous summary for the paired comparison. For each participant, take the median manual time minus SSA time over matched cases solved correctly without help on both sides. Then take the median across those participants. Negative values mean SSA was slower. Check unique participants manually. Sessions are self-reported, unauthenticated and susceptible to learning effects. Report small samples as exploratory observations only.
+Return the local v4 JSON to the organizer. **Organizer** on the same page compares files locally, excludes team runs, software tests and repeated session IDs, and exports per-task CSV. Median time includes completed attempts only. Correctness requires all five answers. Unsafe shipping decisions and missed overpayments are scored separately. Skips are reported separately and never count as correct. Download the anonymous summary for the paired comparison. For each participant, take the median manual time minus SSA time over matched cases solved correctly without help on both sides. Then take the median across those participants. Negative values mean SSA was slower. Check unique participants manually. Sessions are self-reported, unauthenticated and susceptible to learning effects. Report small samples as exploratory observations only.
 
 ## Start the Compose demo
 

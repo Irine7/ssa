@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SSA | Check a WooCommerce order against Stellar</title>
+  <link rel="icon" href="./design/ssa-logo.png" type="image/png">
+  <link rel="stylesheet" href="./design/brand.css">
+  <link rel="stylesheet" href="./style.css?v=14">
+  <script src="./design/theme.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).has("case")) location.replace("./audit.html"+location.search+location.hash);
+    if (window.self !== window.top) document.documentElement.classList.add("embedded");
+  </script>
+  <script type="module" src="./case.mjs?v=14"></script>
+</head>
+<body class="audit-page">
+  <header class="top">
+    <a class="brand" href="./index.html"><span class="ssa-wordmark"><img src="./design/ssa-logo.png" alt="SSA" width="480" height="320"></span></a>
+    <nav class="lab-nav" aria-label="Store case"><a href="./audit.html">Payment audit</a><a href="./check.html">Check a file</a><a href="./desk.html">Inspector</a><a href="./lab.html">Daily close</a><a href="./evidence.html">Judge evidence</a></nav>
+    <button id="theme" class="secondary" type="button">Light</button>
+  </header>
+  <main class="lab evidence store-case">
+    <section>
+      <p class="eyebrow">WC-36 · Recorded Stellar Testnet</p>
+      <h1><span id="headline">The books show 100 USDC.</span><br>Can we close the order?</h1>
+      <p class="lead">SSA checks each payment in the store’s books against Stellar before you ship.</p>
+    </section>
+    <p id="loading" role="status">Reading the journal…</p>
+    <section class="panel" id="book" hidden>
+      <p class="eyebrow">WooCommerce · Pending</p>
+      <h2>Invoice total · 100 USDC</h2>
+      <div class="facts" id="sums"></div>
+      <p id="source">One row arrived late in our test export. This is the actual journal from hledger 1.32.3.</p>
+      <div class="actions"><button id="audit">Check against Stellar receipts</button><a href="./check.html?order=38">Review WC-38 with staff</a><button class="secondary" id="play">Play the 25-second demo</button></div>
+      <div class="actions"><button class="secondary" id="control">Try an on-time import</button></div>
+      <details id="timeline">
+        <summary>When did the order look paid?</summary>
+        <p>Replay the store scans before the journal import. Each scan starts when WooCommerce opened this order. A later payment can change the decision.</p>
+        <div id="periods" class="actions"></div>
+        <div aria-live="polite">
+          <h3 id="period-result"></h3>
+          <p id="period-scope"></p>
+          <p id="period-reason"></p>
+        </div>
+        <button id="advance">Check the next payment</button>
+      </details>
+      <details id="editor">
+        <summary>Edit the report yourself</summary>
+        <p>Choose the transaction ID on each line and enter its amount in USDC. Only your local copy changes. The order and Stellar payments stay fixed.</p>
+        <div class="actions"><button id="swap" class="secondary">Swap two receipt IDs</button><button id="duplicate" class="secondary">Duplicate a payment</button><button id="reset" class="secondary">Load correct rows</button></div>
+        <div id="rows"></div>
+        <div class="actions"><button id="evaluate">Check my changes</button><button id="add" class="secondary">Add row</button></div>
+        <p id="feedback" role="status"></p>
+      </details>
+      <details><summary>Inspect both imports and the original journal</summary>
+        <h3>First CSV</h3><pre id="first"></pre><h3>Updated CSV</h3><pre id="full"></pre><h3>Journal after both imports</h3><pre id="journal"></pre>
+      </details>
+    </section>
+    <section class="panel" id="findings" hidden>
+      <p class="eyebrow">2 / SSA reconciliation · Recorded payments</p>
+      <h2 id="decision" tabindex="-1"></h2>
+      <div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Received</th><th>Entries</th><th>Action</th></tr></thead><tbody id="lines"></tbody></table></div>
+      <p id="why"></p><p id="coverage"></p>
+      <div class="actions"><button id="repair">Recheck a corrected copy</button><button id="online" class="secondary">Compare with Testnet now</button></div>
+      <p id="online-status" role="status"></p>
+    </section>
+    <section class="panel" id="fixed" hidden>
+      <p class="eyebrow">3 / WooCommerce · WC-36</p>
+      <h2 id="outcome" tabindex="-1"></h2>
+      <p id="impact"></p><p id="order-status"></p><blockquote id="store-note"></blockquote>
+      <p>Only a copy is changed in this browser. The sandbox kept the order pending. No money or goods moved as a result of this review.</p>
+      <div class="actions"><button id="save">Download checked CSV</button><button class="secondary" id="original">Download journal rows as CSV</button></div>
+    </section>
+    <section class="panel">
+      <h2>Reproduce the result</h2>
+      <p>The hledger import command tracks previous imports by date and count. We inserted a delayed row into the middle of the same day. This breaks the ordering assumption. The control appends the last row normally. Both runs use the same final file. hledger does not decide when to ship.</p>
+      <p>This solo project used an isolated WordPress store. No independent merchant or customer funds were involved.</p>
+      <div class="actions"><a href="./check.html?order=38">Try a second order</a><a href="./desk.html#pair">Test two identical transfers</a><a href="./books.json" download>Download the complete record</a><a href="https://github.com/Irine7/ssa/tree/v1.7.0-hackathon#store-replay">Run hledger locally</a><a href="./evidence.html#rebuild">Would a full reimport work?</a><a href="./evidence.html#multi">Check 320 batches</a><a href="./pilot.html?solo=1">Practice on my own</a></div>
+    </section>
+    <dialog id="walk" aria-labelledby="tour-title">
+      <p class="eyebrow" id="tour-caption"></p><progress max="5" aria-label="Tour progress"></progress>
+      <h2 id="tour-title"></h2><p id="tour-figure"></p><p id="tour-note"></p>
+      <div class="actions"><button id="tour-next">Next</button><button class="secondary" id="tour-pause">Pause</button><button class="secondary" id="tour-close">Close</button></div>
+    </dialog>
+  </main>
+</body></html>

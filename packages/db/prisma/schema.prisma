@@ -323,3 +323,10 @@ model VerificationRequest {
   @@id([runId, id])
   @@map("verification_requests")
 }
+
+model ReceiptRegister {
+  account String @id
+  entries Json @default("[]")
+  holds   Json @default("[]")
+  @@map("receipt_registers")
+}

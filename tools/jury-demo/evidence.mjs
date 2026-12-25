@@ -134,20 +134,20 @@ el("review-runs").onclick=compareImports;
 compareImports();
 
 import {reviewBatch} from "./reconcile-window.mjs";
-import {compareBatches} from "./multi.mjs";
+import {extendedComparison} from "./multi.mjs";
 import {batches} from "./shift-plan.mjs";
 function multi(){
-  const comparison=compareBatches(reviewBatch);
+  const comparison=extendedComparison(reviewBatch);
   el("multi-results").replaceChildren(...comparison.methods.map(method=>{
     const row=document.createElement("tr");
     for(const field of ["name","correct","copies","holds","unsafe"])row.insertCell().textContent=method[field];
     return row;
   }));
-  const misses=method=>method.trials.filter(r=>r.pattern==="ambiguous" && r.unsafe).length;
-  el("multi-detail").textContent="Same receipt in two orders · Unsafe decisions out of 20 · Separate "+misses(comparison.methods[0])+" · Joint "+misses(comparison.methods[1])+".";
+  const missing=comparison.methods[3].trials.filter(r=>["bothMissing","oneMissing"].includes(r.pattern)&&r.unsafe).length;
+  el("multi-detail").textContent="Shared IDs in reports missed "+missing+" disputes when at least one report omitted the receipt. The independent full rebuild and SSA tied.";
   el("multi-download").onclick=()=>{
     const a=document.createElement("a");
-    a.href=URL.createObjectURL(new Blob([JSON.stringify({...comparison,inputs:[...batches()]})],{type:"application/json"}));
+    a.href=URL.createObjectURL(new Blob([JSON.stringify({...comparison,inputs:[...batches(true)]})],{type:"application/json"}));
     a.download="ssa-synthetic-batches.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
   };
 }

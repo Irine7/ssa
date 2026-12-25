@@ -1,4 +1,4 @@
-SSA for WooCommerce 1.7.0
+SSA for WooCommerce 2.0.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -58,3 +58,11 @@ WooCommerce order reference. Copy the SHA-256 directly from this order page,
 then load the reference JSON and your separate journal. A checksum supplied
 by the same untrusted file sender cannot establish store ownership. Local
 checks remember orders and verified receipts on that browser only.
+
+Optional Protocol 30 reference. Set SSA_TESTNET_CONTRACT in wp-config.php to the
+public C address dedicated to this test store. Do not share it between stores.
+Open the order in Stellar Settlement and download the W reference. In the SSA
+inspector select a receipt, open Compare with an invoice, copy SHA-256 from the
+admin screen separately and load the reference. The inspector constructs the W
+address using the order ID and checks this transaction only. Classic scan and
+order status remain unchanged. No wallet access or automated credits.

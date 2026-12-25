@@ -1,4 +1,4 @@
-import {readReference,checkReference,register} from "./register.mjs";
+import {readReference,checkReference,register,onDispute,warning,readHold} from "./register.mjs";
 import {statement,checkJournal,handoff,verifyHandoff} from "./books.mjs";
 import { columns, units, decimal, download, classicPayments } from "./report.mjs";
 import { reviewStatement, reconcileWindow } from "./reconcile-window.mjs";
@@ -11,6 +11,18 @@ const source = el("rows");
 const names = { REMOVE_DUPLICATE:"Remove duplicate", ADD_MISSING:"Add missing payment",
   CORRECT_AMOUNT:"Correct amount", REVIEW:"Unverified row. Review manually" };
 let reference=null;
+const shared=document.documentElement.dataset.register==="postgres";
+if(shared)el("storage").textContent="The local PostgreSQL register shares order details and receipt IDs across browsers on this service. The journal stays in this tab.";
+function block(message){
+  reset();
+  info.textContent="Keep open. "+message+(reference?" Confirm only after checking this order against the store record.":" Load the correct WooCommerce reference and check again to resolve.");
+  el("resolve").hidden=!reference;
+}
+onDispute(h=>{
+  if(h.account===el("account").value && h.orders.includes(el("order").value.trim()))block(warning(h));
+});
+
+
 function bind(record){
   reference=record;
   el("manual").hidden=!record;
@@ -38,6 +50,7 @@ el("reference").onchange=async e=>{
 let revision = 0;
 function reset() {
   revision++;
+  el("resolve").hidden=true;
   box.hidden = true;
   el("handoff").hidden=true;
   info.textContent = "";
@@ -61,6 +74,9 @@ for(const [id,path] of [["sample","books.json"],["second","books-second.json"],[
         return;
       }
       source.value=data.delayed.journal;
+      try{await readHold(reference,()=>revision===version);}
+      catch(error){if(version===revision)block(error.message);return;}
+      if(version!==revision)return;
       present(data);
       info.textContent="Recorded store journal loaded. Check it against Horizon Testnet.";
     }catch{if(version===revision)info.textContent="Journal unavailable.";}
@@ -109,6 +125,7 @@ el("save").onclick = () => {
 };
 form.onsubmit = async event => {
   event.preventDefault();
+  const resolving=event.submitter===el("resolve");
   reset();
   const version = revision;
   try {
@@ -124,10 +141,13 @@ form.onsubmit = async event => {
     if (revision !== version) return;
     const coverage=checkJournal(data,observed);
     const {result, changes, orderDifference, copy} = reviewStatement(data.report, observed, true, expected);
-    const counts=await register(terms,observed,data,()=>revision===version);
+    const active=()=>revision===version;
+    const recheck=()=>register(terms,observed,data,active);
+    if(resolving && !reference)throw Error("Load a store reference first.");
+    const counts=resolving?await register(terms,observed,data,active,reference):await recheck();
     if(revision!==version)return;
     el("coverage").textContent=(reference?reference.source+" · ":"Unconfirmed order. Verify the store reference before acting. ")+coverage;
-    el("registry").textContent="Local Testnet register · "+counts.orders+(counts.orders===1?" order · ":" orders · ")+counts.receipts+(counts.receipts===1?" receipt. ":" receipts. ")+"Rechecking does not add money.";
+    el("registry").textContent=(shared?"PostgreSQL":"Local Testnet")+" register · "+counts.orders+(counts.orders===1?" order · ":" orders · ")+counts.receipts+(counts.receipts===1?" receipt. ":" receipts. ")+"Rechecking does not add money.";
     el("outcome").textContent=result.outcome!=="MATCH"?"Report needs review":reference?"Payment rows match the store window":"Rows match this range only. Keep the order open.";
     el("interval").textContent=data.unbound?"Order window unconfirmed. Keep open until the store interval is checked.":data.rangeChanged?"CSV range differs. Checked the full store interval instead.":reference?"Checked within the order record interval. Later receipts require another scan.":"Range supplied manually. Later receipts require another scan.";
     el("totals").textContent = data.order + " · Reported " + units(result.reportedUnits) + " USDC · Found " + units(result.observedUnits) + " USDC in scope.";
@@ -164,17 +184,25 @@ form.onsubmit = async event => {
     el("verified").textContent = "";
     el("copy").hidden = !copy || !changes.length;
     el("export").hidden = true;
-    el("copy").onclick = () => {
+    const guarded=async action=>{
+      try{
+        if(!active())return;
+        await recheck();
+        if(active())action();
+      }catch(error){if(active())block(error.message);}
+    };
+    el("copy").onclick = () => guarded(()=>{
       if (revision !== version || !copy || reconcileWindow(copy,observed,true).outcome !== "MATCH") return;
       el("verified").textContent = "Copy matches the same Horizon receipts. The order has not changed.";
       el("copy").hidden = true;
       el("export").hidden = false;
-      el("export").onclick = () => save(data,copy,"corrected");
-    };
+      el("export").onclick = () => guarded(()=>save(data,copy,"corrected"));
+    });
     info.textContent = "Checked against Horizon. Edit any field to start over.";
     box.hidden = false;
     el("outcome").focus();
   } catch (e) {
+    if(revision===version && e.conflict)return block(e.message);
     if (revision === version) info.textContent = "Keep open. " + (e.constructor === Error ? e.message : "Could not read Horizon. Retry or use the recorded demo.");
   } finally { if (revision === version) el("submit").disabled = false; }
 };
@@ -186,7 +214,11 @@ function present(record){
   const amount=action=>units(accounting.changes.find(c=>c.action===action).receipt.units);
   el("accounting").textContent="Accounting · "+units(accounting.reported)+" → "+units(accounting.corrected)+" USDC ("+units(accounting.adjustment)+"). Remove the repeated "+amount("REMOVE_DUPLICATE")+" and restore the missing "+amount("ADD_MISSING")+". Only the copy changes.";
   el("operations").textContent="Store manager · Review "+units(store.excess)+" USDC in excess. "+store.action;
-  el("packet").onclick=()=>{
+  el("packet").onclick=async()=>{
+    const version=revision;
+    try{await readHold(reference,()=>revision===version);}
+    catch(error){if(version===revision)block(error.message);return;}
+    if(version!==revision)return;
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([JSON.stringify(packet,null,2)],{type:"application/json"}));
     a.download=packet.order+"-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);

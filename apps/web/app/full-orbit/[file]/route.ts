@@ -5,6 +5,7 @@ import { basename, resolve } from "node:path";
 // Serve the same recorded example as the standalone jury site, without a second build.
 const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
 const assets = new Map([
+  ["bell.json","application/json"],
   ["store-comparison.json","application/json"],
   ["multi.mjs","text/javascript"],
   ["shift-plan.mjs","text/javascript"],
@@ -32,6 +33,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   const type = assets.get(file);
   if (!type) return new Response(null, { status: 404 });
   const dir = file.endsWith(".json") || file.endsWith(".gz") ? "fixtures/recorded/jury-shop" : "tools/jury-demo";
-  const data = await readFile(resolve(root, dir, file === "case.html" ? "index.html" : file));
+  const data = await readFile(resolve(root, dir, file));
+  if(file==="check.html")return new Response(data.toString().replace('<html lang="en">','<html lang="en" data-register="postgres">'),{headers:{"Content-Type":"text/html"}});
   return new Response(new Uint8Array(data), { headers: { "Content-Type": type } });
 }

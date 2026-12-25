@@ -1,3 +1,6 @@
+import {wooDestination} from "../../packages/stellar/src/bell.ts";
+import {route} from "../../packages/stellar/src/inspector.ts";
+import bell from "../../fixtures/recorded/jury-shop/bell.json" with {type:"json"};
 import {loadFixture,checkLoad,type LoadResult} from "./load.ts";
 import { execFileSync } from "node:child_process";
 import { readFile, mkdir, readdir, writeFile } from "node:fs/promises";
@@ -39,6 +42,11 @@ assert.equal(expectedUnits, terms.expectedUnits);
 assert.equal(beforePayment.reference, reference);
 assert.deepEqual(beforePayment.rows, []);
 if (process.env.SSA_WOO_PLUGIN_TEST === "1") {
+  const ref=shop<{text:string;digest:string}>("bell",{id,contract:bell.recipient});
+  const invoice=await wooDestination(ref.text,ref.digest);
+  assert.deepEqual(route(invoice.address),{base:bell.recipient,id:String(id)});
+  assert.equal(invoice.due,expectedUnits);
+  console.log("WooCommerce Protocol 30 reference and access checks passed");
   const mock = JSON.parse(await readFile("tools/woocommerce/horizon-test.json","utf8"));
   const test = shop("test-plugin",{id,mock});
   assert.deepEqual(test,{results:["RECEIPT_MATCH","OVERPAYMENT","REJECTED","INCONCLUSIVE"],csvLines:5,ui:true});
