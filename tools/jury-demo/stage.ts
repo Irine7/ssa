@@ -55,7 +55,7 @@ await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), j
 for (const name of ["case.html","multi.mjs","shift-plan.mjs","register.mjs","challenge-plan.mjs","repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));
 }
-for (const name of ["bell.json","store-comparison.json","books.json", "books-second.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
+for (const name of ["scale.json","woo-bell.json","bell.json","store-comparison.json","books.json", "books-second.json", "mainnet-v2.json", "woo-v2.json", "automatic.json", "woo-load.json", "mainnet-study.json", "automatic-v13.json", "shift.json", "shift.json.gz", "evidence-summary.json", "woocommerce.json", "ssa-full-orbit-evidence.json.gz"]) {
   await copyFile(join(evidence, name), join(target, name));
 }
 

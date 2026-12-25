@@ -99,14 +99,14 @@ function aggregate(files,sets){
     try{
       const data=JSON.parse(file);
       const scored=score(data,sets);
-      if(data.role!=="external" || ids.has(data.id)){excluded++;continue;}
+      if(data.role!=="external" || ids.has(data.id) || scored.some(row=>row[5] || row[4]===0)){excluded++;continue;}
       ids.add(data.id);rows.push(...scored);if(data.arm==="a")a++;
     }catch{rejected++;}
   }
-  text("sample",ids.size+" independent files · A "+a+" · B "+(ids.size-a)+" · "+excluded+" repeats or internal runs · "+rejected+" invalid");
+  text("sample",ids.size+" independent files · A "+a+" · B "+(ids.size-a)+" · "+excluded+" repeats or internal runs / incomplete files · "+rejected+" invalid");
   get("metrics").replaceChildren();
   get("summary").hidden=get("export").hidden=!ids.size;
-  text("paired","");
+  text("paired","");text("targets","");
   if(!ids.size)return;
   const summary={format:"ssa-pilot-summary/v1",study:fmt,source:"self-reported files",manualFirst:a,ssaFirst:ids.size-a,
     excluded,rejected,methods:{},eligiblePairs:0,reviewersWithPairs:0,medianSavedMs:null};
@@ -126,7 +126,7 @@ function aggregate(files,sets){
   text("paired",summary.eligiblePairs+" of "+ids.size*4+" matched pairs · "+deltas.length+
     " reviewers with usable pairs · Median per-person time saved "+
     (deltas.length?(summary.medianSavedMs/1000).toFixed(2)+" s":"unavailable")+
-    (ids.size<3 || !a || a===ids.size?" · Preliminary only. Include at least three reviewers and both starting orders.":""));
+    (ids.size<8 || !a || a===ids.size?" · Preliminary only. Include at least eight reviewers and both starting orders.":""));
   for(const method of ["manual","SSA"]){
     const group=rows.filter(r=>r[3]===method);
     const times=group.filter(r=>!r[5]).map(r=>r[4]).sort((a,b)=>a-b);
@@ -143,6 +143,14 @@ function aggregate(files,sets){
       " · Overpayment answers correct "+count(12)+" · Help "+group.filter(r=>r[6]==="yes").length+" · Unfinished "+count(5);
     get("metrics").append(line);
   }
+  const m=summary.methods.manual,s=summary.methods.SSA;
+  const time=100*(1-s.medianCompletedMs/m.medianCompletedMs);
+  const errors=m.attempts-m.correct;
+  const change=errors?100*(1-(s.attempts-s.correct)/errors):null;
+  text("targets","Descriptive only · Median time reduction "+time.toFixed(1)+"% · Error reduction "+
+    (change===null?"undefined (no manual errors)":change.toFixed(1)+"%")+" · Unsafe SSA releases "+s.unsafeRelease+
+    ". Targets: 30% less time, 50% fewer incorrect reviews and zero unsafe releases.");
+  summary.reductions={timePercent:time,incorrectReviewsPercent:change};
   get("summary").onclick=()=>saveJSON("ssa-pilot-summary.json",summary);
   get("export").onclick=()=>download("study.csv","session,arm,case,method,elapsed_ms,skipped,help,correct,false_close,decision_ok,missing_ok,duplicate_ok,excess_ok,shipping_ok,unsafe_release,missed_excess",rows);
 }

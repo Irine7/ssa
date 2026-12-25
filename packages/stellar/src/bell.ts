@@ -2,22 +2,27 @@ import {Address,Asset,Keypair,Networks,StrKey,xdr} from "@stellar/stellar-sdk";
 import {decodeReceipt,lookup,route,usdc,type Receipt} from "./inspector.ts";
 import {readAuditEnvelope} from "./ledger-audit.ts";
 
-type BellCase={
+export type BellCase={
   network:string; source:string; recipient:string;
   orders:{id:string;address:string;due:string;item:string}[];
   receipts:Receipt[];
 };
 
-// This is a fixed two-receipt comparison, never a scan for every payment to a shop.
+// This archive has an explicit two-line store report. The shared decoder also accepts new WC runs.
 export function checkBell(data:BellCase){
+  if(data.orders.length!==2 || data.receipts.length!==2 || data.orders.some((o,i)=>o.id!==String(1041+i) || o.due!=="500000000"))
+    throw Error("Incomplete reference archive");
+  return decodeOrders(data,data.orders.map(o=>o.id));
+}
+export function decodeOrders(data:BellCase,report?:string[]){
   const {network,orders,receipts,recipient,source}=data;
   if(network!=="TESTNET" || new Asset("SSADEMO",source).contractId(Networks.TESTNET)!==recipient ||
-    orders.length!==2 || receipts.length!==2 || new Set(receipts.map(r=>r.txHash)).size!==2)
+    !orders.length || new Set(orders.map(o=>o.id)).size!==orders.length || new Set(receipts.map(r=>r.txHash)).size!==receipts.length)
     throw Error("Incomplete or repeated Testnet evidence");
-  const rows=orders.map((order,index)=>{
+  const rows=orders.map(order=>{
     const dest=route(order.address);
     if(!order.address.startsWith("W") || dest.base!==recipient || dest.id!==order.id ||
-       order.id!==String(1041+index) || order.due!=="500000000")throw Error("Invalid order reference");
+       !/^[1-9][0-9]{0,18}$/.test(order.due) || BigInt(order.due)>9223372036854775807n)throw Error("Invalid order reference");
     return {...order,received:0n};
   });
   const transfers=receipts.map((receipt,i)=>{
@@ -32,10 +37,10 @@ export function checkBell(data:BellCase){
     if(feeBump || transaction.source!==source || transaction.memo.type!=="none" ||
        (transaction.operations[0]?.source??source)!==source || moves.length!==1 || unsupported.length ||
        !move || move.method!=="Direct SAC" || move.source!==source || move.contract!==usdc ||
-       move.destination!==recipient || !owner || move.muxedId!==owner.id || move.units!=="500000000")
+       move.destination!==recipient || !owner || move.muxedId!==owner.id || BigInt(move.units)<=0n || BigInt(move.units)>9223372036854775807n)
       throw Error("Unconfirmed transfer or destination");
     owner.received+=BigInt(move.units);
-    return {hash:receipt.txHash,ledger:receipt.ledger,event:move.eventIndex,reported:orders[i]!.id,actual:owner.id,units:move.units};
+    return {hash:receipt.txHash,ledger:receipt.ledger,event:move.eventIndex,reported:report?.[i]??owner.id,actual:owner.id,units:move.units};
   });
   return {rows,transfers};
 }

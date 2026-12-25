@@ -308,7 +308,8 @@ async function main() {
   const wrongIssuer = args.length === 1 && args[0] === "--wrong-issuer";
   const ledgerAudit = args.length === 2 && args[0] === "--live-demo" && args[1] === "--audit";
   const paired = args.length === 1 && args[0] === "--paired-audit";
-  const bell = args.length === 1 && args[0] === "--bell";
+  const wooBell=args.length===1 && args[0]==="--woo-bell";
+  const bell = wooBell || (args.length === 1 && args[0] === "--bell");
   const routes = args.length === 1 && args[0] === "--routes";
   const shift = args.length === 1 && args[0] === "--shift-audit";
   const mixedAudit = shift || paired || (args.length === 1 && args[0] === "--mixed-audit");
@@ -333,7 +334,7 @@ async function main() {
   if (bell) {
     if ((await rpc<{protocolVersion:number}>("getNetwork")).protocolVersion < 30) throw Error("PROTOCOL_REQUIRED");
     const { runBell } = await import("./bell.ts");
-    return runBell({fund, loadAccount, submitOnce, confirmed, output:composeOutput});
+    return runBell({fund, loadAccount, submitOnce, confirmed, output:composeOutput},wooBell);
   }
   if (routes) {
     // All destinations are fresh, disposable Testnet identifiers. No application contract is deployed.

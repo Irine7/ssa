@@ -37,7 +37,11 @@ docker compose exec -T shop sh -ec '
   done
   exit 1'
 sh tools/woocommerce/package.sh
-docker compose cp output/playwright/ssa20/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
+docker compose cp output/playwright/ssa21/ssa-settlement.zip shop:/tmp/ssa-settlement.zip
 docker compose exec -T shop php -r '$zip = new ZipArchive(); if ($zip->open("/tmp/ssa-settlement.zip") !== true || !$zip->extractTo("wp-content/plugins")) exit(1);'
 docker compose exec -T shop php -l wp-content/plugins/ssa-settlement/ssa-settlement.php
-node tools/woocommerce/run.ts "$@"
+if [ "${2:-}" = "--bell" ]; then
+  SSA_CAPTURE_DIR="$1" node tools/testnet-demo/src/probe.ts --woo-bell
+else
+  node tools/woocommerce/run.ts "$@"
+fi

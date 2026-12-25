@@ -153,3 +153,12 @@ function multi(){
 }
 el("multi-run").onclick=multi;
 multi();
+
+fetch("./scale.json").then(res=>res.json()).then(data=>{
+  for(const sample of data.rows.filter(r=>r.size===100000 && ["full","cache","SSA"].includes(r.name))){
+    const row=el("scale-table").insertRow();
+    row.insertCell().textContent={full:"Independent rebuild",cache:"Single-event cache",SSA:"SSA index"}[sample.name];
+    for(const n of [sample.deltaMs.median,sample.deltaMs.p95,sample.buildMs.median])
+      row.insertCell().textContent=n.toFixed(3)+" ms";
+  }
+}).catch(()=>{el("scale-table").insertRow().insertCell().textContent="Timings unavailable";});

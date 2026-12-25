@@ -6,13 +6,28 @@
   <title>SSA | Check before shipping</title>
   <link rel="icon" href="./design/ssa-logo.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css">
-  <link rel="stylesheet" href="./style.css?v=20">
+  <link rel="stylesheet" href="./style.css?v=21">
   <script src="./design/theme.js"></script>
   <script>
     const query=new URLSearchParams(location.search);
     if(query.has("case") || query.has("tour")) location.replace((query.has("case")?"./audit.html":"./case.html")+location.search+location.hash);
   </script>
   <script type="module" src="./bell.js"></script>
+  <style>
+    #shop{scroll-margin:1rem;margin:1.6rem 0;overflow-wrap:anywhere}
+    #shop .line{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(8rem,100%),1fr));align-items:end;gap:.8rem;border-bottom:1px solid var(--line);padding:.9rem 0}
+    #shop .line:first-child{border-top:1px solid var(--line)}
+    #shop :is(input,select,textarea){font:inherit;width:100%;min-width:0;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:.6rem;padding:.65rem}
+    #shop label{display:grid;gap:.35rem;font-size:.88rem;min-width:0}
+    #shop .line button{padding:.65rem;font-size:.88rem}
+    #shop .actions,#shop h2,#shop details{margin:1rem 0}
+    #shop #outcome p{padding:.6rem 1rem;margin:.5rem 0;border-radius:.6rem;background:var(--soft)}
+    #shop #outcome .hold{background:var(--danger-wash);color:var(--danger)}
+    #shop #outcome strong{display:block}
+    #shop summary{cursor:pointer}
+    #shop textarea{font: .85rem monospace}
+    #shop [hidden],#shop[hidden]{display:none!important}
+  </style>
 </head>
 <body class="shipping">
   <header class="top">
@@ -22,8 +37,8 @@
   </header>
   <main>
     <p class="eyebrow">Stellar Testnet · Protocol 30 · Recorded payments</p>
-    <h1 id="question">Two orders. 100 USDC received.<br>Can you ship both?</h1>
-    <p class="intro" id="answer" role="status">The store marked both orders paid. Check which order each payment reached.</p>
+    <h1 id="question">Every payment has a destination.<br>Did it reach the right order?</h1>
+    <p class="intro" id="answer" role="status">Two orders, 100 USDC received. The store marked both paid. Can you ship both?</p>
     <div class="parcels">
       <article>
         <svg aria-hidden="true" viewBox="0 0 100 90" fill="none" stroke="currentColor" stroke-width="5">
@@ -44,6 +59,8 @@
     </div>
     <div class="actions">
       <button id="ship">Check before shipping</button>
+      <button id="pay" class="secondary">Check before paying</button>
+      <button id="edit" class="secondary">Edit the orders</button>
       <button id="review" aria-expanded="false" aria-controls="corrections" hidden>Review corrections</button>
       <button class="secondary" id="verify" hidden>Verify on Stellar</button>
       <button class="secondary" id="restart" hidden>Start over</button>
@@ -60,6 +77,40 @@
       <div class="actions"><button id="download" class="secondary">Download reviewed CSV</button><a href="./bell.json" download>Download two XDR receipts</a><a href="./desk.html#bell">Inspect the second transfer</a></div>
     </section>
     <p class="scope">Practice store report · Two real Testnet transfers only. This check cannot rule out other payments.</p>
+    <section hidden id="shop" class="panel">
+      <p class="eyebrow">Synthetic practice · Separate from the two Testnet receipts above</p>
+      <h2 tabindex="-1" id="shop-title">Try your own orders</h2>
+      <label>Scenario<select id="scenario">
+        <option value="route">Both payments to headphones</option><option value="clean">Correct payments</option>
+        <option value="partial">Underpayment</option><option value="extra">Overpayment</option>
+        <option value="duplicate">Duplicate receipt</option><option value="asset">Wrong asset</option>
+        <option value="gap">Incomplete history</option><option value="swap">Swapped destinations</option>
+        <option value="combine">Combined payment</option><option value="paid">Already paid</option>
+        <option disabled value="custom">Custom orders</option>
+      </select></label>
+      <div id="lines"></div>
+      <div class="actions">
+        <button id="add-order" class="secondary">Add order</button>
+        <button id="switch" class="secondary">Swap first two routes</button>
+        <button id="inspect">Check payments</button>
+        <button id="prepare" hidden>Prepare corrected payment</button>
+      </div>
+      <div id="outcome" role="status" tabindex="-1"></div>
+      <details id="intent"><summary>Inspect an unsigned Testnet template</summary>
+        <p>For comparison only. The network label is separate from the XDR. No signature, live sequence, simulation or submission. Do not send funds to this demonstration contract.</p>
+        <label>Invoice<select id="which"></select></label>
+        <label>Intent JSON<textarea id="xdr" rows="4" spellcheck="false"></textarea></label>
+        <button id="validate">Check pasted template</button>
+        <p role="status" id="intent-status"></p>
+      </details>
+      <button id="leave" class="secondary">Return to recorded payments</button>
+    </section>
+    <details class="panel" id="store-proof">
+      <summary>Check 20 WooCommerce orders against 30 recorded Testnet deposits</summary>
+      <p>Separate run · Verify the saved signatures and match each destination with the transfer event. The shop snapshots stay local. No order changes.</p>
+      <div class="actions"><button id="read-store">Verify store run</button><a href="./evidence.html#shop-run">Inspect the experiment</a></div>
+      <p id="store-result" role="status"></p><div id="store-rows"></div>
+    </details>
     <footer><a href="./case.html">Replay a WooCommerce import</a><a href="./evidence.html#multi">Compare six methods</a><a href="./pilot.html">Try the timed review</a></footer>
   </main>
 </body>

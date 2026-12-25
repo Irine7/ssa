@@ -2,20 +2,21 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 2.0.0
+ * Version: 2.1.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */
 defined('ABSPATH') || exit;
 require_once __DIR__.'/automatic.php';
 require_once __DIR__.'/journal.php';
+require_once __DIR__.'/bell.php';
 register_activation_hook(__FILE__,static function(){
     if(get_option(SSA_Settlement::WATCH,[]) && !wp_next_scheduled(SSA_Settlement::JOB))
         wp_schedule_event(time()+60,'hourly',SSA_Settlement::JOB);
 });
 register_deactivation_hook(__FILE__,static function(){ wp_clear_scheduled_hook(SSA_Settlement::JOB); });
 final class SSA_Settlement {
-    use SSA_Automatic, SSA_Journal;
+    use SSA_Automatic, SSA_Journal, SSA_Bell;
     const ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
     const HISTORY = '_ssa_testnet_history';
     const ROUTE = '_ssa_testnet_route';
@@ -76,6 +77,11 @@ final class SSA_Settlement {
         if ($bell) {
             echo '<h2>Protocol 30 · Testnet invoice</h2><p><a download="WC-'.$id.'-bell.json" href="data:application/json;base64,'.base64_encode($bell).'">Download W reference</a></p>';
             echo '<p>Copy this checksum separately to the SSA inspector. A deposit does not confirm delivery to the merchant.</p><code>'.esc_html(hash('sha256',$bell)).'</code>';
+        }
+        $window=$order->get_meta('_ssa_w_window');
+        if ($window) {
+            echo '<p>'.esc_html('Protocol 30 · '.$window['result'].' · '.$window['received'].' USDC · ledgers '.$window['start'].' to '.$window['end']).'</p><code>'.esc_html($window['address']).'</code>';
+            echo '<p>Historical contract deposits only. Review independently of Classic. Keep on hold.</p>';
         }
         self::controls($order);
         self::journal_form($order);

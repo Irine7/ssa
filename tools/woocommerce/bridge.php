@@ -36,6 +36,33 @@ if ($ssa_action === 'plugin') {
     if (is_wp_error($result)) throw new Exception($result->get_error_message());
     reply(['active'=>is_plugin_active('ssa-settlement/ssa-settlement.php')]);
 }
+if ($ssa_action==='store-windows') {
+    define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
+    wp_set_current_user(1);
+    $out=[];
+    foreach($ssa_input['windows'] as $window){
+        $order=SSA_Settlement::order($window['id']);
+        $state=SSA_Settlement::record_window($order,$window);
+        $notes=count(wc_get_order_notes(['order_id'=>$order->get_id(),'type'=>'internal']));
+        $out[]=['id'=>$order->get_id(),'result'=>$state['result'],'received'=>$state['received'],
+            'status'=>$order->get_status(),'paid'=>$order->is_paid(),'notes'=>$notes];
+    }
+    reply($out);
+}
+if ($ssa_action==='new-invoices'){
+    define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
+    wp_set_current_user(1);
+    $out=[];
+    for($i=0;$i<20;$i++){
+        $order=wc_create_order(['created_via'=>'ssa-testnet']);
+        $order->set_currency('USDC');
+        $order->set_total('1.00');
+        $order->save();
+        $text=SSA_Settlement::bell_reference($order);
+        $out[]=['text'=>$text,'digest'=>hash('sha256',$text)];
+    }
+    reply($out);
+}
 if ($ssa_action === 'create') {
     $product = new WC_Product_Simple();
     $product->set_name('Monthly membership');

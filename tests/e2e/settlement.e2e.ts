@@ -460,3 +460,48 @@ test("Protocol 30 order reference matches only its own W destination",async({pag
     await expect(page.locator("#comparison")).toContainText(order.id==="1041"?"CONTRACT_DEPOSIT_ONLY":"NO_MATCH");
   }
 });
+
+test("editable checkout, unsigned correction, synthetic scenarios and live evidence stay separate",async({page})=>{
+  await page.setViewportSize({width:320,height:850});
+  await page.goto(base+"index.html");
+  await page.click("#pay");
+  const result=page.locator("#outcome");
+  await expect(result).toContainText("Payment blocked");
+  await page.click("#prepare");
+  await expect(result).toContainText("All orders match");
+  await page.click("#intent summary");
+  await page.click("#validate");
+  await expect(page.locator("#intent-status")).toContainText("Template matches");
+  const xdr=page.locator("#xdr");
+  await xdr.fill((await xdr.inputValue()).replace("TESTNET","PUBLIC"));
+  await page.click("#validate");
+  await expect(page.locator("#intent-status")).toContainText("Blocked");
+  await page.click("#intent summary");
+  for(const name of ["partial","extra","duplicate","asset","gap","swap","combine","paid"]){
+    await page.selectOption("#scenario",name);
+    await page.click("#inspect");
+    await expect(result).toContainText("Payment blocked");
+  }
+  await page.selectOption("#scenario","clean");
+  await page.click("#add-order");
+  const inputs=page.locator("#lines .line").last().locator("input");
+  await inputs.nth(0).fill("12.3456789");
+  await inputs.nth(1).fill("12.3456789");
+  await page.click("#inspect");
+  await expect(result).toContainText("MATCH · #1043");
+  await expect(result).toContainText("12.3456789");
+  await expect(page.locator(".verdict strong")).toHaveText(["50 USDC","50 USDC"]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.click("#lines .line:last-of-type button");
+  await expect(page.locator("#lines .line")).toHaveCount(2);
+  await page.click("#switch");
+  await page.click("#edit");
+  await expect(result).toContainText("Wrong order");
+  await Promise.all([page.waitForEvent("download"),page.click("#prepare")]);
+  await page.click("#store-proof summary");
+  await page.click("#read-store");
+  await expect(page.locator("#store-result")).toContainText("30 signed deposits checked");
+  await expect(page.locator("#store-rows li")).toHaveCount(20);
+  await page.goto(base+"evidence.html#scale");
+  await expect(page.locator("#scale-table tr")).toHaveCount(3);
+});

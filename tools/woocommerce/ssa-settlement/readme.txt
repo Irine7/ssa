@@ -1,4 +1,4 @@
-SSA for WooCommerce 2.0.0
+SSA for WooCommerce 2.1.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -66,3 +66,8 @@ inspector select a receipt, open Compare with an invoice, copy SHA-256 from the
 admin screen separately and load the reference. The inspector constructs the W
 address using the order ID and checks this transaction only. Classic scan and
 order status remain unchanged. No wallet access or automated credits.
+
+Protocol 30 window review requires the trusted local companion in the repository.
+The disposable sandbox runs with sh tools/woocommerce/sandbox.sh <new-folder> --bell.
+The scanner reads Testnet RPC. PHP retains the latest cumulative window and a private
+order note. Only Classic uses WP-Cron. Never add the two views or ship on this basis.
