@@ -7,7 +7,7 @@ const patterns={
 };
 const hash=n=>n.toString(16).padStart(64,"0");
 const signature=rows=>rows.map(r=>[r.txHash,r.opIndex,r.eventIndex??"-",r.units].join("/")).sort().join(",");
-export function* batches(){
+export function* batches(extended=false){
   for(let seed=1;seed<=20;seed++){
     const original=[0,1,2].map(i=>{
       const tx=seed*100+i*10;
@@ -20,7 +20,8 @@ export function* batches(){
       return {orderId:"TEST-"+seed+"-"+i,expectedUnits:String(BigInt(x)*3n+BigInt(y)*2n),covered:true,report,
         observed:report.map(r=>({...r,rail:r.eventIndex===undefined?"classic":"sac",ledger:100+Number.parseInt(r.txHash,16),disposition:"ACCEPTED"}))};
     });
-    for(const [pattern,expected] of Object.entries(patterns)){
+    for(const [pattern,expected] of Object.entries(extended ? {...patterns, bothMissing:"HOLD", oneMissing:"HOLD",
+      swappedRoutes:"HOLD", wrongDestination:"HOLD", split:"CLOSE", delayed:"COPY"} : patterns)){
       const orders=structuredClone(original);
       const a=orders[seed%3],b=orders[(seed+1)%3], r=a.report;
       switch(pattern){
@@ -34,6 +35,24 @@ export function* batches(){
         case "incomplete": a.covered=false; break;
         case "unsupported": a.observed[1].disposition="UNSUPPORTED"; break;
         case "ambiguous": r[0]={...b.report[0]}; a.observed[0]={...b.observed[0]}; break;
+        case "bothMissing":
+        case "oneMissing":
+          a.observed[0]={...b.observed[0]};
+          r.shift();
+          if(pattern==="bothMissing") b.report.shift();
+          break;
+        // Destination matching has already classified the network rows by invoice.
+        case "swappedRoutes": [r[2],b.report[2]]=[b.report[2],r[2]]; break;
+        case "wrongDestination": a.observed.push(b.observed.splice(2,1)[0]); break;
+        case "split": {
+          const part={...r[0],txHash:hash(50000+seed),units:"1"};
+          r[0].units=String(BigInt(r[0].units)-1n);
+          a.observed[0].units=r[0].units;
+          a.observed.push({...a.observed[0],...part});
+          r.push(part);
+          break;
+        }
+        case "delayed": r.splice(1,1,{...r[4]}); break;
         case "stolen": r[1]={...b.report[1]}; break;
         case "wrongMemo": a.observed[0].disposition="WRONG_REFERENCE"; break;
         case "overpaid": a.expectedUnits=String(BigInt(a.expectedUnits)-1n); break;
@@ -45,9 +64,9 @@ export function* batches(){
   }
 }
 
-export function scoreBatches(decide){
+export function scoreBatches(decide,extended=false){
   const trials=[];
-  for(const {seed,pattern,expected,orders,target} of batches()){
+  for(const {seed,pattern,expected,orders,target} of batches(extended)){
     const result=decide(structuredClone(orders));
     const valid=result.action==="COPY"
       ? result.copies?.length===orders.length && target.every((s,i)=>signature(result.copies[i])===s)
