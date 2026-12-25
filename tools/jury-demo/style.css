@@ -482,3 +482,30 @@ body { font-size: 1rem; }
   .shipping .lab-nav { flex-wrap:wrap; gap:.45rem 1rem; justify-content:center; font-size:.84rem; }
   .shipping .lab-nav a { white-space:nowrap; }
 }
+
+#recovery { padding-bottom:2.1rem; margin-bottom:3.5rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+#outcome-title { font:600 clamp(2.4rem,5vw,4.6rem)/1.01 Barlow,sans-serif; margin:1.2rem 0 .85rem; letter-spacing:-.03em; }
+#recovery .trail { display:flex; gap:.6rem 1rem; align-items:center; flex-wrap:wrap; color:var(--muted); }
+#recovery .trail b { color:var(--link); letter-spacing:.06em; }
+#proof-mode { border-left:1px solid var(--line); padding-left:1rem; }
+#pair { display:grid; gap:1rem; grid-template-columns:repeat(2,minmax(0,1fr)); margin:1.5rem 0; }
+#pair article { border:1px solid var(--line); background:var(--paper); border-radius:var(--radius); padding:1.3rem 1.5rem; }
+#pair header { display:flex;justify-content:space-between;align-items:center;font-size:1.05rem;font-weight:600; }
+#pair header strong { color:var(--muted);font-size:.92rem; }
+#pair article div { font:600 clamp(1.45rem,2.4vw,2rem)/1.16 Barlow,sans-serif;margin:.85rem 0 .55rem; }
+#pair article[data-tone="stop"] div { color:var(--danger); }
+#pair article[data-tone="review"] div { color:var(--success); }
+#pair article[data-tone="hold"] div { color:var(--amber); }
+#pair p { margin:.5rem 0; }
+#pair a { display:inline-block; margin-right:1rem; }
+#recovery-status { margin:1rem 0; border-left:3px solid var(--link);padding:.35rem .85rem;font-size:1rem; }
+#faults { padding:.85rem;border-radius:1rem;background:var(--paper); }
+#faults button { min-height:2rem;font-size:.88rem; }
+@media(max-width:680px){
+  #pair { grid-template-columns:1fr;gap:.65rem;margin:1rem 0; }
+  #pair article { padding:.9rem 1rem; }
+  #recovery .actions { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #recovery button { padding:.55rem .4rem;font-size:.88rem; }
+  #outcome-title { font-size:clamp(2rem,7.9vw,2.8rem); }
+}
+#guide23 { margin-left:auto; min-width:7rem; font-size:.9rem; padding:.45rem .8rem; }

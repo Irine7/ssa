@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./design/brand.css?v=2">
   <link rel="stylesheet" href="./style.css?v=13">
   <script src="./design/theme.js"></script>
-  <script type="module" src="./evidence.mjs?v=22"></script>
+  <script type="module" src="./evidence.mjs?v=23"></script>
 </head>
 <body class="audit-page">
   <header class="top">
@@ -18,10 +18,29 @@
   </header>
   <main class="lab evidence">
     <section>
-      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 2.2</p>
-      <h1>Can you trust a matching total?</h1>
-      <p class="lead">SSA checks a store’s report against payments on Stellar. It can repair a copy of the report while keeping an overpaid order under review.</p>
-      <div class="actions"><a class="tour-link" href="./case.html">Replay the store import</a><a href="./index.html?tour=1">Watch WC-36 in 25 seconds</a></div>
+      <p class="eyebrow">Stellar Hacks Full Orbit · SSA 2.3</p>
+      <h1>Where did the money end up?</h1>
+      <p class="lead">WC-58 and WC-59 each received 1 Testnet USDC. The shop collected one payment and returned the other. Both orders remain pending.</p>
+      <div class="actions"><a class="tour-link" href="./index.html">Recover the books</a><a href="./merchant.json.gz" download>Signed archive</a><a href="https://github.com/Irine7/ssa/blob/main/tools/jury-demo/verify-ssa.mjs">Replay code</a></div>
+    </section>
+    <section class="panel" id="comparison23">
+      <p class="eyebrow">Synthetic · 1,200 pairs of invoices</p>
+      <h2>Which checks miss a refund?</h2>
+      <p>Each of 12 patterns repeats 100 times. Correct counts exact pairs. Unsafe and unnecessary decisions count individual invoices. The first three methods only check incoming money. All methods start with classified inputs.</p>
+      <div class="table-wrap"><table><thead><tr><th>Method</th><th>Correct pairs</th><th>Unsafe</th><th>Unnecessary holds</th><th>Median µs</th><th>p95 µs</th></tr></thead><tbody id="results23"></tbody></table></div>
+      <p>Full replay and incremental accounting tied SSA on decisions. Two workers are simulated by repeated deliveries. This is an authored comparison, not a field accuracy estimate.</p>
+      <p id="effort23"></p>
+      <div class="actions"><a href="./study23.json" download>Results and seed</a><a href="https://github.com/Irine7/ssa/blob/main/tools/jury-demo/protocol-23.md">Measurement protocol</a></div>
+    </section>
+    <section class="panel" id="public23">
+      <p class="eyebrow">Public Stellar · Read only</p>
+      <h2>What does a deposit leave out?</h2>
+      <p id="sample23"></p>
+      <div class="table-wrap"><table><thead><tr><th>Asset</th><th>Payments</th><th>On first pages</th><th>Extra rows per hash</th><th>Repeated destination and amount</th><th>Muxed</th><th>Lost routes</th></tr></thead><tbody id="publicRows"></tbody></table></div>
+      <p>Counts use each window separately. Repeats include the exact asset. Lost routes count additional IDs collapsed by grouping on hash, base destination, asset and amount.</p>
+      <p id="circle23"></p><p id="xlm23"></p>
+      <p>These are transfer events within one transaction. Offsetting movements can be ordinary routing. They do not establish refunds or losses. No independent operator results yet.</p>
+      <div class="actions"><a href="./public23.json" download>Horizon windows</a><a href="./circle.json" download>Circle USDC events</a><a href="./xlm.json" download>XLM events</a></div>
     </section>
     <section class="panel">
       <p class="eyebrow">SSA 2.2 · Merchant contract · Testnet</p>

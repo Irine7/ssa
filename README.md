@@ -1,10 +1,76 @@
-# Stablecoin Settlement Assurance · SSA 2.2
+# Stablecoin Settlement Assurance · SSA 2.3
 
-Two orders cost 50 USDC each. Two payments arrived. Can the store ship both?
+**Both orders were paid. Which one can ship?** A WooCommerce operator sees two matching receipts. Follow the exits: WC-58 paid the shop, but [WC-59 was refunded](https://stellar.expert/explorer/testnet/tx/95a3d9575f8d82fc4489e5780bd28360f1cd0c4922003ab188f951ec5538706b). Only WC-58 is eligible for manual review. All 50 orders stay pending.
 
-[Open SSA 2.2](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/). Choose **Check before shipping**, then **Review corrections**. The store report assigns one payment to each order. Stellar records both transfers against the headphones. The keyboard has no matching receipt in this pair. Keep both orders on hold while the store checks the excess with the payer.
+[Try the store](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/) · [Play 60s](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/?play=1) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence#comparison23) · [Release files](https://github.com/Irine7/ssa/releases/tag/v2.3.0-hackathon) · [Setup](#how-to-run)
 
-[60-second walkthrough](https://github.com/Irine7/ssa/releases/download/v2.2.0-hackathon/SSA-Full-Orbit.mp4) · [Judge evidence](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/evidence) · [WooCommerce ZIP](https://github.com/Irine7/ssa/releases/download/v2.2.0-hackathon/ssa-settlement.zip) · [Run locally](#how-to-run) · [Recorded inputs](fixtures/recorded/jury-shop/bell.json) · [Verification code](packages/stellar/src/bell.ts) · [WooCommerce plugin](tools/woocommerce/ssa-settlement)
+1. **Check settlement** links each receipt to a batch payout or refund by hash and event index. Check WC-58, event 3 in a four-order payout.
+2. **Break the report** hides a refund in a practice copy. Move it to the other invoice without changing totals. Both records now disagree. Stop the import early to block the whole window. Reimport a corrected copy: WC-59 stays blocked.
+3. **Simulate database loss** clears the in-memory book. **Recover the books** replays signed Testnet evidence with duplicate delivery. Private shop data and keys cannot be reconstructed. Keep the invoice registry.
+4. **Verify on Stellar** queries Testnet RPC for incoming and outgoing USDC events in ledgers 6437909 through 6438003. The scanner finds 86 transactions containing 125 movements without using a list of movement hashes. It then checks all 96 transaction records including setup against the archive. Failed live checks block decisions. RPC history expires.
+
+## Verify 2.3
+
+Unzip `SSA-2.3-verify.zip` and run `node verify-ssa.mjs merchant.json.gz` using Node 24.19. Add `--online` for ledger confirmation. No package install or keys needed for the kit. To use the source checkout after the setup below:
+
+```sh
+node tools/jury-demo/verify-ssa.mjs fixtures/recorded/jury-shop/merchant.json.gz --online
+node tools/jury-demo/pack-verifier.mjs output/verifier
+pnpm jury:stage fixtures/recorded/jury-shop output/jury
+python3 -m http.server 8080 --bind 127.0.0.1 --directory output/jury
+```
+
+[Recovery code](packages/stellar/src/recover.mjs) · [Order decisions](tools/jury-demo/settlement.mjs) · [Signed inputs](fixtures/recorded/jury-shop/merchant.json.gz) · [Contract tests](contracts/merchant/src/lib.rs)
+
+This verifier is scoped to the pinned 2.2 merchant deployment and its complete, fully covered invoices. It uses invoice references and original payment terms. Recorded replay cannot establish ledger inclusion. Online discovery requires the full window, then checks the result against the saved evidence. An unexpected direct transfer stops recovery. It can leave funds stranded. The protocol does not restore funds, private orders or credentials.
+
+| Check | Observed result |
+|---|---|
+| Deliberately omit the return from a copy of the real run | 1 mismatch among 50 invoices, 0 after repair. The refund still blocks shipping. |
+| Ten empty in-memory SQLite databases | 50 matching invoices each, no new rows after reverse duplicate replay |
+| Two concurrent SQLite workers | 250 event deliveries, 125 unique rows, no mismatches |
+| Live Testnet verifier | 99 RPC reads including network and discovery, 1,353,989 response bytes in one run |
+| Offline verifier | Zero network reads. Ten fresh imports with duplicate replay took 232 to 252 ms each in one local run. |
+
+## Comparing six methods
+
+[Protocol](tools/jury-demo/protocol-23.md) · [Generator](tools/jury-demo/cases23.mjs) · [Results and timings](fixtures/recorded/jury-shop/study23.json)
+
+Twelve authored patterns, 100 variations each. Two invoices per case. The generator and oracle were committed locally before drawing the evaluation seed. This is an internal synthetic experiment with classified inputs. A simulated two-worker delivery pattern is separate from the SQLite race above.
+
+| Method | Exact pairs / 1,200 | Unsafe decisions / 2,400 | Unnecessary holds / 2,400 |
+|---|---:|---:|---:|
+| Incoming total | 400 | 900 | 300 |
+| Deposit hash | 600 | 900 | 0 |
+| Deposit event | 600 | 900 | 0 |
+| Independent full replay | 1,200 | 0 | 0 |
+| Incremental accounting | 1,200 | 0 | 0 |
+| SSA | 1,200 | 0 | 0 |
+
+All three settlement-aware methods tied. Each incoming-only method exposed 34,861 synthetic USDC of invoice value to premature review. This is not a loss estimate. On a separate synthetic shift, removing every twentieth refund left 195,000 lines for 100,000 orders. SSA flagged 5,000 orders for review in a median 142.09 ms across five passes, process peak RSS 437,888 KiB. No operator time or customer adoption was measured.
+
+```sh
+node tools/jury-demo/study23.mjs output/study23.json 8a04a4d5f99a009675fa4eafc3a9bf94
+node tools/jury-demo/check-measurements.mjs
+```
+
+## Public observations
+
+[25 disjoint Horizon windows](fixtures/recorded/jury-shop/public23.json) contain 500,000 records sampled December 9 to 24, 2026. Within each window and asset group, keeping one row per transaction hash discards 5,011 of 26,196 direct Circle USDC payments. The same full destination, asset and amount repeated 4,562 times beyond first occurrences. Ignoring muxed IDs at equal hash, base destination, asset and amount collapsed zero extra Circle USDC rows. These counts do not identify orders.
+
+In a separate 100-ledger [Circle USDC sample](fixtures/recorded/jury-shop/circle.json), 169 of 1,927 account and transaction pairs moved value both ways with zero net transfer. [XLM](fixtures/recorded/jury-shop/xlm.json) had 211 of 2,537. Normal routing can do this. Neither sample proves merchant mistakes or refunds. The daily workflow collects smaller read-only samples. Reproduce the fixed runs while history remains available:
+
+```sh
+node tools/jury-demo/public23.mjs output/public23.json
+node tools/testnet-demo/events.mjs output/circle.json
+node tools/testnet-demo/events.mjs output/xlm.json fixed xlm
+```
+
+## Earlier routing example
+
+[Check before shipping](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/#routing) compares two 50 USDC orders. Both transfers reached the headphones. The keyboard has no matching receipt. This is separate from the WC-58 and WC-59 settlement run.
+
+[WooCommerce plugin 2.2](https://github.com/Irine7/ssa/releases/download/v2.2.0-hackathon/ssa-settlement.zip) · [Recorded inputs](fixtures/recorded/jury-shop/bell.json) · [Routing code](packages/stellar/src/bell.ts) · [Plugin source](tools/woocommerce/ssa-settlement)
 
 [Follow the money in 60 seconds](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/merchant?play=1) · [Verify 50 WooCommerce invoices](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/merchant#ledger) · [Check unsigned XDR](https://ssa-full-orbit-audit.furryjade4.chatgpt.site/merchant#wallet)
 

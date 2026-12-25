@@ -22,6 +22,8 @@ jobs:
       - run: mkdir observations
       - run: node tools/jury-demo/research.mjs observations/horizon.json daily
       - run: node tools/testnet-demo/events.mjs observations/events.json daily
+      - run: node tools/testnet-demo/events.mjs observations/xlm.json daily xlm
+      - run: node tools/jury-demo/public23.mjs observations/public23.json daily
       - uses: actions/upload-artifact@v4
         with:
           name: public-counts

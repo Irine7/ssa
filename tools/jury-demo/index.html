@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSA | Check before shipping</title>
+  <title>SSA 2.3 | Check settlement before shipping</title>
   <link rel="icon" href="./design/ssa-wordmark.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css?v=2">
-  <link rel="stylesheet" href="./style.css?v=21">
+  <link rel="stylesheet" href="./style.css?v=23">
   <script src="./design/theme.js"></script>
   <script>
     const query=new URLSearchParams(location.search);
@@ -36,7 +36,34 @@
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
   <main>
-    <p class="eyebrow">Stellar Testnet · Protocol 30 · Recorded payments</p>
+    <section id="recovery" aria-labelledby="outcome-title">
+      <div class="trail"><b>SSA 2.3</b> WooCommerce / Stellar Testnet <span id="proof-mode">Recorded run</span>
+        <button id="guide23" disabled class="secondary">Play 60s</button></div>
+      <h2 id="outcome-title">Both orders were paid.<br>Which one can ship?</h2>
+      <p class="intro">Two receipts show 1 USDC each. One buyer got their money back.</p>
+      <div id="pair">
+        <article><header>WC-58 <strong>1 USDC</strong></header><div>Payment received</div></article>
+        <article><header>WC-59 <strong>1 USDC</strong></header><div>Payment received</div></article>
+      </div>
+      <div class="actions">
+        <button id="settlement" disabled>Check settlement</button>
+        <button id="damage" class="secondary" disabled aria-expanded="false" aria-controls="faults">Break the report</button>
+        <button id="erase" class="secondary" disabled>Simulate database loss</button>
+        <button id="rebuild" hidden>Recover the books</button>
+        <button id="confirm-rpc" class="secondary" disabled>Verify on Stellar</button>
+      </div>
+      <div id="faults" class="actions" hidden>
+        <button data-fault="hide">Hide refund</button><button data-fault="move">Move refund to WC-58</button>
+        <button data-fault="copy">Repeat deposit</button><button data-fault="gap">Stop before refund</button>
+        <button data-fault="clean" class="secondary">Reimport corrected copy</button>
+      </div>
+      <p id="recovery-status" role="status">Checking the signed archive. Hold both orders.</p>
+      <div class="trail"><a href="./merchant.html#ledger">All 50 invoices</a><a href="#routing">Try a wrong destination</a>
+        <a href="./evidence.html#comparison23">Compare six methods</a>
+        <button id="export-book" hidden class="secondary">Save recovered CSV</button></div>
+      <p class="scope">Testnet only. Review eligibility covers the recorded window. All orders stay pending. No shipping or transfers.</p>
+    </section>
+    <p id="routing" class="eyebrow">Separate example · Protocol 30 · Recorded payments</p>
     <h1 id="question">Every payment has a destination.<br>Did it reach the right order?</h1>
     <p class="intro" id="answer" role="status">Two orders, 100 USDC received. The store marked both paid. Can you ship both?</p>
     <div class="parcels">

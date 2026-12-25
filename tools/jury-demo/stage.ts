@@ -51,6 +51,9 @@ if(second.id!==38 || second.due!=="600000000" || second.scope.account===automati
 const shift = JSON.parse(await readFile(join(evidence, "shift.json"), "utf8"));
 if (!isDeepStrictEqual(shift, await verifyShift(join(evidence, "shift.json.gz")))) throw Error("STALE_SHIFT");
 await mkdir(target, { recursive: true });
+for(const name of ["study23.json","public23.json","circle.json","xlm.json"]){
+  await copyFile(join(evidence,name),join(target,name));
+}
 await cp(new URL("../../apps/web/public/full-orbit/design/", import.meta.url), join(target, "design"), { recursive: true });
 for (const name of ["merchant.html","pilot-ru.html","case.html","multi.mjs","shift-plan.mjs","register.mjs","challenge-plan.mjs","repair-plan.mjs", "repairs.mjs", "audit.html", "books.mjs", "case.mjs", "evidence.html", "evidence.mjs", "chaos.mjs", "desk.html", "index.html", "style.css", "judge.mjs", "pilot.html", "pilot.mjs", "check.html", "check.mjs", "report.mjs", "lab.html", "lab.mjs", "batch.mjs", "study.mjs"]) {
   await copyFile(new URL(name, import.meta.url), join(target, name));

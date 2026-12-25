@@ -1,0 +1,186 @@
+{
+  "seed": "8a04a4d5f99a009675fa4eafc3a9bf94",
+  "patterns": [
+    "clean",
+    "refund",
+    "late refund",
+    "equal bills",
+    "split",
+    "gap",
+    "retry",
+    "stale report",
+    "rebuild",
+    "swapped exits",
+    "direct transfer",
+    "two workers"
+  ],
+  "stats": {
+    "total": {
+      "correct": 400,
+      "unsafe": 900,
+      "unnecessary": 300,
+      "exposedUnits": "348610000000",
+      "byType": {
+        "clean": 100,
+        "refund": 0,
+        "late refund": 0,
+        "equal bills": 100,
+        "split": 100,
+        "gap": 0,
+        "retry": 0,
+        "stale report": 0,
+        "rebuild": 100,
+        "swapped exits": 0,
+        "direct transfer": 0,
+        "two workers": 0
+      },
+      "medianUs": 0.5830000000059954,
+      "p95Us": 0.7920000000041227
+    },
+    "hash": {
+      "correct": 600,
+      "unsafe": 900,
+      "unnecessary": 0,
+      "exposedUnits": "348610000000",
+      "byType": {
+        "clean": 100,
+        "refund": 0,
+        "late refund": 0,
+        "equal bills": 100,
+        "split": 100,
+        "gap": 0,
+        "retry": 100,
+        "stale report": 0,
+        "rebuild": 100,
+        "swapped exits": 0,
+        "direct transfer": 0,
+        "two workers": 100
+      },
+      "medianUs": 0.8330000000000837,
+      "p95Us": 1.3749999999959073
+    },
+    "events": {
+      "correct": 600,
+      "unsafe": 900,
+      "unnecessary": 0,
+      "exposedUnits": "348610000000",
+      "byType": {
+        "clean": 100,
+        "refund": 0,
+        "late refund": 0,
+        "equal bills": 100,
+        "split": 100,
+        "gap": 0,
+        "retry": 100,
+        "stale report": 0,
+        "rebuild": 100,
+        "swapped exits": 0,
+        "direct transfer": 0,
+        "two workers": 100
+      },
+      "medianUs": 0.8339999999975589,
+      "p95Us": 1.4589999999969905
+    },
+    "full": {
+      "correct": 1200,
+      "unsafe": 0,
+      "unnecessary": 0,
+      "exposedUnits": "0",
+      "byType": {
+        "clean": 100,
+        "refund": 100,
+        "late refund": 100,
+        "equal bills": 100,
+        "split": 100,
+        "gap": 100,
+        "retry": 100,
+        "stale report": 100,
+        "rebuild": 100,
+        "swapped exits": 100,
+        "direct transfer": 100,
+        "two workers": 100
+      },
+      "medianUs": 4.332999999974163,
+      "p95Us": 6.66599999999562
+    },
+    "incremental": {
+      "correct": 1200,
+      "unsafe": 0,
+      "unnecessary": 0,
+      "exposedUnits": "0",
+      "byType": {
+        "clean": 100,
+        "refund": 100,
+        "late refund": 100,
+        "equal bills": 100,
+        "split": 100,
+        "gap": 100,
+        "retry": 100,
+        "stale report": 100,
+        "rebuild": 100,
+        "swapped exits": 100,
+        "direct transfer": 100,
+        "two workers": 100
+      },
+      "medianUs": 5.459000000001879,
+      "p95Us": 6.916999999987183
+    },
+    "ssa": {
+      "correct": 1200,
+      "unsafe": 0,
+      "unnecessary": 0,
+      "exposedUnits": "0",
+      "byType": {
+        "clean": 100,
+        "refund": 100,
+        "late refund": 100,
+        "equal bills": 100,
+        "split": 100,
+        "gap": 100,
+        "retry": 100,
+        "stale report": 100,
+        "rebuild": 100,
+        "swapped exits": 100,
+        "direct transfer": 100,
+        "two workers": 100
+      },
+      "medianUs": 4.33400000000006,
+      "p95Us": 5.416999999994232
+    }
+  },
+  "scale": [
+    {
+      "count": 50,
+      "lines": 97,
+      "missing": 3,
+      "reviewCandidates": 3,
+      "correctedLines": 0,
+      "samplesMs": [
+        0.09279200000000287,
+        0.13487499999999386,
+        0.06412499999999,
+        0.06299999999998818,
+        0.06283300000001191
+      ],
+      "processPeakKiB": 59696
+    },
+    {
+      "count": 100000,
+      "lines": 195000,
+      "missing": 5000,
+      "reviewCandidates": 5000,
+      "correctedLines": 0,
+      "samplesMs": [
+        169.351334,
+        155.53974999999997,
+        134.31854099999998,
+        142.08516700000007,
+        134.6271250000001
+      ],
+      "processPeakKiB": 437888
+    }
+  ],
+  "decisionDigest": "2b02f1184ded293dec45189f8836268c15c8f32d6e20c422f2610ba28816ba8a",
+  "batches": 1200,
+  "networkReads": 0
+}

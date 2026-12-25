@@ -2,12 +2,12 @@ import {readFile,readdir,access} from "node:fs/promises";
 import {join} from "node:path";
 import assert from "node:assert/strict";
 const root=process.argv[2], live=process.argv[3];
-const tag="v2.2.0-hackathon";
+const tag="v2.2.0-hackathon"; // Unchanged WooCommerce plugin.
 const files=await readdir(root);
 const paths=new Set();
 for(const name of files.filter(f=>f.endsWith(".html"))){
   const html=await readFile(join(root,name),"utf8");
-  if(name==="evidence.html")assert(html.includes("SSA 2.2"));
+  if(name==="evidence.html")assert(html.includes("SSA 2.3"));
   for(const [,url] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
     if(url.includes("/releases/download/") && url.endsWith("ssa-settlement.zip"))assert(url.includes("/"+tag+"/"));
     if(!url.startsWith("./"))continue;

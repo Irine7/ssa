@@ -553,3 +553,52 @@ test("pilot consent and Russian task instructions",async({page})=>{
   await page.locator("#skip").click();
   await expect(page.locator("#progress")).toContainText("Задание 2 из 8");
 });
+
+test("refund, broken books and recovery preserve holds at phone and desktop widths", async ({page})=>{
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(base+"index.html");
+    const decisions=page.locator("#pair article div");
+    await page.locator("#settlement").click();
+    await expect(decisions).toHaveText(["Eligible for review","Do not ship"]);
+    await page.locator("#damage").click();
+    await expect(page.locator("#pair article").last()).toContainText("Report mismatch");
+    for(const mode of ["move","copy"]){
+      await page.locator('[data-fault="'+mode+'"]').click();
+      await expect(decisions).toHaveText(["Check report","Do not ship"]);
+    }
+    await page.locator('[data-fault="gap"]').click();
+    await expect(decisions).toHaveText(["Incomplete history","Incomplete history"]);
+    await expect(page.locator("#export-book")).toBeHidden();
+    await page.locator('[data-fault="clean"]').click();
+    await expect(decisions).toHaveText(["Eligible for review","Do not ship"]);
+    await page.locator("#erase").click();
+    await expect(decisions).toHaveText(["Hold for recovery","Hold for recovery"]);
+    await page.locator("#rebuild").click();
+    await expect(page.locator("#recovery-status")).toContainText("50 of 50 restored");
+    await expect(decisions).toHaveText(["Eligible for review","Do not ship"]);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }
+  await page.route("https://soroban-testnet.stellar.org/**",route=>route.abort());
+  await page.locator("#confirm-rpc").click();
+  await expect(page.locator("#recovery-status")).toContainText("unavailable");
+  await page.locator("#damage").click();
+  await page.locator('[data-fault="clean"]').click();
+  await expect(page.locator("#export-book")).toBeHidden();
+  await expect(page.locator("#pair")).not.toContainText("Eligible for review");
+  await page.goto(base+"evidence.html#comparison23");
+  await expect(page.locator("#results23 tr")).toHaveCount(6);
+  await expect(page.locator("#publicRows tr")).toHaveCount(3);
+});
+
+test("one-minute recorded walkthrough clears only the local copy and ends with the original refund", async ({page})=>{
+  await page.clock.install();
+  await page.goto(base+"index.html?play=1");
+  await expect(page.locator("#guide23")).toContainText("Stop");
+  await page.clock.runFor(41000);
+  await expect(page.locator("#recovery-status")).toContainText("0 of 50");
+  await page.clock.runFor(20000);
+  await expect(page.locator("#recovery-status")).toContainText("50 of 50");
+  await expect(page.locator("#pair article div")).toHaveText(["Eligible for review","Do not ship"]);
+  await expect(page.locator("#guide23")).toHaveText("Play 60s");
+});

@@ -6,7 +6,7 @@ const pageLimit = 100;
 type Reason = "CONTRACT_UNVERIFIED" | "ANCHOR_MISMATCH" | "HISTORY_UNAVAILABLE" | "NETWORK_MISMATCH" |
   "PROVIDER_UNAVAILABLE" | "RATE_LIMITED" | "TIME_LIMIT" | "SIZE_LIMIT" | "REQUEST_LIMIT" |
   "TRANSACTION_LIMIT" | "LEDGER_GAP" | "TRANSACTION_GAP" | "CURSOR_STALLED" | "TRANSACTION_CONFLICT";
-type Method = "getNetwork" | "getLatestLedger" | "getLedgers" | "getTransactions" | "getTransaction";
+type Method = "getNetwork" | "getLatestLedger" | "getLedgers" | "getTransactions" | "getTransaction" | "getEvents";
 export type AuditCapture = { method: Method; params?: object; status: number; body: string };
 export type Limits = { ledgers: number; transactions: number; requests: number; milliseconds: number; networkBytes: number };
 type Anchor = { sequence: number; hash: string; closedAt: string };

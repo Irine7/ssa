@@ -1,0 +1,807 @@
+{
+  "source": "https://horizon.stellar.org/",
+  "issuer": "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  "pages": 100,
+  "windows": [
+    {
+      "start": 65900000,
+      "records": 20000,
+      "xlm": {
+        "direct": 13122,
+        "firstPage": 188,
+        "hashExtras": 12816,
+        "repeated": 23,
+        "muxed": 8,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 418,
+        "firstPage": 7,
+        "hashExtras": 61,
+        "repeated": 34,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 399,
+        "firstPage": 1,
+        "hashExtras": 248,
+        "repeated": 104,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "first": "2026-12-09T04:40:53Z",
+      "last": "2026-12-09T04:47:53Z",
+      "cursor": "283038705583743011",
+      "sha256": "f267cdc2a0a2537148f58aa0817070b3c2bd6497af7462b7b82172bd12b306de"
+    },
+    {
+      "start": 65911000,
+      "records": 20000,
+      "xlm": {
+        "direct": 12924,
+        "firstPage": 180,
+        "hashExtras": 12632,
+        "repeated": 617,
+        "muxed": 8,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 361,
+        "firstPage": 4,
+        "hashExtras": 89,
+        "repeated": 48,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 3458,
+        "firstPage": 5,
+        "hashExtras": 3105,
+        "repeated": 1718,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "first": "2026-12-09T19:57:37Z",
+      "last": "2026-12-09T20:01:07Z",
+      "cursor": "283085769837899790",
+      "sha256": "25ecae82b3b1ceb199dee7e4e654971cd94f800397b9fea5154938786f51625c"
+    },
+    {
+      "start": 65922000,
+      "records": 20000,
+      "xlm": {
+        "direct": 806,
+        "firstPage": 6,
+        "hashExtras": 128,
+        "repeated": 157,
+        "muxed": 27,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1226,
+        "firstPage": 11,
+        "hashExtras": 203,
+        "repeated": 167,
+        "muxed": 6,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 8415,
+        "firstPage": 37,
+        "hashExtras": 5919,
+        "repeated": 2284,
+        "muxed": 11,
+        "routeLoss": 0
+      },
+      "first": "2026-12-10T11:14:21Z",
+      "last": "2026-12-10T11:32:51Z",
+      "cursor": "283133787569934425",
+      "sha256": "9fca12f6c19e6cb4caa924724fc105cc369a85f6fa82428e7c0cffa98648ea9c"
+    },
+    {
+      "start": 65933000,
+      "records": 20000,
+      "xlm": {
+        "direct": 16280,
+        "firstPage": 191,
+        "hashExtras": 15915,
+        "repeated": 3428,
+        "muxed": 11,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 405,
+        "firstPage": 2,
+        "hashExtras": 76,
+        "repeated": 45,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 1444,
+        "firstPage": 3,
+        "hashExtras": 737,
+        "repeated": 291,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "first": "2026-12-11T02:31:07Z",
+      "last": "2026-12-11T02:36:37Z",
+      "cursor": "283180362195738656",
+      "sha256": "1ce6f36ab0f14f442283c2230155ff9c16759a947b105fbb11c993644bae3c77"
+    },
+    {
+      "start": 65944000,
+      "records": 20000,
+      "xlm": {
+        "direct": 16155,
+        "firstPage": 185,
+        "hashExtras": 15757,
+        "repeated": 1135,
+        "muxed": 5,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 534,
+        "firstPage": 0,
+        "hashExtras": 130,
+        "repeated": 71,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 1183,
+        "firstPage": 0,
+        "hashExtras": 946,
+        "repeated": 81,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "first": "2026-12-11T17:47:54Z",
+      "last": "2026-12-11T17:52:39Z",
+      "cursor": "283227568181076063",
+      "sha256": "290f25a9040d9bac79e0d1bdf30d1783403f7cfc31d0a12f0079b128cfcc051b"
+    },
+    {
+      "start": 65955000,
+      "records": 20000,
+      "xlm": {
+        "direct": 1698,
+        "firstPage": 21,
+        "hashExtras": 282,
+        "repeated": 718,
+        "muxed": 80,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1326,
+        "firstPage": 13,
+        "hashExtras": 205,
+        "repeated": 196,
+        "muxed": 6,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 4059,
+        "firstPage": 72,
+        "hashExtras": 2292,
+        "repeated": 799,
+        "muxed": 22,
+        "routeLoss": 0
+      },
+      "first": "2026-12-12T09:04:38Z",
+      "last": "2026-12-12T09:55:58Z",
+      "cursor": "283277213707542540",
+      "sha256": "bfcd69efcac67981ee8b7d0279724ea82b1207403ca4ca1f8e9e9c79459ecf62"
+    },
+    {
+      "start": 65966000,
+      "records": 20000,
+      "xlm": {
+        "direct": 905,
+        "firstPage": 57,
+        "hashExtras": 224,
+        "repeated": 195,
+        "muxed": 30,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1357,
+        "firstPage": 19,
+        "hashExtras": 275,
+        "repeated": 291,
+        "muxed": 4,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 4382,
+        "firstPage": 39,
+        "hashExtras": 3611,
+        "repeated": 97,
+        "muxed": 8,
+        "routeLoss": 0
+      },
+      "first": "2026-12-13T00:21:23Z",
+      "last": "2026-12-13T00:40:33Z",
+      "cursor": "283322800490524714",
+      "sha256": "f64e83dc90d17152f2c6ad5b4a1eed51c6811d3aa3139125efb3506425ac8f3f"
+    },
+    {
+      "start": 65977000,
+      "records": 20000,
+      "xlm": {
+        "direct": 12293,
+        "firstPage": 165,
+        "hashExtras": 11608,
+        "repeated": 174,
+        "muxed": 21,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1302,
+        "firstPage": 11,
+        "hashExtras": 287,
+        "repeated": 261,
+        "muxed": 3,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 2047,
+        "firstPage": 3,
+        "hashExtras": 1264,
+        "repeated": 266,
+        "muxed": 9,
+        "routeLoss": 0
+      },
+      "first": "2026-12-13T15:38:07Z",
+      "last": "2026-12-13T15:55:07Z",
+      "cursor": "283369933461737473",
+      "sha256": "bd8185054f572128d10dcac7038703983e729ea1a7eb29495f4b27065b0d7ff5"
+    },
+    {
+      "start": 65988000,
+      "records": 20000,
+      "xlm": {
+        "direct": 639,
+        "firstPage": 53,
+        "hashExtras": 229,
+        "repeated": 91,
+        "muxed": 22,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 316,
+        "firstPage": 5,
+        "hashExtras": 59,
+        "repeated": 26,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 16541,
+        "firstPage": 92,
+        "hashExtras": 15881,
+        "repeated": 310,
+        "muxed": 6,
+        "routeLoss": 0
+      },
+      "first": "2026-12-14T06:54:52Z",
+      "last": "2026-12-14T07:07:52Z",
+      "cursor": "283416971943546885",
+      "sha256": "006cd01da6d7b2c104d525a914922ac8ccfb487862b4cfa9e60cea5979122b96"
+    },
+    {
+      "start": 65999000,
+      "records": 20000,
+      "xlm": {
+        "direct": 14147,
+        "firstPage": 184,
+        "hashExtras": 13867,
+        "repeated": 1211,
+        "muxed": 5,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 305,
+        "firstPage": 5,
+        "hashExtras": 63,
+        "repeated": 22,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 2632,
+        "firstPage": 5,
+        "hashExtras": 2450,
+        "repeated": 231,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "first": "2026-12-14T22:11:36Z",
+      "last": "2026-12-14T22:15:11Z",
+      "cursor": "283463731252801560",
+      "sha256": "d72a87475094baab5b86f7b5a3cbf3fa4e77705704509a6a1e911fd121b1954d"
+    },
+    {
+      "start": 66010000,
+      "records": 20000,
+      "xlm": {
+        "direct": 1129,
+        "firstPage": 3,
+        "hashExtras": 138,
+        "repeated": 335,
+        "muxed": 34,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 2747,
+        "firstPage": 21,
+        "hashExtras": 555,
+        "repeated": 590,
+        "muxed": 8,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 4402,
+        "firstPage": 18,
+        "hashExtras": 2558,
+        "repeated": 1179,
+        "muxed": 11,
+        "routeLoss": 0
+      },
+      "first": "2026-12-15T13:28:20Z",
+      "last": "2026-12-15T13:51:16Z",
+      "cursor": "283511972325003285",
+      "sha256": "e8e2e2e79aea829b77e418528ba8945410fa10f2171374f669602dfcf4ea58f3"
+    },
+    {
+      "start": 66021000,
+      "records": 20000,
+      "xlm": {
+        "direct": 9253,
+        "firstPage": 6,
+        "hashExtras": 8912,
+        "repeated": 1209,
+        "muxed": 11,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 876,
+        "firstPage": 27,
+        "hashExtras": 117,
+        "repeated": 57,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 6421,
+        "firstPage": 84,
+        "hashExtras": 6124,
+        "repeated": 77,
+        "muxed": 3,
+        "routeLoss": 0
+      },
+      "first": "2026-12-16T04:45:07Z",
+      "last": "2026-12-16T04:52:42Z",
+      "cursor": "283558426691399755",
+      "sha256": "ec32d2b8c11d707f8c84f9bb2a71a44398c88ab6715c0680fe135fbc6cc48d94"
+    },
+    {
+      "start": 66032000,
+      "records": 20000,
+      "xlm": {
+        "direct": 12317,
+        "firstPage": 187,
+        "hashExtras": 12031,
+        "repeated": 1108,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 517,
+        "firstPage": 3,
+        "hashExtras": 80,
+        "repeated": 37,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 4876,
+        "firstPage": 1,
+        "hashExtras": 4614,
+        "repeated": 129,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-16T20:01:57Z",
+      "last": "2026-12-16T20:05:17Z",
+      "cursor": "283605452288585786",
+      "sha256": "0256a62dd3956c6647fa73f77135cc13c2b7f2697e1d1ac434927a7280163c2a"
+    },
+    {
+      "start": 66043000,
+      "records": 20000,
+      "xlm": {
+        "direct": 696,
+        "firstPage": 5,
+        "hashExtras": 282,
+        "repeated": 59,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 775,
+        "firstPage": 6,
+        "hashExtras": 158,
+        "repeated": 93,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 14122,
+        "firstPage": 150,
+        "hashExtras": 13537,
+        "repeated": 427,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-17T11:18:44Z",
+      "last": "2026-12-17T11:31:04Z",
+      "cursor": "283653160785174584",
+      "sha256": "8ea4adbb94d4ced8d4380a31cb522ee9a20f9518f0a32b6185b97bbd8dab8700"
+    },
+    {
+      "start": 66054000,
+      "records": 20000,
+      "xlm": {
+        "direct": 15776,
+        "firstPage": 185,
+        "hashExtras": 15478,
+        "repeated": 679,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 224,
+        "firstPage": 3,
+        "hashExtras": 44,
+        "repeated": 11,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 1952,
+        "firstPage": 0,
+        "hashExtras": 1788,
+        "repeated": 282,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-18T02:35:43Z",
+      "last": "2026-12-18T02:39:43Z",
+      "cursor": "283699975928676420",
+      "sha256": "2d4353ab170380dbc5c5de428242688c5b7036c7ced30ac0fe26dc1614caf71c"
+    },
+    {
+      "start": 66065000,
+      "records": 20000,
+      "xlm": {
+        "direct": 455,
+        "firstPage": 3,
+        "hashExtras": 73,
+        "repeated": 53,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1005,
+        "firstPage": 4,
+        "hashExtras": 224,
+        "repeated": 160,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 12122,
+        "firstPage": 2,
+        "hashExtras": 11634,
+        "repeated": 195,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-18T17:52:35Z",
+      "last": "2026-12-18T18:01:30Z",
+      "cursor": "283747473972293636",
+      "sha256": "dbb584369cdafb953ff8838ab8b43cf08f3be1489bafac08c463a73f9596005e"
+    },
+    {
+      "start": 66076000,
+      "records": 20000,
+      "xlm": {
+        "direct": 1464,
+        "firstPage": 11,
+        "hashExtras": 756,
+        "repeated": 223,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 651,
+        "firstPage": 6,
+        "hashExtras": 96,
+        "repeated": 93,
+        "muxed": 4,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 2510,
+        "firstPage": 21,
+        "hashExtras": 1362,
+        "repeated": 285,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-19T09:09:24Z",
+      "last": "2026-12-19T09:34:14Z",
+      "cursor": "283795538951344207",
+      "sha256": "6761938d5fcc5da2bbebf8792e5c9beffb03921cd9ce1d75da028b14588f1606"
+    },
+    {
+      "start": 66087000,
+      "records": 20000,
+      "xlm": {
+        "direct": 2353,
+        "firstPage": 159,
+        "hashExtras": 1193,
+        "repeated": 421,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 2515,
+        "firstPage": 10,
+        "hashExtras": 522,
+        "repeated": 655,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 5439,
+        "firstPage": 12,
+        "hashExtras": 4381,
+        "repeated": 260,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-20T00:26:10Z",
+      "last": "2026-12-20T01:02:15Z",
+      "cursor": "283843363412127773",
+      "sha256": "5140081562978d0cb62a251cd7c5861424682706312483ccdeb17ab878467980"
+    },
+    {
+      "start": 66098000,
+      "records": 20000,
+      "xlm": {
+        "direct": 993,
+        "firstPage": 11,
+        "hashExtras": 42,
+        "repeated": 310,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 2279,
+        "firstPage": 23,
+        "hashExtras": 457,
+        "repeated": 518,
+        "muxed": 14,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 7353,
+        "firstPage": 50,
+        "hashExtras": 6098,
+        "repeated": 619,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-20T15:42:57Z",
+      "last": "2026-12-20T16:10:37Z",
+      "cursor": "283890174260297735",
+      "sha256": "054da64ed428c15083266cb10154b54af3f0c50ff0c2374cc35f06a908de31f9"
+    },
+    {
+      "start": 66109000,
+      "records": 20000,
+      "xlm": {
+        "direct": 11640,
+        "firstPage": 148,
+        "hashExtras": 11168,
+        "repeated": 70,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 296,
+        "firstPage": 4,
+        "hashExtras": 44,
+        "repeated": 41,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 3132,
+        "firstPage": 12,
+        "hashExtras": 2591,
+        "repeated": 222,
+        "muxed": 0,
+        "routeLoss": 0
+      },
+      "first": "2026-12-21T06:59:45Z",
+      "last": "2026-12-21T07:10:20Z",
+      "cursor": "283936538432552990",
+      "sha256": "f43b2cc5f98367f509043b7932965ed4e4a168b9b9ec1a2f068a8e8044ac9c2e"
+    },
+    {
+      "start": 66120000,
+      "records": 20000,
+      "xlm": {
+        "direct": 663,
+        "firstPage": 1,
+        "hashExtras": 100,
+        "repeated": 117,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1352,
+        "firstPage": 17,
+        "hashExtras": 262,
+        "repeated": 219,
+        "muxed": 3,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 14963,
+        "firstPage": 154,
+        "hashExtras": 14533,
+        "repeated": 139,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "first": "2026-12-21T22:16:32Z",
+      "last": "2026-12-21T22:29:32Z",
+      "cursor": "283983907626979366",
+      "sha256": "b3098d1ffad8fe1da49f63d395d7e94e5f4ecbca44861a4f3d2e1eb305a8dbfd"
+    },
+    {
+      "start": 66131000,
+      "records": 20000,
+      "xlm": {
+        "direct": 3948,
+        "firstPage": 101,
+        "hashExtras": 3529,
+        "repeated": 44,
+        "muxed": 11,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 1068,
+        "firstPage": 9,
+        "hashExtras": 168,
+        "repeated": 151,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 10216,
+        "firstPage": 58,
+        "hashExtras": 9423,
+        "repeated": 466,
+        "muxed": 4,
+        "routeLoss": 0
+      },
+      "first": "2026-12-22T13:33:19Z",
+      "last": "2026-12-22T13:41:19Z",
+      "cursor": "284030894568824835",
+      "sha256": "41798091c04d4910cb5407b7e62a9b6606ca31d34a5a5d969b38bef2431e9381"
+    },
+    {
+      "start": 66142000,
+      "records": 20000,
+      "xlm": {
+        "direct": 5122,
+        "firstPage": 78,
+        "hashExtras": 4385,
+        "repeated": 330,
+        "muxed": 22,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 877,
+        "firstPage": 11,
+        "hashExtras": 156,
+        "repeated": 101,
+        "muxed": 1,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 8446,
+        "firstPage": 24,
+        "hashExtras": 7901,
+        "repeated": 298,
+        "muxed": 5,
+        "routeLoss": 0
+      },
+      "first": "2026-12-23T04:50:08Z",
+      "last": "2026-12-23T05:06:03Z",
+      "cursor": "284078547231100972",
+      "sha256": "7c686beb71e2fed485f47e487ca11c7058af9891c495139062a00149fa2d1403"
+    },
+    {
+      "start": 66153000,
+      "records": 20000,
+      "xlm": {
+        "direct": 5930,
+        "firstPage": 99,
+        "hashExtras": 5030,
+        "repeated": 209,
+        "muxed": 33,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 2659,
+        "firstPage": 19,
+        "hashExtras": 523,
+        "repeated": 563,
+        "muxed": 2,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 2990,
+        "firstPage": 28,
+        "hashExtras": 2236,
+        "repeated": 764,
+        "muxed": 9,
+        "routeLoss": 0
+      },
+      "first": "2026-12-23T20:06:56Z",
+      "last": "2026-12-23T20:27:56Z",
+      "cursor": "284126053864562689",
+      "sha256": "880e4fe0a8b3ec1ffe99daeb3d4bbb7ea2012dcb421478328a2f1d0fe7ef04bf"
+    },
+    {
+      "start": 66164000,
+      "records": 20000,
+      "xlm": {
+        "direct": 715,
+        "firstPage": 3,
+        "hashExtras": 256,
+        "repeated": 64,
+        "muxed": 18,
+        "routeLoss": 0
+      },
+      "circle": {
+        "direct": 805,
+        "firstPage": 6,
+        "hashExtras": 157,
+        "repeated": 112,
+        "muxed": 3,
+        "routeLoss": 0
+      },
+      "other": {
+        "direct": 14646,
+        "firstPage": 171,
+        "hashExtras": 13754,
+        "repeated": 248,
+        "muxed": 11,
+        "routeLoss": 2
+      },
+      "first": "2026-12-24T11:23:45Z",
+      "last": "2026-12-24T11:35:30Z",
+      "cursor": "284172821762965533",
+      "sha256": "b55fc5b7538ead5ad797a9b63ad0b36edc16d649a36ec4ebcba3c174220e741d"
+    }
+  ]
+}

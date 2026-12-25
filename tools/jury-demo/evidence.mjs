@@ -175,3 +175,24 @@ Promise.all(["db","research"].map(async n=>(await fetch("./"+n+".json")).json())
   }
   el("example-public").href="https://stellar.expert/explorer/public/tx/"+research.windows.find(w=>w.example).example;
 }).catch(()=>{el("example-public").textContent="Download raw measurements to review offline.";});
+
+function factRow(values){
+  const tr=document.createElement("tr");
+  for(const value of values)tr.insertCell().textContent=value;
+  return tr;
+}
+render("results23","study23.json",({stats,scale})=>{
+  const names=["Incoming total","Deposit hash","Deposit event","Full replay","Incremental","SSA"];
+  const big=scale.at(-1);
+  el("effort23").textContent="Separate shift simulation: "+big.count.toLocaleString("en-US")+" orders, one omitted refund every 20 orders. "+big.reviewCandidates.toLocaleString("en-US")+" orders flagged for review. No operator time was measured.";
+  return Object.values(stats).map((r,i)=>factRow([names[i],r.correct,r.unsafe,r.unnecessary,r.medianUs.toFixed(2),r.p95Us.toFixed(2)]));
+});
+render("publicRows","public23.json",({windows})=>{
+  const sum=fn=>windows.reduce((n,w)=>n+fn(w),0).toLocaleString("en-US");
+  el("sample23").textContent=sum(w=>w.records)+" Horizon records across "+windows.length+" separate windows. Direct payments only below.";
+  return [["circle","Circle USDC"],["xlm","XLM"],["other","Other"]].map(([key,title])=>
+    factRow([title,...["direct","firstPage","hashExtras","repeated","muxed","routeLoss"].map(k=>sum(w=>w[key][k]))]));
+});
+for(const [key,name] of [["circle","Circle USDC"],["xlm","XLM"]]){
+  render(key+"23",key+".json",r=>[name+" · Separate 100-ledger sample. "+r.events+" transfers, "+r.multiEventOperations+" operations with multiple transfers. Of "+r.accountTransactionPairs+" account and transaction pairs, "+r.twoWay+" moved funds both ways and "+r.offsetToZero+" netted to zero."]);
+}

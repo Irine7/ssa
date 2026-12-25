@@ -24,3 +24,25 @@ for(const size of [1000,10000,100000])for(const count of [1,5,100,1000]){
   }
 }
 console.log("Verified recorded window totals and PostgreSQL timing summaries.");
+const sample=await load("public23");
+assert.equal(sample.windows.length,25);
+for(const [i,w] of sample.windows.entries()){
+  assert.equal(w.start,65900000+11000*i);
+  assert.equal(w.records,20000);
+  assert(/^[a-f0-9]{64}$/.test(w.sha256));
+  if(i)assert(BigInt(sample.windows[i-1].cursor)<BigInt(w.start)<<32n);
+}
+for(const [key,direct,extra,repeated] of [["circle",26196,5011,4562],["xlm",161423,146831,12980],["other",158150,138987,11771]]){
+  const sum=field=>sample.windows.reduce((n,w)=>n+w[key][field],0);
+  assert.deepEqual(["direct","hashExtras","repeated"].map(sum),[direct,extra,repeated]);
+}
+for(const [name,count,both,zero] of [["circle",1270,282,169],["xlm",2032,553,211]]){
+  const data=await load(name);
+  assert.deepEqual([data.start,data.endExclusive,data.events,data.twoWay,data.offsetToZero],[66184200,66184300,count,both,zero]);
+}
+const comparison=await load("study23");
+for(const method of ["full","incremental","ssa"]){
+  const s=comparison.stats[method];
+  assert.deepEqual([s.correct,s.unsafe,s.unnecessary],[1200,0,0]);
+}
+console.log("Verified SSA 2.3 sample totals, non-overlap and comparison summary.");

@@ -148,10 +148,101 @@ impl Merchant {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use soroban_sdk::{IntoVal, testutils::{MockAuth, MockAuthInvoke}};
     use soroban_sdk::{
         testutils::{Address as _, MuxedAddress as _},
         vec,
     };
+    struct Shop {
+        env: Env, shop: Address, payer: Address, asset: Address, id: Address,
+    }
+
+    impl Shop {
+        fn new() -> Self {
+            let env = Env::default();
+            let shop = Address::generate(&env);
+            let payer = Address::generate(&env);
+            let asset = env.register_stellar_asset_contract_v2(Address::generate(&env)).address();
+            let id = env.register(Merchant, (&shop, &asset));
+            let ids = vec![&env, 1u64, 2u64];
+            let client = MerchantClient::new(&env, &id);
+            assert!(client.try_register_invoice(&ids, &payer, &10).is_err());
+            client.mock_auths(&[MockAuth {
+                address: &shop,
+                invoke: &MockAuthInvoke {
+                    contract: &id, fn_name: "register_invoice",
+                    args: (&ids, &payer, 10i128).into_val(&env), sub_invokes: &[],
+                },
+            }]).register_invoice(&ids, &payer, &10);
+            env.mock_auths(&[]);
+            Self { env, shop, payer, asset, id }
+        }
+    }
+
+    #[test]
+    fn scoped_owner_authorization_does_not_authorize_payment_or_pause() {
+        let s = Shop::new();
+        let client = MerchantClient::new(&s.env, &s.id);
+        assert!(client.try_pause(&true).is_err());
+        assert!(client.try_pay(&s.payer, &MuxedAddress::new(&s.id, 1), &10, &0).is_err());
+        assert_eq!(client.get_invoice(&1).paid, 0);
+        client.mock_auths(&[MockAuth {
+            address: &s.shop,
+            invoke: &MockAuthInvoke {
+                contract: &s.id, fn_name: "pause",
+                args: (true,).into_val(&s.env), sub_invokes: &[],
+            },
+        }]).pause(&true);
+        assert!(client.get_status());
+    }
+
+    #[test]
+    fn transfer_failure_rolls_back_invoice_and_part() {
+        let s = Shop::new();
+        s.env.mock_all_auths();
+        let client = MerchantClient::new(&s.env, &s.id);
+        assert!(client.try_pay(&s.payer, &MuxedAddress::new(&s.id, 1), &10, &0).is_err());
+        let row = client.get_invoice(&1);
+        assert_eq!((row.paid, row.parts, row.closed), (0, 0, 0));
+    }
+
+    #[test]
+    fn direct_deposit_is_unallocated() {
+        let s = Shop::new();
+        s.env.mock_all_auths();
+        let coin = token::StellarAssetClient::new(&s.env, &s.asset);
+        coin.mint(&s.payer, &10);
+        coin.transfer(&s.payer, &s.id, &10);
+        let client = MerchantClient::new(&s.env, &s.id);
+        assert_eq!(client.get_invoice(&1).paid, 0);
+        assert!(client.try_settle(&1).is_err());
+        assert!(client.try_refund(&1).is_err());
+        assert_eq!(coin.balance(&s.id), 10);
+    }
+
+    #[test]
+    fn batch_rollback_conservation_and_single_exit() {
+        let s = Shop::new();
+        let client = MerchantClient::new(&s.env, &s.id);
+        let coin = token::StellarAssetClient::new(&s.env, &s.asset);
+        s.env.mock_all_auths();
+        coin.mint(&s.payer, &20);
+        client.pay(&s.payer, &MuxedAddress::new(&s.id, 1), &10, &0);
+        client.pay(&s.payer, &MuxedAddress::new(&s.id, 2), &6, &0);
+        assert!(client.try_settle_batch(&vec![&s.env, 1, 2]).is_err());
+        assert_eq!(client.get_invoice(&1).closed, 0);
+        assert_eq!(coin.balance(&s.id), 16);
+        s.env.mock_auths(&[]);
+        assert!(client.try_settle(&1).is_err());
+        assert!(client.try_refund(&2).is_err());
+        s.env.mock_all_auths();
+        client.settle(&1);
+        client.refund(&2);
+        assert!(client.try_refund(&1).is_err());
+        assert!(client.try_refund(&2).is_err());
+        assert_eq!((coin.balance(&s.shop), coin.balance(&s.payer), coin.balance(&s.id)), (10, 10, 0));
+    }
+
     #[test]
     fn protected_transitions() {
         let env = Env::default();
