@@ -525,3 +525,24 @@ body { font-size: 1rem; }
 #guard .review-card header{font-weight:600;letter-spacing:.015em}
 #guard .review-card .actions{margin-bottom:0}
 @media(max-width:680px){#guard .review-card{padding:1rem}#guide24{margin-left:0}}
+
+#case25 {padding:0 0 2rem;border-bottom:1px solid var(--line);margin-bottom:3rem;overflow-wrap:anywhere}
+.trail25 {display:flex;align-items:center;gap:.45rem 1rem;flex-wrap:wrap;font-size:.95rem;color:var(--muted)}
+.trail25 b,#stage25 {color:var(--link);letter-spacing:.06em}
+#stage25 {margin-left:auto;font-variant-numeric:tabular-nums}
+.sheet25 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);margin:1rem 0}
+.sheet25>div {display:grid;gap:.45rem;padding:1.25rem}
+.sheet25>div+div {border-left:1px solid var(--line)}
+.sheet25 strong {font:600 clamp(1.45rem,2.4vw,2rem)/1.16 Barlow,sans-serif}
+.sheet25 small {font-size:.92rem;color:var(--muted)}
+#decision25 {font-size:1.1rem;line-height:1.5;border-left:4px solid var(--link);padding:.7rem 1rem;background:var(--soft);margin-bottom:1rem}
+#case25:is([data-step="1"],[data-step="3"]) #decision25 {color:var(--danger);background:var(--danger-wash);border-color:var(--danger)}
+@media(max-width:620px){
+  .sheet25 {grid-template-columns:1fr}
+  .sheet25>div {padding:.85rem}
+  .sheet25>div+div {border-left:0;border-top:1px solid var(--line)}
+  #stage25 {margin-left:0}
+}
+#proof25 {margin-top:1.25rem}
+#proof25 summary {color:var(--link);cursor:pointer;font-weight:600;line-height:1.4}
+#proof25 span {line-height:1.4}

@@ -1,4 +1,4 @@
-SSA for WooCommerce 2.4.0
+SSA for WooCommerce 2.5.0
 Testnet only. Requires WooCommerce, WordPress and 64-bit PHP 8.1 or later.
 
 Install the ZIP via Plugins > Add New > Upload Plugin on a test store and activate it.
@@ -76,9 +76,12 @@ For the 2.2 Merchant contract run sh tools/woocommerce/sandbox.sh <new-folder> -
 with SSA_MERCHANT_WASM pointing to the release WASM. The trusted local companion imports
 settlement or return hashes. Direct deposits do not close invoices. No automatic shipping.
 
-Manual review 2.4. Test with sh tools/woocommerce/sandbox.sh empty --guard24.
+Manual review 2.5. Old unsigned imports always stay on hold.
+In an isolated shop use SSA_SHOP25=1 SSA_SHOP24=1 SSA_COMPACT=1 with the merchant command above.
+The merchant trust transaction commits to the signed binding before payment.
+Run sh tools/woocommerce/sandbox.sh <capture-folder> --guard25 to rehearse with a separate simulated lease.
 Only the trusted local CLI should call record_window and attest after rechecking
-the signed contract and live Testnet receipts. The sandbox --replay option
+the signed contract and live Testnet receipts. The sandbox --guard25 option
 simulates the lease on a disposable shop. Never use that switch on a real store.
 Open Stellar Settlement on a pending order. Verify settlement creates a one-minute
 user-bound ticket. Confirm reviewed records one note and a durable marker.

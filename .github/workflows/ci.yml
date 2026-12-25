@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v6
         with:
           node-version-file: .node-version
@@ -21,6 +21,7 @@ jobs:
       - run: node tools/jury-demo/verify-merchant.mjs
       - run: node tools/jury-demo/verify-ssa.mjs fixtures/recorded/jury-shop/merchant.json.gz
       - run: node tools/jury-demo/verify24.mjs fixtures/recorded/jury-shop/store24.json.gz
+      - run: node tools/jury-demo/verify25.mjs fixtures/recorded/jury-shop/shop25.json.gz
       - run: node tools/jury-demo/check-measurements.mjs
       - run: node tools/jury-demo/check-links.mjs output/jury
       - run: pnpm study

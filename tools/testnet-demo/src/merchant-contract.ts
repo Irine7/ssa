@@ -1,7 +1,9 @@
+import {sign25} from "./sign25.ts";
+import type {Terms} from "../../../packages/stellar/src/store24.ts";
 import {createHash,randomBytes} from "node:crypto";
 import {readFile,mkdir} from "node:fs/promises";
 import assert from "node:assert/strict";
-import {Address,Asset,Contract,Keypair,Networks,Operation,TransactionBuilder,nativeToScVal,rpc,xdr} from "@stellar/stellar-sdk";
+import {Address,Asset,Contract,Keypair,Memo,Networks,Operation,TransactionBuilder,nativeToScVal,rpc,xdr} from "@stellar/stellar-sdk";
 import {inspectPayment,merchantCall,type Policy} from "../../../packages/stellar/src/preflight.ts";
 import {circle,usdc,decodeReceipt,type Receipt} from "../../../packages/stellar/src/inspector.ts";
 import {shop,invoices} from "./woo-bell.ts";
@@ -26,11 +28,14 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
   await fund(source);
   const journal:Record<string,Receipt>={};
   const guard:{id:string;hash:string;fee:string;part:number;simulation:number}[]=[];
+  let signed:ReturnType<typeof sign25>|undefined;
   async function send(label:string,user:Keypair,op:ReturnType<typeof Operation.payment>,invoice?:Omit<Policy,"sequence"|"now"|"maxFee">){
     if(process.env.SSA_SHOP24==="1")console.log("Preparing",label);
     const account=await retry(()=>server.getAccount(user.publicKey()));
     const sequence=account.sequenceNumber();
-    const raw=new TransactionBuilder(account,{fee:"1000",networkPassphrase:network}).addOperation(op).setTimeout(300).build();
+    const builder=new TransactionBuilder(account,{fee:"1000",networkPassphrase:network}).addOperation(op);
+    if(signed&&label==="merchant-trust")builder.addMemo(Memo.hash(Buffer.from(signed.commitment,"hex")));
+    const raw=builder.setTimeout(300).build();
     const soroban=raw.operations[0]?.type==="invokeHostFunction";
     const tx=soroban?await retry(()=>server.prepareTransaction(raw)):raw;
     const hash=Buffer.from(tx.hash()).toString("hex");
@@ -78,6 +83,13 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
     const orders=(await invoices(result,count,true)).map((o,i)=>({...o,payer:buyers[Math.floor(i/size)]!.publicKey()}));
     assert(orders.every((o,i)=>o.due===((size===2?i<8:i%20<10)?"10000000":"20000000")));
     await writePublicFixture(new URL("orders.json",output),{merchant,contract:result,orders});
+    if(process.env.SSA_SHOP25==="1"){
+      const terms=orders.map(o=>({order_id:o.item,invoice_id:o.id,payer:o.payer,destination:o.address,
+        amount:(BigInt(o.due)/10000000n).toString(),asset:"USDC",issuer:circle.getIssuer()!,contract:result,
+        merchant,revision:"1",status:"pending",ledger_start:String(deploy.ledger),ledger_end:String(deploy.ledger)}));
+      signed=sign25(terms,"woo-"+result);
+      await writePublicFixture(new URL("commitment.json",output),{commitment:signed.commitment});
+    }
     for(const user of buyers.slice(1))await fund(user.publicKey());
     await send("merchant-trust",owner,Operation.changeTrust({asset:circle}));
     const windows=orders.map(o=>({...o,merchant,network:"TESTNET",start:deploy.ledger,end:deploy.ledger,events:{} as Record<string,string>,
@@ -125,6 +137,12 @@ export async function runMerchant({fund,submitOnce,confirmed,output}:Services){
     assert.deepEqual(read(),states);
     await writePublicFixture(new URL("shop24.json",output),{network:"TESTNET",contract:result,merchant,asset:usdc,
       wasmHash:wasmHash.toString("hex"),orders,journal,states,first:deploy.ledger,last});
+    if(signed){
+      const terms=shop<Terms[]>("registry24",result,{ids:orders.map(o=>o.id)});
+      const {proof,pin}=signed.finish(terms);
+      await writePublicFixture(new URL("signed25.json",output),{terms,proof});
+      await writePublicFixture(new URL("pin25.json",output),pin);
+    }
     console.log("PASS",count,"invoices, 5 payers, 5 partial deposits returned, 1 full return and",ready.length,"settlements");
     return;
   }

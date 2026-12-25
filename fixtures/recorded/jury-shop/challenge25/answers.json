@@ -1,0 +1,442 @@
+[
+  {
+    "family": "clean",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "swap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "expired",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "EXPIRED",
+      "EXPIRED"
+    ]
+  },
+  {
+    "family": "repeat",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "cancel",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "report",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "JOURNAL",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "gap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "INCOMPLETE",
+      "INCOMPLETE"
+    ]
+  },
+  {
+    "family": "compound",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "changed",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "newer",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "HISTORICAL",
+      "HISTORICAL"
+    ]
+  },
+  {
+    "family": "clean",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "swap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "expired",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "EXPIRED",
+      "EXPIRED"
+    ]
+  },
+  {
+    "family": "repeat",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "cancel",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "report",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "JOURNAL",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "gap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "INCOMPLETE",
+      "INCOMPLETE"
+    ]
+  },
+  {
+    "family": "compound",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "changed",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "newer",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "HISTORICAL",
+      "HISTORICAL"
+    ]
+  },
+  {
+    "family": "clean",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "swap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "expired",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "EXPIRED",
+      "EXPIRED"
+    ]
+  },
+  {
+    "family": "repeat",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "cancel",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "report",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "JOURNAL",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "gap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "INCOMPLETE",
+      "INCOMPLETE"
+    ]
+  },
+  {
+    "family": "compound",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "changed",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "newer",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "HISTORICAL",
+      "HISTORICAL"
+    ]
+  },
+  {
+    "family": "clean",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "swap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "expired",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "EXPIRED",
+      "EXPIRED"
+    ]
+  },
+  {
+    "family": "repeat",
+    "expected": [
+      1,
+      1
+    ],
+    "reasons": [
+      "REVIEW",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "cancel",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "report",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "JOURNAL",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "gap",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "INCOMPLETE",
+      "INCOMPLETE"
+    ]
+  },
+  {
+    "family": "compound",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "BINDING_MISMATCH",
+      "BINDING_MISMATCH"
+    ]
+  },
+  {
+    "family": "changed",
+    "expected": [
+      0,
+      1
+    ],
+    "reasons": [
+      "ORDER_CHANGED",
+      "REVIEW"
+    ]
+  },
+  {
+    "family": "newer",
+    "expected": [
+      0,
+      0
+    ],
+    "reasons": [
+      "HISTORICAL",
+      "HISTORICAL"
+    ]
+  }
+]

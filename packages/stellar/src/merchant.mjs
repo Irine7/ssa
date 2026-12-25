@@ -103,6 +103,16 @@ function deployment(read,contract,merchant){
     v.constructorArgs.map(a=>Address.fromScVal(a).toString()).join()===merchant+","+usdc,"constructor");
 }
 
+export function verifyCommitment(receipt,merchant,commitment){
+  const {transaction:t,hash:h,feeBump}=readAuditEnvelope(receipt.envelopeXdr);
+  decodeReceipt(receipt);
+  const op=t.operations[0];
+  check(!feeBump&&h===receipt.txHash&&t.source===merchant&&t.signatures.length===1&&
+    Keypair.fromPublicKey(merchant).verify(t.hash(),t.signatures[0].signature.toBytes())&&
+    t.operations.length===1&&!op.source&&op.type==="changeTrust"&&op.line.contractId(Networks.TESTNET)===usdc&&
+    t.memo.type==="hash"&&hex(t.memo.value)===commitment,"order commitment");
+  return h;
+}
 export function verifyRegistration(d){
   check(d.network==="TESTNET" && d.asset===usdc && d.wasmHash===pinned,"network and code");
   const registry=new Map(d.orders.map(o=>[o.id,o]));

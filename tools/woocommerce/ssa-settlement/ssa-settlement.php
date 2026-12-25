@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SSA for WooCommerce
  * Description: Review direct Circle USDC receipts on Stellar Testnet. No signing or automatic fulfillment.
- * Version: 2.4.0
+ * Version: 2.5.0
  * Requires PHP: 8.1
  * Requires Plugins: woocommerce
  */

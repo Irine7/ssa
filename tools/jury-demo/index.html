@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SSA 2.4 | Check settlement before shipping</title>
+  <title>SSA 2.5 | Is this the right order?</title>
   <link rel="icon" href="./design/ssa-wordmark.png" type="image/png">
   <link rel="stylesheet" href="./design/brand.css?v=2">
-  <link rel="stylesheet" href="./style.css?v=24">
+  <link rel="stylesheet" href="./style.css?v=25">
   <script src="./design/theme.js"></script>
   <script>
     const query=new URLSearchParams(location.search);
@@ -36,8 +36,27 @@
     <button id="theme" class="secondary" type="button">Light</button>
   </header>
   <main>
+    <section id="case25" aria-labelledby="question25">
+      <div class="trail25"><b>SSA 2.5</b><span id="source25">Checking the archive</span><span id="stage25">01 / 04</span></div>
+      <h1 id="question25">Right payment.<br>Wrong order?</h1>
+      <p class="intro">WC-11 and WC-13 cost the same. Swap their labels without moving a cent.</p>
+      <div class="sheet25">
+        <div><small>Shop registry</small><strong id="route25">WC-11 → invoice 11</strong><span id="binding25">Pending verification</span><a id="anchor25" hidden target="_blank" rel="noopener noreferrer">Before payment · signed registry hash</a></div>
+        <div><small id="network25">Recorded Testnet</small><strong>1 USDC to shop</strong><a id="tx25" target="_blank" rel="noopener noreferrer">Settlement <span id="exit25"></span></a></div>
+      </div>
+      <p role="status" id="decision25">Hold while checking the archive.</p>
+      <div class="actions"><button id="next25" disabled>Swap order IDs</button><button class="secondary" id="live25" disabled>Check Testnet</button><button class="secondary" id="save25" disabled>Save evidence</button></div>
+      <details id="proof25" hidden><summary>WooCommerce records · cancellation and concurrent review</summary>
+        <div class="sheet25">
+          <div><small>WC-11 · canceled after check</small><strong id="cancel25">Awaiting evidence</strong><span>Operator B canceled before A confirmed.</span></div>
+          <div><small>WC-13 · two shop managers</small><strong id="count25">Awaiting evidence</strong><span id="race25"></span></div>
+        </div>
+        <p>Recorded in an isolated shop. The review did not ship goods or change the payment.</p>
+      </details>
+      <p class="scope">Local exercise only. No fulfillment. <a href="./store.html">Inspect the registry</a> · <a href="./evidence.html#evidence25">Review the evidence</a> · <a href="./pilot24.html">Operator study</a></p>
+    </section>
     <section id="recovery" aria-labelledby="outcome-title">
-      <div class="trail"><b>SSA 2.4</b> WooCommerce / Stellar Testnet <span id="proof-mode">Recorded run</span>
+      <div class="trail"><b>SSA 2.4</b> Historical exercise only · WooCommerce / Stellar Testnet <span id="proof-mode">Recorded run</span>
         <button id="guide23" disabled class="secondary">Play 60s</button></div>
       <h2 id="outcome-title">Two payments. One refund.<br>Which order can ship?</h2>
       <p class="intro">Trace both receipts, then test a cancellation just before fulfillment.</p>
@@ -89,7 +108,7 @@
       </details><p class="scope">Separate practice order. The race starts a fresh round. No real orders change.</p>
     </section>
     <p id="routing" class="eyebrow">Separate example · Protocol 30 · Recorded payments</p>
-    <h1 id="question">Every payment has a destination.<br>Did it reach the right order?</h1>
+    <h2 id="question">Every payment has a destination.<br>Did it reach the right order?</h2>
     <p class="intro" id="answer" role="status">Two orders, 100 USDC received. The store marked both paid. Can you ship both?</p>
     <div class="parcels">
       <article>

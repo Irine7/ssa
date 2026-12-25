@@ -394,7 +394,7 @@ test("Protocol 30 shipping decision and offline fallback",async({page})=>{
     await page.setViewportSize({width,height:844});
     await page.goto(base+"index.html");
     await page.locator("#ship").click();
-    await expect(page.locator("h1")).toHaveText("Only one order was paid.");
+    await expect(page.locator("#question")).toHaveText("Only one order was paid.");
     await expect(page.locator(".verdict strong")).toHaveText(["100 USDC","0 USDC"]);
     await page.locator("#review").click();
     await expect(page.locator("#payments p").last()).toContainText("Store #1042 → Stellar #1041");
@@ -679,4 +679,27 @@ test("2.4 simulated expiry with missing Horizon evidence cannot release or hide 
   await expect(page.locator("#recovery-status")).toContainText("Conflict");
   await expect(page.locator("#history-export")).toBeHidden();
   await expect(page.locator("#export-book")).toBeHidden();
+});
+
+test("2.5 wrong order, signed restore and stale approval remain on hold",async({page})=>{
+  await page.route("https://soroban-testnet.stellar.org/**",route=>route.abort());
+  for(const width of [320,360,390,430,1440]){
+    await page.setViewportSize({width,height:900});
+    await page.goto(base+"index.html?width="+width+"#case25");
+    await expect(page.locator("#case25")).toHaveAttribute("data-step","0");
+    await expect(page.locator("#binding25")).toContainText("historical");
+    await page.locator("#next25").focus();
+    for(const text of ["BINDING_MISMATCH","historical","BLOCKED"]){
+      await page.keyboard.press("Enter");
+      await expect(page.locator("#case25")).toContainText(text);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    }
+    if(width===390){
+      await page.locator("#live25").click();
+      await expect(page.locator("#network25")).toContainText("HOLD");
+      const d=page.waitForEvent("download");
+      await page.locator("#save25").click();
+      expect((await d).suggestedFilename()).toBe("WC-11-review.json");
+    }
+  }
 });

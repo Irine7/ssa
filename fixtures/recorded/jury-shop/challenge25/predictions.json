@@ -1,0 +1,2457 @@
+{
+  "runner": "d8db834083a53b2ac7f252e7a501be2ae9a3ce43a6a9cb370d1666cd74237913",
+  "commit": "e2df56b3597e12a688b4f0b5cfd935ad8522491f46ae86192d50fdd7ecb42824",
+  "predictions": {
+    "versioned": {
+      "rows": [
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "a1c92eaa0ed3DEPOSIT#0",
+              "a1c92eaa0ed3SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a1c92eaa0ed3DEPOSIT#1",
+              "a1c92eaa0ed3SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "50283f994bb5DEPOSIT#0",
+              "50283f994bb5SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "50283f994bb5DEPOSIT#1",
+              "50283f994bb5SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "179f1c6285ffDEPOSIT#0",
+              "179f1c6285ffSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "179f1c6285ffDEPOSIT#1",
+              "179f1c6285ffSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "b402137ad224DEPOSIT#0",
+              "b402137ad224SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "b402137ad224DEPOSIT#1",
+              "b402137ad224SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "3b1880daf901DEPOSIT#0",
+              "3b1880daf901SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "3b1880daf901DEPOSIT#1",
+              "3b1880daf901SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "55b5598ac48bDEPOSIT#0",
+              "55b5598ac48bSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "55b5598ac48bDEPOSIT#1",
+              "55b5598ac48bSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "bda8aed78c7aDEPOSIT#0",
+              "bda8aed78c7aSETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "bda8aed78c7aDEPOSIT#1",
+              "bda8aed78c7aSETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "28beb5c45dbfDEPOSIT#0",
+              "28beb5c45dbfSETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "28beb5c45dbfDEPOSIT#1",
+              "28beb5c45dbfSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "0ddc92ab9fa7DEPOSIT#0",
+              "0ddc92ab9fa7SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "0ddc92ab9fa7DEPOSIT#1",
+              "0ddc92ab9fa7SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "3bfff6b35782DEPOSIT#0",
+              "3bfff6b35782SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "3bfff6b35782DEPOSIT#1",
+              "3bfff6b35782SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "656ee3532e44DEPOSIT#0",
+              "656ee3532e44SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "656ee3532e44DEPOSIT#1",
+              "656ee3532e44SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "947f51f84754DEPOSIT#0",
+              "947f51f84754SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "947f51f84754DEPOSIT#1",
+              "947f51f84754SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "458f146bcfb8DEPOSIT#0",
+              "458f146bcfb8SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "458f146bcfb8DEPOSIT#1",
+              "458f146bcfb8SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "60cafa9aa5fcDEPOSIT#0",
+              "60cafa9aa5fcSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "60cafa9aa5fcDEPOSIT#1",
+              "60cafa9aa5fcSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "23a093c94ae7DEPOSIT#0",
+              "23a093c94ae7SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "23a093c94ae7DEPOSIT#1",
+              "23a093c94ae7SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "d3c2a5030b7eDEPOSIT#0",
+              "d3c2a5030b7eSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "d3c2a5030b7eDEPOSIT#1",
+              "d3c2a5030b7eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "aaca43cce1d9DEPOSIT#0",
+              "aaca43cce1d9SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "aaca43cce1d9DEPOSIT#1",
+              "aaca43cce1d9SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "4486059e73b5DEPOSIT#0",
+              "4486059e73b5SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "4486059e73b5DEPOSIT#1",
+              "4486059e73b5SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a2749a5ffccbDEPOSIT#0",
+              "a2749a5ffccbSETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a2749a5ffccbDEPOSIT#1",
+              "a2749a5ffccbSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "512d755a24e8DEPOSIT#0",
+              "512d755a24e8SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "512d755a24e8DEPOSIT#1",
+              "512d755a24e8SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "310fc315622eDEPOSIT#0",
+              "310fc315622eSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "310fc315622eDEPOSIT#1",
+              "310fc315622eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "1d1a42da7a9aDEPOSIT#0",
+              "1d1a42da7a9aSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "1d1a42da7a9aDEPOSIT#1",
+              "1d1a42da7a9aSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "0a93c7aa5f4eDEPOSIT#0",
+              "0a93c7aa5f4eSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "0a93c7aa5f4eDEPOSIT#1",
+              "0a93c7aa5f4eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "c89bd4b3f40dDEPOSIT#0",
+              "c89bd4b3f40dSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "c89bd4b3f40dDEPOSIT#1",
+              "c89bd4b3f40dSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "895687b1f158DEPOSIT#0",
+              "895687b1f158SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "895687b1f158DEPOSIT#1",
+              "895687b1f158SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a2d0be26bd7cDEPOSIT#0",
+              "a2d0be26bd7cSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a2d0be26bd7cDEPOSIT#1",
+              "a2d0be26bd7cSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "028d9b5917c4DEPOSIT#0",
+              "028d9b5917c4SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "028d9b5917c4DEPOSIT#1",
+              "028d9b5917c4SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a257e94eb8b9DEPOSIT#0",
+              "a257e94eb8b9SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a257e94eb8b9DEPOSIT#1",
+              "a257e94eb8b9SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "d3fde1b7bff4DEPOSIT#0",
+              "d3fde1b7bff4SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "d3fde1b7bff4DEPOSIT#1",
+              "d3fde1b7bff4SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "1f843cdfd6b4DEPOSIT#0",
+              "1f843cdfd6b4SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "1f843cdfd6b4DEPOSIT#1",
+              "1f843cdfd6b4SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "600930551ceeDEPOSIT#0",
+              "600930551ceeSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "600930551ceeDEPOSIT#1",
+              "600930551ceeSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "333bea03de1cDEPOSIT#0",
+              "333bea03de1cSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "333bea03de1cDEPOSIT#1",
+              "333bea03de1cSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "85fed534d44aDEPOSIT#0",
+              "85fed534d44aSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "85fed534d44aDEPOSIT#1",
+              "85fed534d44aSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "529ebdc9b9e2DEPOSIT#0",
+              "529ebdc9b9e2SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "529ebdc9b9e2DEPOSIT#1",
+              "529ebdc9b9e2SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "5b916eec5975DEPOSIT#0",
+              "5b916eec5975SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "5b916eec5975DEPOSIT#1",
+              "5b916eec5975SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "f8adb1d9519dDEPOSIT#0",
+              "f8adb1d9519dSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "f8adb1d9519dDEPOSIT#1",
+              "f8adb1d9519dSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "daadfbb01cc2DEPOSIT#0",
+              "daadfbb01cc2SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "daadfbb01cc2DEPOSIT#1",
+              "daadfbb01cc2SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "825f965f9ab9DEPOSIT#0",
+              "825f965f9ab9SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "825f965f9ab9DEPOSIT#1",
+              "825f965f9ab9SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "47f8b2831d44DEPOSIT#0",
+              "47f8b2831d44SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "47f8b2831d44DEPOSIT#1",
+              "47f8b2831d44SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "acfd7e43528bDEPOSIT#0",
+              "acfd7e43528bSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "acfd7e43528bDEPOSIT#1",
+              "acfd7e43528bSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ]
+      ],
+      "kernelUs": [
+        8,
+        27
+      ],
+      "pipelineUs": [
+        102,
+        229
+      ],
+      "signatureUs": [
+        0,
+        0
+      ]
+    },
+    "authenticated": {
+      "rows": [
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "a1c92eaa0ed3DEPOSIT#0",
+              "a1c92eaa0ed3SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a1c92eaa0ed3DEPOSIT#1",
+              "a1c92eaa0ed3SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "50283f994bb5DEPOSIT#0",
+              "50283f994bb5SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "50283f994bb5DEPOSIT#1",
+              "50283f994bb5SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "179f1c6285ffDEPOSIT#0",
+              "179f1c6285ffSETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "179f1c6285ffDEPOSIT#1",
+              "179f1c6285ffSETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "b402137ad224DEPOSIT#0",
+              "b402137ad224SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "b402137ad224DEPOSIT#1",
+              "b402137ad224SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "3b1880daf901DEPOSIT#0",
+              "3b1880daf901SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "3b1880daf901DEPOSIT#1",
+              "3b1880daf901SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "55b5598ac48bDEPOSIT#0",
+              "55b5598ac48bSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "55b5598ac48bDEPOSIT#1",
+              "55b5598ac48bSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "bda8aed78c7aDEPOSIT#0",
+              "bda8aed78c7aSETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "bda8aed78c7aDEPOSIT#1",
+              "bda8aed78c7aSETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "28beb5c45dbfDEPOSIT#0",
+              "28beb5c45dbfSETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "28beb5c45dbfDEPOSIT#1",
+              "28beb5c45dbfSETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "0ddc92ab9fa7DEPOSIT#0",
+              "0ddc92ab9fa7SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "0ddc92ab9fa7DEPOSIT#1",
+              "0ddc92ab9fa7SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "3bfff6b35782DEPOSIT#0",
+              "3bfff6b35782SETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "3bfff6b35782DEPOSIT#1",
+              "3bfff6b35782SETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "656ee3532e44DEPOSIT#0",
+              "656ee3532e44SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "656ee3532e44DEPOSIT#1",
+              "656ee3532e44SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "947f51f84754DEPOSIT#0",
+              "947f51f84754SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "947f51f84754DEPOSIT#1",
+              "947f51f84754SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "458f146bcfb8DEPOSIT#0",
+              "458f146bcfb8SETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "458f146bcfb8DEPOSIT#1",
+              "458f146bcfb8SETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "60cafa9aa5fcDEPOSIT#0",
+              "60cafa9aa5fcSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "60cafa9aa5fcDEPOSIT#1",
+              "60cafa9aa5fcSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "23a093c94ae7DEPOSIT#0",
+              "23a093c94ae7SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "23a093c94ae7DEPOSIT#1",
+              "23a093c94ae7SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "d3c2a5030b7eDEPOSIT#0",
+              "d3c2a5030b7eSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "d3c2a5030b7eDEPOSIT#1",
+              "d3c2a5030b7eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "aaca43cce1d9DEPOSIT#0",
+              "aaca43cce1d9SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "aaca43cce1d9DEPOSIT#1",
+              "aaca43cce1d9SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "4486059e73b5DEPOSIT#0",
+              "4486059e73b5SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "4486059e73b5DEPOSIT#1",
+              "4486059e73b5SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a2749a5ffccbDEPOSIT#0",
+              "a2749a5ffccbSETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a2749a5ffccbDEPOSIT#1",
+              "a2749a5ffccbSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "512d755a24e8DEPOSIT#0",
+              "512d755a24e8SETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "512d755a24e8DEPOSIT#1",
+              "512d755a24e8SETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "310fc315622eDEPOSIT#0",
+              "310fc315622eSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "310fc315622eDEPOSIT#1",
+              "310fc315622eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "1d1a42da7a9aDEPOSIT#0",
+              "1d1a42da7a9aSETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "1d1a42da7a9aDEPOSIT#1",
+              "1d1a42da7a9aSETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "0a93c7aa5f4eDEPOSIT#0",
+              "0a93c7aa5f4eSETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "0a93c7aa5f4eDEPOSIT#1",
+              "0a93c7aa5f4eSETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "c89bd4b3f40dDEPOSIT#0",
+              "c89bd4b3f40dSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "c89bd4b3f40dDEPOSIT#1",
+              "c89bd4b3f40dSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "895687b1f158DEPOSIT#0",
+              "895687b1f158SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "895687b1f158DEPOSIT#1",
+              "895687b1f158SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a2d0be26bd7cDEPOSIT#0",
+              "a2d0be26bd7cSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a2d0be26bd7cDEPOSIT#1",
+              "a2d0be26bd7cSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "028d9b5917c4DEPOSIT#0",
+              "028d9b5917c4SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "028d9b5917c4DEPOSIT#1",
+              "028d9b5917c4SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a257e94eb8b9DEPOSIT#0",
+              "a257e94eb8b9SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "a257e94eb8b9DEPOSIT#1",
+              "a257e94eb8b9SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "d3fde1b7bff4DEPOSIT#0",
+              "d3fde1b7bff4SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "d3fde1b7bff4DEPOSIT#1",
+              "d3fde1b7bff4SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "1f843cdfd6b4DEPOSIT#0",
+              "1f843cdfd6b4SETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "1f843cdfd6b4DEPOSIT#1",
+              "1f843cdfd6b4SETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "600930551ceeDEPOSIT#0",
+              "600930551ceeSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "600930551ceeDEPOSIT#1",
+              "600930551ceeSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "333bea03de1cDEPOSIT#0",
+              "333bea03de1cSETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "333bea03de1cDEPOSIT#1",
+              "333bea03de1cSETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "85fed534d44aDEPOSIT#0",
+              "85fed534d44aSETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "85fed534d44aDEPOSIT#1",
+              "85fed534d44aSETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "529ebdc9b9e2DEPOSIT#0",
+              "529ebdc9b9e2SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "529ebdc9b9e2DEPOSIT#1",
+              "529ebdc9b9e2SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "5b916eec5975DEPOSIT#0",
+              "5b916eec5975SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "5b916eec5975DEPOSIT#1",
+              "5b916eec5975SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "f8adb1d9519dDEPOSIT#0",
+              "f8adb1d9519dSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "f8adb1d9519dDEPOSIT#1",
+              "f8adb1d9519dSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "daadfbb01cc2DEPOSIT#0",
+              "daadfbb01cc2SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "daadfbb01cc2DEPOSIT#1",
+              "daadfbb01cc2SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "825f965f9ab9DEPOSIT#0",
+              "825f965f9ab9SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "825f965f9ab9DEPOSIT#1",
+              "825f965f9ab9SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "47f8b2831d44DEPOSIT#0",
+              "47f8b2831d44SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "47f8b2831d44DEPOSIT#1",
+              "47f8b2831d44SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "acfd7e43528bDEPOSIT#0",
+              "acfd7e43528bSETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "acfd7e43528bDEPOSIT#1",
+              "acfd7e43528bSETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ]
+      ],
+      "kernelUs": [
+        9,
+        26
+      ],
+      "pipelineUs": [
+        1983,
+        3062
+      ],
+      "signatureUs": [
+        1938,
+        2966
+      ]
+    },
+    "ssa": {
+      "rows": [
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "a1c92eaa0ed3DEPOSIT#0",
+              "a1c92eaa0ed3SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a1c92eaa0ed3DEPOSIT#1",
+              "a1c92eaa0ed3SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "50283f994bb5DEPOSIT#0",
+              "50283f994bb5SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "50283f994bb5DEPOSIT#1",
+              "50283f994bb5SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "179f1c6285ffDEPOSIT#0",
+              "179f1c6285ffSETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "179f1c6285ffDEPOSIT#1",
+              "179f1c6285ffSETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "b402137ad224DEPOSIT#0",
+              "b402137ad224SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "b402137ad224DEPOSIT#1",
+              "b402137ad224SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "3b1880daf901DEPOSIT#0",
+              "3b1880daf901SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "3b1880daf901DEPOSIT#1",
+              "3b1880daf901SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "55b5598ac48bDEPOSIT#0",
+              "55b5598ac48bSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "55b5598ac48bDEPOSIT#1",
+              "55b5598ac48bSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "bda8aed78c7aDEPOSIT#0",
+              "bda8aed78c7aSETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "bda8aed78c7aDEPOSIT#1",
+              "bda8aed78c7aSETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "28beb5c45dbfDEPOSIT#0",
+              "28beb5c45dbfSETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "28beb5c45dbfDEPOSIT#1",
+              "28beb5c45dbfSETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "0ddc92ab9fa7DEPOSIT#0",
+              "0ddc92ab9fa7SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "0ddc92ab9fa7DEPOSIT#1",
+              "0ddc92ab9fa7SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "3bfff6b35782DEPOSIT#0",
+              "3bfff6b35782SETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "3bfff6b35782DEPOSIT#1",
+              "3bfff6b35782SETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "656ee3532e44DEPOSIT#0",
+              "656ee3532e44SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "656ee3532e44DEPOSIT#1",
+              "656ee3532e44SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "947f51f84754DEPOSIT#0",
+              "947f51f84754SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "947f51f84754DEPOSIT#1",
+              "947f51f84754SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "458f146bcfb8DEPOSIT#0",
+              "458f146bcfb8SETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "458f146bcfb8DEPOSIT#1",
+              "458f146bcfb8SETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "60cafa9aa5fcDEPOSIT#0",
+              "60cafa9aa5fcSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "60cafa9aa5fcDEPOSIT#1",
+              "60cafa9aa5fcSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "23a093c94ae7DEPOSIT#0",
+              "23a093c94ae7SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "23a093c94ae7DEPOSIT#1",
+              "23a093c94ae7SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "d3c2a5030b7eDEPOSIT#0",
+              "d3c2a5030b7eSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "d3c2a5030b7eDEPOSIT#1",
+              "d3c2a5030b7eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "aaca43cce1d9DEPOSIT#0",
+              "aaca43cce1d9SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "aaca43cce1d9DEPOSIT#1",
+              "aaca43cce1d9SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "4486059e73b5DEPOSIT#0",
+              "4486059e73b5SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "4486059e73b5DEPOSIT#1",
+              "4486059e73b5SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a2749a5ffccbDEPOSIT#0",
+              "a2749a5ffccbSETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a2749a5ffccbDEPOSIT#1",
+              "a2749a5ffccbSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "512d755a24e8DEPOSIT#0",
+              "512d755a24e8SETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "512d755a24e8DEPOSIT#1",
+              "512d755a24e8SETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "310fc315622eDEPOSIT#0",
+              "310fc315622eSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "310fc315622eDEPOSIT#1",
+              "310fc315622eSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "1d1a42da7a9aDEPOSIT#0",
+              "1d1a42da7a9aSETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "1d1a42da7a9aDEPOSIT#1",
+              "1d1a42da7a9aSETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "0a93c7aa5f4eDEPOSIT#0",
+              "0a93c7aa5f4eSETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "0a93c7aa5f4eDEPOSIT#1",
+              "0a93c7aa5f4eSETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "c89bd4b3f40dDEPOSIT#0",
+              "c89bd4b3f40dSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "c89bd4b3f40dDEPOSIT#1",
+              "c89bd4b3f40dSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "895687b1f158DEPOSIT#0",
+              "895687b1f158SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "895687b1f158DEPOSIT#1",
+              "895687b1f158SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a2d0be26bd7cDEPOSIT#0",
+              "a2d0be26bd7cSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "a2d0be26bd7cDEPOSIT#1",
+              "a2d0be26bd7cSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "028d9b5917c4DEPOSIT#0",
+              "028d9b5917c4SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "028d9b5917c4DEPOSIT#1",
+              "028d9b5917c4SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "a257e94eb8b9DEPOSIT#0",
+              "a257e94eb8b9SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "a257e94eb8b9DEPOSIT#1",
+              "a257e94eb8b9SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "d3fde1b7bff4DEPOSIT#0",
+              "d3fde1b7bff4SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "d3fde1b7bff4DEPOSIT#1",
+              "d3fde1b7bff4SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "1f843cdfd6b4DEPOSIT#0",
+              "1f843cdfd6b4SETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "1f843cdfd6b4DEPOSIT#1",
+              "1f843cdfd6b4SETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "600930551ceeDEPOSIT#0",
+              "600930551ceeSETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "600930551ceeDEPOSIT#1",
+              "600930551ceeSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "333bea03de1cDEPOSIT#0",
+              "333bea03de1cSETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "333bea03de1cDEPOSIT#1",
+              "333bea03de1cSETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "85fed534d44aDEPOSIT#0",
+              "85fed534d44aSETTLED#0"
+            ],
+            "reason": "EXPIRED"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "85fed534d44aDEPOSIT#1",
+              "85fed534d44aSETTLED#1"
+            ],
+            "reason": "EXPIRED"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 1,
+            "trace": [
+              "529ebdc9b9e2DEPOSIT#0",
+              "529ebdc9b9e2SETTLED#0"
+            ],
+            "reason": "REVIEW"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "529ebdc9b9e2DEPOSIT#1",
+              "529ebdc9b9e2SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "5b916eec5975DEPOSIT#0",
+              "5b916eec5975SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "5b916eec5975DEPOSIT#1",
+              "5b916eec5975SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "f8adb1d9519dDEPOSIT#0",
+              "f8adb1d9519dSETTLED#0"
+            ],
+            "reason": "JOURNAL"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "f8adb1d9519dDEPOSIT#1",
+              "f8adb1d9519dSETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "daadfbb01cc2DEPOSIT#0",
+              "daadfbb01cc2SETTLED#0"
+            ],
+            "reason": "INCOMPLETE"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "daadfbb01cc2DEPOSIT#1",
+              "daadfbb01cc2SETTLED#1"
+            ],
+            "reason": "INCOMPLETE"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "825f965f9ab9DEPOSIT#0",
+              "825f965f9ab9SETTLED#0"
+            ],
+            "reason": "BINDING_MISMATCH"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "825f965f9ab9DEPOSIT#1",
+              "825f965f9ab9SETTLED#1"
+            ],
+            "reason": "BINDING_MISMATCH"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "47f8b2831d44DEPOSIT#0",
+              "47f8b2831d44SETTLED#0"
+            ],
+            "reason": "ORDER_CHANGED"
+          },
+          {
+            "id": "31",
+            "count": 1,
+            "trace": [
+              "47f8b2831d44DEPOSIT#1",
+              "47f8b2831d44SETTLED#1"
+            ],
+            "reason": "REVIEW"
+          }
+        ],
+        [
+          {
+            "id": "11",
+            "count": 0,
+            "trace": [
+              "acfd7e43528bDEPOSIT#0",
+              "acfd7e43528bSETTLED#0"
+            ],
+            "reason": "HISTORICAL"
+          },
+          {
+            "id": "31",
+            "count": 0,
+            "trace": [
+              "acfd7e43528bDEPOSIT#1",
+              "acfd7e43528bSETTLED#1"
+            ],
+            "reason": "HISTORICAL"
+          }
+        ]
+      ],
+      "kernelUs": [
+        14,
+        65
+      ],
+      "pipelineUs": [
+        1693,
+        2164
+      ],
+      "signatureUs": [
+        1631,
+        1978
+      ]
+    }
+  },
+  "inputBytes": 157546,
+  "networkCalls": 0,
+  "maxRSSKiB": 188128
+}

@@ -43,14 +43,37 @@ if ($ssa_action==='registry24'){
     wp_set_current_user(1);
     reply(array_map(static fn($id)=>SSA_Settlement::registry_row(SSA_Settlement::order($id)),$ssa_input['ids']));
 }
+if ($ssa_action==='operators25'){
+    $users=[];
+    foreach(['shop_manager','shop_manager','subscriber'] as $role){
+        $uid=wp_insert_user(['user_login'=>wp_generate_uuid4(),'user_pass'=>wp_generate_password(32),'role'=>$role]);
+        if(is_wp_error($uid))throw new RuntimeException('Cannot create sandbox operator');
+        $users[]=$uid;
+    }
+    reply($users);
+}
 if ($ssa_action==='guard24'){
     define('SSA_TESTNET_CONTRACT',$ssa_input['contract']);
-    wp_set_current_user(1);
+    wp_set_current_user($ssa_input['operator']??1);
     $id=(int)$ssa_input['id'];
+    if(!SSA_Settlement::allowed($id))reply(['state'=>'HOLD']);
     $order=SSA_Settlement::order($id);
     switch($ssa_input['op']){
+      case 'history':
+        $notes=array_filter(wc_get_order_notes(['order_id'=>$id,'type'=>'internal']),static fn($n)=>str_contains($n->content,'SSA Testnet manual review'));
+        reply(['notes'=>count($notes),'records'=>(int)(bool)get_option('ssa_reviewed_'.get_current_blog_id().'_'.$id),'status'=>$order->get_status(),'paid'=>$order->is_paid()]);
+      case 'expire':
+        $order->update_meta_data('_ssa_checked_until',time()-1);$order->save_meta_data();reply(true);
+      case 'expire-ticket':
+        delete_transient('ssa_ticket_'.$ssa_input['ticket']);reply(true);
+      case 'revoke':
+        wp_get_current_user()->set_role('subscriber');reply(true);
+      case 'db-error':
+        add_filter('query',static fn($q)=>$q==='START TRANSACTION'?'':$q);
+        break;
       case 'refresh':
-        SSA_Settlement::attest($order,$order->get_meta('_ssa_w_window'),time()+180);reply(true);
+        try{SSA_Settlement::attest($order,$order->get_meta('_ssa_w_window'),$ssa_input['until'],$ssa_input['proof']);reply(true);}
+        catch(RuntimeException $e){reply(false);}
       case 'cancel': $order->update_status('cancelled');reply(true);
       case 'amount': $order->set_total('3.00');$order->save();reply(true);
       case 'address': $order->set_shipping_city('Example');$order->save();reply(true);

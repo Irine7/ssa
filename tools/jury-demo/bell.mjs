@@ -1,3 +1,4 @@
+import "./case25-ui.mjs";
 import "./guard-ui.mjs";
 import "./recovery-ui.mjs";
 import {decodeOrders,orderAddress,checkBell,verifyBell} from "../../packages/stellar/src/bell.ts";

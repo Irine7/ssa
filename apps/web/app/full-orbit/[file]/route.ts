@@ -5,6 +5,7 @@ import { basename, resolve } from "node:path";
 // Serve the same recorded example as the standalone jury site, without a second build.
 const root = basename(process.cwd()) === "web" ? resolve(process.cwd(), "../..") : process.cwd();
 const assets = new Map([
+  ["anchor25.json","application/json"], ["shop25.json.gz","application/gzip"], ["signature25.json","application/json"], ["registry25.csv","text/csv"],
   ["store24.json.gz","application/gzip"], ["study24.json","application/json"], ["study24-large.json","application/json"],
   ["study23.json","application/json"], ["public23.json","application/json"],
   ["circle.json","application/json"], ["xlm.json","application/json"],
@@ -39,7 +40,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
   }
   const type = assets.get(file);
   if (!type) return new Response(null, { status: 404 });
-  const dir = file.endsWith(".json") || file.endsWith(".gz") ? "fixtures/recorded/jury-shop" : "tools/jury-demo";
+  const dir = file.endsWith(".csv") || file.endsWith(".json") || file.endsWith(".gz") ? "fixtures/recorded/jury-shop" : "tools/jury-demo";
   const data = await readFile(resolve(root, dir, file));
   if(file==="index.html")return new Response(data.toString().replace('<html lang="en">','<html lang="en" data-guard="postgres">'),{headers:{"Content-Type":type}});
   if(file==="check.html")return new Response(data.toString().replace('<html lang="en">','<html lang="en" data-register="postgres">'),{headers:{"Content-Type":"text/html"}});
